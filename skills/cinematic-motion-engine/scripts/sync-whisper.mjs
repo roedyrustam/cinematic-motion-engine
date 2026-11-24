@@ -1,106 +1,221 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v3.0 — Whisper AI Word-Level Subtitle & Viseme Synchronizer
+ * Cinematic Motion Engine v4.0 — Whisper AI Word-Level Subtitle (JSON / SRT / VTT / TXT) & 10-Viseme Synchronizer
  * Author: Roedy Rustam
  *
- * Ingests Whisper JSON/SRT transcript files with word-level timestamps and compiles them
- * into millisecond-accurate timeline arrays for kinetic typography and character visemes.
+ * Ingests Whisper JSON, SubRip (.srt), WebVTT (.vtt), or plain narration script (.txt) files
+ * and compiles deterministic millisecond-accurate word & syllable viseme arrays.
  *
  * Usage:
- *   node scripts/sync-whisper.mjs <transcript.json|srt> [--out=whisper-words.js] [--json=whisper-words.json]
+ *   node scripts/sync-whisper.mjs <transcript.json|srt|vtt|txt> [--out=whisper-words.js] [--json=whisper-words.json] [--fps=60]
  *   node scripts/sync-whisper.mjs --demo [--out=whisper-words.js]
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
-function mapPhonemeToViseme(word = '') {
-  const s = String(word).toLowerCase();
-  if (!s || s === ' ' || s === '.' || s === ',') return 'REST';
+function mapPhonemeToViseme(text = '') {
+  const s = String(text).toLowerCase().trim();
+  if (!s || /^[\s.,!?;:—\-]+$/.test(s)) return 'REST';
+  if (/^[bmp]/.test(s)) return 'MBP';
+  if (/^[fv]/.test(s)) return 'FV';
+  if (/^(w|qu|kw)/.test(s)) return 'WQ';
+  if (/^[lntdsr]/.test(s) && !/[aeiou]/.test(s)) return 'LN';
+  if (/[aáàäâã]/.test(s)) return 'A';
+  if (/[oóòöôõ]/.test(s)) return 'O';
+  if (/[eéèëê]/.test(s)) return 'E';
+  if (/[iíìïîy]/.test(s)) return 'I';
+  if (/[uúùüû]/.test(s)) return 'U';
   if (/[bmp]/.test(s)) return 'MBP';
   if (/[ln]/.test(s)) return 'LN';
-  if (/[aáàäâã]/.test(s)) return 'A';
-  if (/[eéèëê]/.test(s)) return 'E';
-  if (/[iíìïî]/.test(s)) return 'I';
-  if (/[oóòöôõ]/.test(s)) return 'O';
-  if (/[uúùüû]/.test(s)) return 'U';
   return 'REST';
+}
+
+function splitSyllableVisemes(word, start, end) {
+  const clean = String(word || '').trim();
+  if (!clean) return [];
+  const syllables = clean.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy](?![aeiouy]))?|[^aeiouy]+/gi) || [clean];
+  const dur = Math.max(0.06, end - start) / syllables.length;
+  return syllables.map((syl, idx) => ({
+    syllable: syl,
+    viseme: mapPhonemeToViseme(syl),
+    start: Number((start + idx * dur).toFixed(3)),
+    end: Number((start + (idx + 1) * dur).toFixed(3))
+  }));
+}
+
+function enrichWordEntry(word, start, end) {
+  const s = Number(parseFloat(start || 0).toFixed(3));
+  const e = Number(Math.max(s + 0.08, parseFloat(end || s + 0.3)).toFixed(3));
+  const cleanWord = String(word || '').trim();
+  return {
+    word: cleanWord,
+    start: s,
+    end: e,
+    phoneme: mapPhonemeToViseme(cleanWord),
+    syllables: splitSyllableVisemes(cleanWord, s, e)
+  };
+}
+
+function parseTimestampSec(ts) {
+  // Matches 00:01:23,450 or 00:01:23.450 or 01:23.450
+  const m = String(ts)
+    .trim()
+    .match(/(?:(\d+):)?(\d{1,2}):(\d{2})[,.](\d{1,3})/);
+  if (!m) return 0;
+  const hrs = parseInt(m[1] || '0', 10);
+  const mins = parseInt(m[2] || '0', 10);
+  const secs = parseInt(m[3] || '0', 10);
+  const ms = parseInt(m[4].padEnd(3, '0'), 10);
+  return hrs * 3600 + mins * 60 + secs + ms / 1000;
+}
+
+function parseSrtOrVtt(rawContent) {
+  const lines = rawContent.replace(/\r\n/g, '\n').split('\n');
+  const words = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (!line || line === 'WEBVTT' || /^\d+$/.test(line) || line.startsWith('NOTE')) {
+      i++;
+      continue;
+    }
+
+    const timeMatch = line.match(/([0-9:,.]+)\s*-->\s*([0-9:,.]+)/);
+    if (timeMatch) {
+      const cueStart = parseTimestampSec(timeMatch[1]);
+      const cueEnd = Math.max(cueStart + 0.15, parseTimestampSec(timeMatch[2]));
+      i++;
+      const textLines = [];
+      while (i < lines.length && lines[i].trim() !== '') {
+        textLines.push(lines[i].trim());
+        i++;
+      }
+      const rawCue = textLines.join(' ');
+
+      // Support WebVTT inline word timestamps: <00:00:01.240>word
+      const inlineMatches = [...rawCue.matchAll(/(?:<([0-9:,.]+)>)?([^<\s]+)/g)].filter((m) => m[2]);
+      const hasInlineTimestamps = rawCue.includes('<0') || rawCue.includes('<1');
+
+      if (hasInlineTimestamps && inlineMatches.length > 0) {
+        let currentStart = cueStart;
+        inlineMatches.forEach((m, idx) => {
+          if (m[1]) currentStart = parseTimestampSec(m[1]);
+          const clean = m[2].replace(/<[^>]+>/g, '').trim();
+          if (!clean) return;
+          const nextMatch = inlineMatches[idx + 1];
+          const nextStart = nextMatch && nextMatch[1] ? parseTimestampSec(nextMatch[1]) : cueEnd;
+          words.push(enrichWordEntry(clean, currentStart, Math.max(currentStart + 0.08, nextStart)));
+          currentStart = nextStart;
+        });
+      } else {
+        const cleanCue = rawCue.replace(/<[^>]+>/g, '').trim();
+        const tokens = cleanCue.split(/\s+/).filter(Boolean);
+        if (tokens.length > 0) {
+          // Weight word duration proportionally to character length for natural cadence
+          const totalChars = tokens.reduce((acc, w) => acc + Math.max(2, w.length), 0);
+          let cursor = cueStart;
+          const totalDur = cueEnd - cueStart;
+          for (const tok of tokens) {
+            const wDur = totalDur * (Math.max(2, tok.length) / totalChars);
+            words.push(enrichWordEntry(tok, cursor, cursor + wDur));
+            cursor += wDur;
+          }
+        }
+      }
+    } else {
+      i++;
+    }
+  }
+  return words;
+}
+
+function parsePlainScript(rawContent, wpm = 145) {
+  const secPerWord = 60 / wpm;
+  const tokens = rawContent.trim().split(/\s+/).filter(Boolean);
+  let cursor = 0.25;
+  const words = [];
+  for (const tok of tokens) {
+    const dur = Math.max(0.18, secPerWord * (Math.max(3, tok.length) / 5.2));
+    words.push(enrichWordEntry(tok, cursor, cursor + dur));
+    cursor += dur + (/[.!?;:]$/.test(tok) ? 0.28 : /,$/.test(tok) ? 0.14 : 0.03);
+  }
+  return words;
 }
 
 function parseWhisperJson(rawContent) {
   const parsed = JSON.parse(rawContent);
   const words = [];
 
-  // Format 1: Faster-Whisper / OpenAI words array at root
   if (Array.isArray(parsed.words)) {
     for (const w of parsed.words) {
-      words.push({
-        word: (w.word || '').trim(),
-        start: parseFloat(w.start || 0),
-        end: parseFloat(w.end || w.start + 0.3),
-        phoneme: mapPhonemeToViseme(w.word)
-      });
+      words.push(enrichWordEntry(w.word, w.start, w.end));
     }
     return words;
   }
 
-  // Format 2: Segments array with inner words
   if (Array.isArray(parsed.segments)) {
     for (const seg of parsed.segments) {
-      if (Array.isArray(seg.words)) {
+      if (Array.isArray(seg.words) && seg.words.length > 0) {
         for (const w of seg.words) {
-          words.push({
-            word: (w.word || '').trim(),
-            start: parseFloat(w.start || 0),
-            end: parseFloat(w.end || w.start + 0.3),
-            phoneme: mapPhonemeToViseme(w.word)
-          });
+          words.push(enrichWordEntry(w.word, w.start, w.end));
         }
       } else {
-        // Fallback: estimate from segment text
-        const segWords = (seg.text || '').trim().split(/\s+/);
+        const segWords = (seg.text || '').trim().split(/\s+/).filter(Boolean);
         const dur = (seg.end - seg.start) / Math.max(1, segWords.length);
         segWords.forEach((word, idx) => {
-          words.push({
-            word,
-            start: parseFloat((seg.start + idx * dur).toFixed(2)),
-            end: parseFloat((seg.start + (idx + 1) * dur).toFixed(2)),
-            phoneme: mapPhonemeToViseme(word)
-          });
+          words.push(enrichWordEntry(word, seg.start + idx * dur, seg.start + (idx + 1) * dur));
         });
       }
     }
     return words;
   }
 
-  // Format 3: Direct array of words
   if (Array.isArray(parsed)) {
-    return parsed.map((item) => ({
-      word: (item.word || item.text || '').trim(),
-      start: parseFloat(item.start || 0),
-      end: parseFloat(item.end || item.start + 0.3),
-      phoneme: mapPhonemeToViseme(item.word || item.text)
-    }));
+    return parsed.map((item) => enrichWordEntry(item.word || item.text, item.start, item.end));
   }
 
   return [];
 }
 
+function parseTranscriptInput(filePath, rawContent) {
+  const ext = path.extname(filePath).toLowerCase();
+  const trimmed = rawContent.trim();
+  if (ext === '.json' || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    return parseWhisperJson(rawContent);
+  }
+  if (ext === '.srt' || ext === '.vtt' || trimmed.includes('-->')) {
+    return parseSrtOrVtt(rawContent);
+  }
+  return parsePlainScript(rawContent);
+}
+
 function generateDemoWords() {
-  return [
-    { word: 'Cinematic', start: 0.6, end: 1.15, phoneme: 'E' },
-    { word: 'Motion', start: 1.18, end: 1.65, phoneme: 'O' },
-    { word: 'Engine', start: 1.68, end: 2.15, phoneme: 'E' },
-    { word: 'delivers', start: 2.35, end: 2.82, phoneme: 'I' },
-    { word: 'broadcast', start: 2.86, end: 3.42, phoneme: 'A' },
-    { word: 'quality', start: 3.46, end: 3.98, phoneme: 'A' },
-    { word: 'programmatic', start: 4.15, end: 4.92, phoneme: 'A' },
-    { word: 'video', start: 4.96, end: 5.45, phoneme: 'I' },
-    { word: 'at', start: 5.48, end: 5.68, phoneme: 'A' },
-    { word: '60fps', start: 5.72, end: 6.45, phoneme: 'I' }
+  const raw = [
+    ['Cinematic', 0.55, 1.12],
+    ['Motion', 1.16, 1.62],
+    ['Engine', 1.66, 2.12],
+    ['delivers', 2.32, 2.82],
+    ['broadcast', 2.86, 3.42],
+    ['quality', 3.46, 3.98],
+    ['programmatic', 4.15, 4.92],
+    ['video', 4.96, 5.44],
+    ['at', 5.48, 5.68],
+    ['60fps.', 5.72, 6.45]
   ];
+  return raw.map(([w, s, e]) => enrichWordEntry(w, s, e));
 }
 
 function parseArgs(argv) {
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(
+      'Usage:\n' +
+        '  node scripts/sync-whisper.mjs <transcript.json|srt|vtt|txt> [--out=whisper-words.js] [--json=whisper-words.json]\n' +
+        '  node scripts/sync-whisper.mjs --demo [--out=whisper-words.js]'
+    );
+    process.exit(0);
+  }
+
   const opts = {
     input: null,
     outJs: 'whisper-words.js',
@@ -119,32 +234,42 @@ function parseArgs(argv) {
 const opts = parseArgs(process.argv.slice(2));
 
 let words = [];
+let sourceLabel = 'broadcast-demo';
 if (opts.demo || !opts.input) {
-  console.log('[CME v3.0] No input file specified or --demo requested. Synthesizing broadcast demo Whisper array...');
+  console.log('[CME v4.0 WHISPER] Synthesizing deterministic broadcast Whisper & 10-viseme syllable array...');
   words = generateDemoWords();
 } else if (fs.existsSync(opts.input)) {
+  sourceLabel = path.basename(opts.input);
   const raw = fs.readFileSync(opts.input, 'utf8');
-  words = parseWhisperJson(raw);
+  words = parseTranscriptInput(opts.input, raw);
 } else {
-  console.error(`[CME v3.0 Error] Input file not found: ${opts.input}`);
+  console.error(`[CME v4.0 Error] Input file not found: ${opts.input}`);
   process.exit(1);
 }
 
-// Write JS Module
+const jsOutPath = path.resolve(opts.outJs);
+fs.mkdirSync(path.dirname(jsOutPath), { recursive: true });
+
+// Deterministic header (no volatile wall-clock timestamps!)
 const jsContent = `/**
- * Cinematic Motion Engine v3.0 — Whisper Word-Level Sync Array
+ * Cinematic Motion Engine v4.0 — Deterministic Whisper Word & Syllable Viseme Array
  * Author: Roedy Rustam
- * Generated: ${new Date().toISOString()}
+ * Source: ${sourceLabel} (${words.length} words)
  */
-export const WHISPER_WORDS = ${JSON.stringify(words, null, 2)};
-if (typeof window !== 'undefined') {
-  window.WHISPER_WORDS = WHISPER_WORDS;
-}
+(function (global) {
+  const WHISPER_WORDS = ${JSON.stringify(words, null, 2)};
+  global.WHISPER_WORDS = WHISPER_WORDS;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { WHISPER_WORDS };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
 `;
-fs.writeFileSync(opts.outJs, jsContent, 'utf8');
-console.log(`[CME v3.0] Compiled ${words.length} word timestamps -> ${opts.outJs}`);
+fs.writeFileSync(jsOutPath, jsContent, 'utf8');
+console.log(`[CME v4.0 WHISPER] Compiled ${words.length} words with syllable visemes -> ${jsOutPath}`);
 
 if (opts.outJson) {
-  fs.writeFileSync(opts.outJson, JSON.stringify(words, null, 2), 'utf8');
-  console.log(`[CME v3.0] Saved JSON word timestamps -> ${opts.outJson}`);
+  const jsonOutPath = path.resolve(opts.outJson);
+  fs.mkdirSync(path.dirname(jsonOutPath), { recursive: true });
+  fs.writeFileSync(jsonOutPath, JSON.stringify(words, null, 2), 'utf8');
+  console.log(`[CME v4.0 WHISPER] Saved JSON word timestamps -> ${jsonOutPath}`);
 }

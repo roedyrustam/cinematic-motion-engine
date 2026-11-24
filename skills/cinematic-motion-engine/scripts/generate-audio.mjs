@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v2.1 — Deterministic Procedural Soundtrack & 60fps FFT Generator
+ * Cinematic Motion Engine v4.0 — Deterministic Procedural Soundtrack & 60fps FFT Generator
+ * Author: Roedy Rustam
  *
  * Usage:
  *   node scripts/generate-audio.mjs [options]
@@ -20,6 +21,23 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 function parseArgs(argv) {
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(
+      'Usage: node scripts/generate-audio.mjs [options]\n\n' +
+      'Options:\n' +
+      '  --out=<path.wav>       Output 44.1kHz 16-bit Stereo WAV path (default: ./output-audio.wav)\n' +
+      '  --frames=<path.json>   Output 60fps AUDIO_FRAMES JSON path (default: ./audio-frames.json)\n' +
+      '  --js=<path.js>         Optional JS file exporting window.AUDIO_FRAMES\n' +
+      '  --duration=<seconds>   Total duration in seconds (default: 10.0)\n' +
+      '  --bpm=<number>         Tempo in BPM (default: 125)\n' +
+      '  --mood=<preset>        Harmonic mood preset: warm | cyber | editorial | corporate (default: warm)\n' +
+      '  --drops=<csv>          Comma-separated sub-bass impact timestamps (e.g. --drops=0.1,2.65)\n' +
+      '  --clicks=<csv>         Comma-separated mechanical UI click timestamps\n' +
+      '  --seed=<number>        Deterministic Mulberry32 PRNG seed (default: 20261024)'
+    );
+    process.exit(0);
+  }
+
   const opts = {
     out: './output-audio.wav',
     frames: './audio-frames.json',

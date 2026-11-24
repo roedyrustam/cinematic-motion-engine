@@ -1,0 +1,47 @@
+{
+  "name": "cinematic-motion-engine",
+  "displayName": "Cinematic Motion Engine",
+  "version": "4.0.0",
+  "description": "Modular Broadcast Programmatic Motion Graphics Studio Suite v4.0 — 6 specialized skills, native cme-motion-director subagent, continuous #world camera rigs, Whisper JSON/SRT/VTT 10-viseme lip-sync, procedural foley + auto-ducking mixer, and 60fps/4K GPU video rendering.",
+  "homepage": "https://github.com/roedyrustam/cinematic-motion-engine",
+  "repository": "https://github.com/roedyrustam/cinematic-motion-engine.git",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "icon": "assets/logo.svg",
+  "author": {
+    "name": "Roedy Rustam",
+    "url": "https://github.com/roedyrustam"
+  },
+  "keywords": [
+    "motion-graphics",
+    "programmatic-video",
+    "kinetic-typography",
+    "whisper-sync",
+    "procedural-foley",
+    "gsap",
+    "threejs",
+    "webgpu",
+    "broadcast-video"
+  ],
+  "platforms": {
+    "antigravity": {
+      "entry": "rules/AGENTS.md",
+      "config": "plugin.json",
+      "skillsDir": "skills/"
+    },
+    "gemini": {
+      "entry": "SKILL.md",
+      "config": "gemini-extension.json",
+      "skillsDir": "skills/"
+    },
+    "codex": {
+      "entry": "CODEX.md",
+      "skillsDir": "skills/"
+    },
+    "claude": {
+      "entry": "SKILL.md",
+      "config": ".claude-plugin/plugin.json",
+      "skillsDir": "skills/"
+    }
+  }
+}

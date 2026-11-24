@@ -1,126 +1,139 @@
 ---
 name: cinematic-motion-engine
-description: "Modular broadcast programmatic motion graphics studio suite, kinetic typography, WebGPU shaders, living cartoon stage, Whisper AI lip-sync, procedural foley & 60fps GPU-accelerated video engine (Bang Motion Pro v3.0). Orchestrates 5 specialized sub-skills (cme-kinetic-typography, cme-camera-rigs-3d, cme-cartoon-puppet-rig, cme-audio-reactive-foley, cme-broadcast-renderer) / Suite studio motion graphics broadcast modular, tipografi kinetik, shader WebGPU, panggung kartun hidup, lip-sync AI Whisper, foley prosedural, dan mesin video 60fps terakselerasi GPU."
+description: "Modular broadcast programmatic motion graphics studio suite v4.0 — kinetic typography, continuous #world 3D/WebGPU camera rigs, living 2D SVG cartoon stages, Whisper JSON/SRT/VTT karaoke & 10-viseme syllable lip-sync, procedural foley + auto-ducking audio stem mixer, and 60fps/4K GPU-accelerated video rendering (NVENC/VideoToolbox/QSV/AMF/ProRes 4444/WebM/GIF). Use whenever the user asks for a promo video, SaaS launch opener, kinetic typography reel, explainer video, animated infographic, cartoon story animation, or programmatic HTML/GSAP/Three.js video / Suite studio motion graphics broadcast modular v4.0 untuk opener promosi, tipografi kinetik, video explainer, panggung kartun 2D, lip-sync Whisper, foley prosedural, dan ekspor video 60fps/4K GPU."
 author: "Roedy Rustam"
-version: "5.0.0"
+version: "4.0.0"
+license: MIT
 ---
 
-# Cinematic Motion Engine & Broadcast Video Architect (Bang Motion Pro v3.0)
+# Cinematic Motion Engine v4.0 — Broadcast Motion Studio & Master Orchestrator
 
-[English](#english) | [Bahasa Indonesia](#bahasa-indonesia)
+**v4.0.0 · Authored by [Roedy Rustam](https://github.com/roedyrustam) · MIT License**
+
+[English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
 
 ---
 
 <a name="english"></a>
 ## English
 
-## Orchestration & Modular Suite Architecture
-Operates as a **Modular Broadcast Motion Graphics Studio Suite** (`cinematic-motion-engine`) by **Roedy Rustam**. Version 3.0 decomposes the engine into **1 Master Orchestrator + 5 Specialized Domain Sub-Skills**:
+### Overview & Modular 6-Skill Studio Architecture
+**Cinematic Motion Engine v4.0** transforms AI coding agents into an autonomous broadcast motion graphics studio. Most code-generated videos fail because they behave like **animated PowerPoint slide decks** (`<section class="scene">` fading in and out over a static background). CME v4.0 eradicates slide-deck motion mechanically through **1 Master Orchestrator + 1 Native Director Agent (`cme-motion-director`) + 5 Specialized Sub-Skills + Universal Runtime SDK (`assets/cme-core.js`)**:
 
-| Skill Name | Role & Core Scope | Key Tooling & Starters |
+| Module / Skill | Primary Responsibility | Key Scripts, Runtime & References |
 | :--- | :--- | :--- |
-| **`cinematic-motion-engine`** *(Master)* | Master concept design, 8 Anti-PPT laws governance, style brief routing (12 styles, 24 opener concepts, 6 explainer modes), one-command scaffolding. | `scripts/scaffold-video.mjs`, `assets/cme-core.js`, 6 starters |
-| **`cme-kinetic-typography`** | Broadcast typography, phrase accretion (`slam`, `block`, `multiply`), Whisper AI word-level karaoke sync, 1080p legibility floors ($\ge 100\text{px}$ hero, $\ge 30\text{px}$ min). | `cme-core.js` (text engines), `starter-explainer.html` |
-| **`cme-camera-rigs-3d`** | Continuous spatial canvas `#world`, 4-phase camera flight (`into -> settle -> look -> home`), directional SVG motion blur, monotonic speed-ramp $D(t)$, WebGPU/Three.js rigs. | `starter-opener.html`, `cme-core.js` (camera rigs) |
-| **`cme-cartoon-puppet-rig`** | 2D articulated SVG character rigs $J(el, tx, ty)$, parametric walk cycles, 8-sprite head generator, phoneme-to-viseme mouth lip-sync. | `scripts/kepala-ekspresi.py`, `starter-explainer-panggung.html` |
-| **`cme-audio-reactive-foley`** | Procedural sound design (whooshes, sub-bass slams, UI clicks, risers), procedural music synthesis, 60fps audio FFT envelope compilation. | `scripts/generate-foley.mjs`, `scripts/generate-audio.mjs`, `scripts/analyze-audio.mjs` |
-| **`cme-broadcast-renderer`** | Frame-accurate 60fps headless render pipeline, GPU hardware encoding (NVENC / VideoToolbox), ProRes 4444 Alpha, Anti-PPT DOM telemetry QA gate. | `scripts/export-video.mjs`, `scripts/audit-anti-ppt.mjs`, `scripts/snap-contact-sheet.mjs` |
+| **`cinematic-motion-engine`** *(Master)* | 5-Gate production workflow, Style Brief & 5-Part Structural Fingerprint, 8 Anti-PPT Laws governance, unified `cme.mjs` CLI. | [cme.mjs](./scripts/cme.mjs), [scaffold-video.mjs](./scripts/scaffold-video.mjs), [opener-concepts.md](./references/opener-concepts.md) |
+| **`cme-kinetic-typography`** | 8 canonical entrances, 5 exits, 3 phrase accretions (`slam`, `block`, `multiply`), rolling tabular counters, Whisper JSON/SRT/VTT karaoke, 1080p legibility floor. | `CME.text.*`, `CME.syncWhisperTimeline`, [sync-whisper.mjs](./scripts/sync-whisper.mjs) |
+| **`cme-camera-rigs-3d`** | Unified `#world` spatial canvas (`4720x3880`), 4-phase physical flight (`into -> settle -> look -> home`), portal zoom (`camThrough`), trauma shake, SVG directional blur, $D(t)$ speed-ramp shaders. | `CME.createCameraRig`, `CME.createSpeedRampTable`, [techniques-and-shaders.md](./references/techniques-and-shaders.md) |
+| **`cme-cartoon-puppet-rig`** | Articulated SVG character joint proxies `J(el, tx, ty)`, parametric walk/idle cycles, 8-sprite head generator, 10-viseme syllable lip-sync (`A, E, I, O, U, MBP, FV, LN, WQ, REST`). | `CME.J`, `CME.compileVisemeFrames`, [kepala-ekspresi.py](./scripts/kepala-ekspresi.py), [kartun-panggung-and-ae-bridge.md](./references/kartun-panggung-and-ae-bridge.md) |
+| **`cme-audio-reactive-foley`** | Procedural stereo soundtrack synthesis (`warm`, `cyber`, `editorial`, `corporate`), 6 tactile foley generators, auto-ducking VO + music + foley stem mixer (`-1.0 dBTP`), 60fps FFT envelopes. | [generate-audio.mjs](./scripts/generate-audio.mjs), [generate-foley.mjs](./scripts/generate-foley.mjs), [analyze-audio.mjs](./scripts/analyze-audio.mjs) |
+| **`cme-broadcast-renderer`** | Multi-worker & zero-disk `--pipe` 60fps/4K renderer, GPU hardware encoders (`NVENC`, `VideoToolbox`, `QSV`, `AMF`), ProRes 4444 Alpha, WebM Alpha, 2-pass GIF, 8-Law AST & WCAG DOM telemetry gates. | [export-video.mjs](./scripts/export-video.mjs), [audit-anti-ppt.mjs](./scripts/audit-anti-ppt.mjs), [snap-contact-sheet.mjs](./scripts/snap-contact-sheet.mjs) |
 
 ---
 
-### 1. Core Philosophy & The 4 Sovereign Laws of Programmatic Motion
+### 1. The 5-Gate Broadcast Production Workflow (Mandatory Execution Order)
 
-Most code-generated videos fail because they behave like **animated PowerPoint slides** (`<section class="scene">` fading in and out over a passive background). **Cinematic Motion Engine v3.0** enforces an uncompromising broadcast motion studio architecture in pure code (HTML/CSS/SVG + GSAP 3.12 + Three.js / WebGPU + Puppeteer + FFmpeg):
+#### Gate 0 — Environment Check & Mode Classification
+Classify the request into one of **3 Production Architectures** and verify local studio tooling if needed (`node scripts/cme.mjs doctor`):
 
-1. **Law I — Continuous Spatial World (Zero Slide Decks)**:
-   - Never toggle isolated `<section class="scene">` blocks with `opacity` or `autoAlpha` (`>= 3` scene fades = instant rejection).
-   - Every video is either **One Continuous Hero** morphing across the timeline (*Aksi Kontinu*) or **One Unified World Canvas** (`#world` with `inset: -1400px`) where landmarks live at real coordinates `(wx, wy)` and the camera physically travels between them (`into -> settle -> look -> home`).
-2. **Law II — 100% Frame-Deterministic Time Function**:
-   - Every visual and audio state — DOM transforms, SVG joint rotations, Three.js / WebGPU shader uniforms, particle positions, and audio-reactive pulses — MUST be a pure mathematical function of `tl.time()`.
-   - **Strictly Forbidden in Render Loops**: `Date.now()`, `performance.now()`, `Math.random()`, `requestAnimationFrame` delta accumulation, CSS `@keyframes`, or `setInterval`.
-   - Use a deterministic **PRNG (`mulberry32`)** for particle/collage seeding and a precomputed **Speed-Ramp Distance Integral `D(t)`** so camera flight and shaders never jump or run backward when velocity decelerates.
-3. **Law III — Physical Camera & Directional Motion Blur**:
-   - The camera rig (`#world` wrapping **both** `<canvas id="gl">` and `<div id="dom">`) moves with continuous velocity: whip-pan (`into`, `expo.in`, `0.26s`) -> overshoot/settle (`settle`, `expo.out`, `0.28s`) -> slow drift (`look`, `sine.inOut`) -> wide return (`home`).
-   - Fast movements (>600px in <0.30s) attach a **Directional SVG `<feGaussianBlur>` filter** (`stdDeviation="dx, dy"`, filter region `x="-70%" y="-70%" width="240%" height="240%"`) during the fast flight and **detach (`filter: none`) immediately upon settling** so typography remains razor-sharp while read.
-4. **Law IV — Anti-Template Concept & Visual Verification Gate**:
-   - Never reuse a fixed layout skeleton across videos. Before writing code, produce a **Style Brief** proposing 3 distinct concepts from the **24 Opener Concepts** and **12 Style Directions**, declaring a 5-part **Structural Fingerprint**:
-     `concept · scene count · primary object per scene · opening mechanism · closing mechanism`
-   - Never deliver uninspected code: render keyframes via `scripts/snap-contact-sheet.mjs --strict` and inspect every beat via `audit-report.json` and `contact-sheet.png` for text contrast, clipping, composition balance, and motion continuity.
-
----
-
-### 2. Category Router: Choosing the Right Production Architecture
-
-Classify every user request into one of **3 Production Modes** before selecting a starter from `assets/`:
-
-| Production Mode | Trigger Signals | Core Architecture & Starter | Duration & Audio |
+| Production Mode | Trigger Signals | Official Starter(s) | Typical Duration & Audio Strategy |
 | :--- | :--- | :--- | :--- |
-| **1. Launch Opener / Brand Reel** | "opener", "launch video", "brand intro", "kinetic reel", "product teaser", "bumper", "sizzle reel" | `assets/starter-opener.html` — High-energy kinetic typography, 24 Opener Concepts, speed-ramped `D(t)` 3D/shader canvas, max 2 canonical UI components. | 10s – 45s. Music/beat-driven (`AUDIO_FRAMES` FFT beat sync) or procedural foley. |
-| **2. Narrative Explainer (5 Visual Styles)** | "explainer", "infographic video", "how it works", "educational", "journalism", "data story", "sketch" | `assets/starter-explainer.html` or style-specific starter (`kolase`, `jurnalisme`, `katalog`, `sketsa`). Synchronized to voiceover segments (`SEG` / `PARA`), Whisper word karaoke, continuous camera world. | 30s – 180s. Voiceover analyzed via `scripts/sync-whisper.mjs` & `scripts/analyze-audio.mjs`. |
-| **3. Living Cartoon Stage (`kartun-panggung`)** | "cartoon", "character animation", "living stage", "story animation", "kids story", "dialogue scene", "2D rig" | `assets/starter-explainer-panggung.html` — Zero captions on stage, multi-stage camera cuts (`zoom 1.08–1.95`), `>= 10` moving props/characters, manual SVG joint rig `J(el, tx, ty)`, phoneme viseme lip-sync. | 30s – 180s. Voiceover / dialogue + procedural foley. |
+| **1. Launch Opener / Brand Sizzle** | "opener", "launch video", "brand intro", "kinetic reel", "product teaser", "sizzle" | `assets/starter-opener.html` | **8s – 45s**. Beat-locked procedural soundtrack + timeline foley (`whoosh`, `impact`, `riser`). |
+| **2. Narrative Explainer (5 Visual Modes)** | "explainer", "how it works", "infographic", "data story", "journalism", "blueprint", "architecture" | `starter-explainer.html` (`aksi-kontinu`), `kolase`, `katalog`, `sketsa` | **15s – 180s**. Locked to VO `PARA`/`SEG` silence windows + Whisper word karaoke + auto-ducked music bed. |
+| **3. Living Cartoon Stage (`kartun-panggung`)** | "cartoon", "character animation", "2D story", "kids explainer", "puppet dialogue" | `assets/starter-explainer-panggung.html` | **15s – 180s**. Zero stage captions (diegetic text only), zoom `[1.08, 1.95]`, `>= 10` living props, 10-viseme lip-sync. |
+
+#### Gate 1 — Style Brief & 5-Part Structural Fingerprint
+Never reuse generic SaaS layouts. Select from the **24 Opener Concepts** ([references/opener-concepts.md](./references/opener-concepts.md)) and **12 Broadcast Style Palettes** (`swiss-grid`, `kartun-kolase`, `jurnalisme-visual`, `katalog-putih`, `sketsa-vintage`, `kartun-panggung`, `bauhaus-geo`, `brutalist-telemetry`, `editorial-film`, `isometric-blueprint`, `spatial-optics`, `data-sculpture`), and declare the **5-Part Structural Fingerprint** in `window.OPENER.STRUCTURAL_FINGERPRINT` and `storyboard.json`:
+```text
+[Concept Name] · [Beat Count] · [Primary Object per Beat] · [Opening Mechanism] · [Closing Mechanism]
+```
+
+#### Gate 2 — One-Command Scaffolding & Audio/Whisper Compilation
+Scaffold the workspace cleanly using the unified CLI:
+```bash
+# Scaffold project with soundtrack, auto-mixed procedural foley, Whisper sync & static 8-law audit
+node scripts/cme.mjs init ./my-video --mode=opener --style=swiss-grid --ratio=16x9 --duration=12 --bpm=128 --mood=cyber --foley --whisper
+
+# If custom voiceover (vo.mp3/wav) and transcript (.srt/.vtt/.json) are provided:
+node scripts/cme.mjs analyze ./vo.mp3 --out=./my-video/vo-data.js --json=./my-video/vo-data.json
+node scripts/cme.mjs whisper ./vo.srt --out=./my-video/whisper-words.js
+node scripts/cme.mjs foley --mix=./my-video/music-bed.wav,./my-video/foley-stem.wav --vo=./vo.wav --out=./my-video/audio.wav --duckDb=-11
+```
+
+#### Gate 3 — Continuous `#world` Choreography & The 8 Mechanical Anti-PPT Laws
+Author the composition in `index.html` using `CME.*` (`assets/cme-core.js`), strictly obeying all **8 Mechanical Anti-PPT Laws** ([references/anti-ppt-laws.md](./references/anti-ppt-laws.md)):
+1. **Law 1 — Zero Slide-Deck Containers**: Never stack `<section class="scene">` blocks toggled via `opacity` / `autoAlpha`. Place landmarks at real `(wx, wy)` coordinates inside `#world` (`inset: -1400px`) or morph a continuous central hero.
+2. **Law 2 — 100% Frame-Deterministic Time Math**: Ban `Math.random()`, `Date.now()`, `performance.now()`, `setInterval()`, and CSS `@keyframes`. Every visual state must be a pure function of `tl.time()`, `CME.mulberry32(seed)`, `CME.createSpring()`, and `CME.createSpeedRampTable(DURATION, speedFn)`.
+3. **Law 3 — 1080p Legibility Floor & 2-Level Hierarchy Cap**: Maximum **2 text hierarchy levels** per beat; strict minimum font floors at 1080p: Hero `>= 100px`, Handwriting `>= 48px`, Body `>= 44px`, Label `>= 34px`, Corner Micro-Metadata `>= 30px` (`0` text nodes `< 30px`). Enforce `tabular-nums` on numbers and WCAG AA Large contrast (`>= 3.0:1`).
+4. **Law 4 — Phrase Accretion (`3–5` Elements per Beat)**: Build claims progressively via `CME.text.slam`, `CME.text.block`, `CME.text.multiply`, `CME.text.counterRoll`, and `CME.drawStroke` instead of dumping static paragraphs.
+5. **Law 5 — Living Multi-Layer Background (`>= 2` Surface Layers)**: Combine `>= 2` depth layers (architectural grid, SVG `feTurbulence` film grain, live `stroke-dashoffset` schematics, Three.js/WebGPU `D(t)` field, or parallax cutouts).
+6. **Law 6 — Unified `#world` + Physical Camera & Directional Blur**: `<div id="world">` wraps both `<canvas id="gl">` and `<div id="dom">`. Fast whip-pans (`camera.into`) attach `<feGaussianBlur id="mb-world-node">` (`x="-8%" y="-8%" width="116%" height="116%"` — keeps offscreen filter texture under the `8192px` GPU ceiling) and immediately detach (`filter: none`, `stdDeviation="0 0"`) on `camera.settle`.
+7. **Law 7 — Cartoon Stage Rig & Anti-Miniature Discipline**: In `kartun-panggung`, separate static placement `<g transform="translate(X,Y)">` from animated joint `<g id="limb">` driven by `CME.J()`, lock camera zoom within `[1.08, 1.95]`, and animate `>= 10` stage props simultaneously with zero floating text captions.
+8. **Law 8 — Player-Free Stage & `window.OPENER` v4.0 Contract**: Zero visible `<video controls>` on stage; `?studio=1` mounts `CME.mountStudioHUD(window.OPENER)` for interactive scrubbing/safe-zones, while `?clean=1` locks exact dimensions (`transform: none`) and exposes `window.OPENER = { W, H, DURATION, FPS, RATIO, BEATS, STRUCTURAL_FINGERPRINT, tl, ready, clipsReady, seek, seekFrame, play }`.
+
+#### Gate 4 — Mandatory Dual QA Verification & 60fps/4K GPU Export
+Never deliver unverified code. Execute static linting, visual contact-sheet telemetry, and hardware-accelerated export:
+```bash
+# 1. Static 8-Law AST & Structural Audit (must exit 0 with PASS)
+node scripts/cme.mjs audit ./my-video/index.html --strict
+
+# 2. 12-Beat Headless Snapshot, WCAG Contrast & Lingering-Blur Telemetry Gate
+node scripts/cme.mjs snap ./my-video/index.html ./my-video/snaps --ratio=16x9 --strict
+
+# 3. 60fps Hardware GPU Export (auto-detects NVENC / VideoToolbox / QSV / AMF -> libx264 fallback)
+node scripts/cme.mjs export ./my-video/index.html ./my-video/output.mp4 --fps=60 --gpu=auto --scale=1080p --ratio=16x9 --audio=./my-video/audio.wav
+```
 
 ---
 
-### 3. The 8 Mechanical Anti-PPT Structural Laws (Hard Rejects)
+### 2. Quick Reference: `cme-core.js` v4.0 Runtime API (`window.CME`)
 
-1. **Ban `<section class="scene">` Opacity Toggling**:
-   - Do not stack full-screen scenes and fade them with `autoAlpha` / `opacity`. Use `#world` spatial coordinates `(x, y)` or stage cuts with living character choreography.
-2. **Enforce Fixed Stage + Responsive Safe-Zone Scaling**:
-   - Stage dimensions support `16:9` (`1920x1080`), `9:16` (`1080x1920`), `1:1` (`1080x1080`), and `4:5` (`1080x1350`).
-   - All key content in 16:9 stays inside `[160..1760] x [100..980]`.
-3. **Enforce the 1080p Legibility Floor & 2-Level Text Cap**:
-   - Maximum **2 text hierarchy levels** visible simultaneously per beat.
-   - Minimum font sizes at 1080p:
-     - **Hero Display / Big Claim**: `>= 100px` (`font-weight: 700–900`)
-     - **Handwriting / Callout**: `>= 48px`
-     - **Body / Subtitle Claim**: `>= 44px`
-     - **World Coordinate Label / Tag**: `>= 34px`
-     - **Micro Credit / Corner Metadata**: `>= 30px` (nothing smaller than `30px` is permitted).
-4. **Enforce Phrase Accretion (`3–5` Elements per Beat)**:
-   - Break key claims into **3 to 5 distinct typographic/visual blocks** that accrete sequentially (`slam`, `block`, `multiply`), then clear together when transitioning.
-5. **Enforce Living Background Motion Language (`>= 2` Surface Layers)**:
-   - Combine at least **2 surface layers**: (a) Deterministic SVG `<feTurbulence>` or WebGPU/Three.js shader field + (b) Moving coordinate grid, topographic lines, halftone matrix, or parallax cutouts.
-6. **Enforce Unified `#world` Wrapping Canvas + DOM Together**:
-   - `<div id="world">` MUST wrap **both** the WebGL/WebGPU `<canvas>` and `<div id="dom">`.
-7. **Enforce SVG Joint Rig Discipline (`J(el, tx, ty)`)**:
-   - Separate static placement group `<g transform="translate(X,Y)">` from animated limb `<g id="limb">`. Drive joints via `J(el, tx, ty)` around `(0, 0)`.
-8. **Enforce Clean Player-Free Delivery & `window.OPENER` Automation Contract**:
-   - `?clean=1` pauses at `t = 0` for headless frame capture via `window.OPENER = { W, H, DURATION, FPS, tl, ready, seek(t), seekFrame(t), clipsReady(), play() }`.
-
----
-
-### 4. Complete File, Tool & Starter Index
-
-- `skills/cme-kinetic-typography/SKILL.md` — Kinetic typography, phrase accretion, Whisper karaoke sync.
-- `skills/cme-camera-rigs-3d/SKILL.md` — `#world` camera rigs, directional blur, $D(t)$ speed-ramps, WebGPU shaders.
-- `skills/cme-cartoon-puppet-rig/SKILL.md` — Articulated SVG character rigging, walk cycles, viseme lip-sync.
-- `skills/cme-audio-reactive-foley/SKILL.md` — Procedural audio synthesis, motion foley SFX, 60fps FFT curves.
-- `skills/cme-broadcast-renderer/SKILL.md` — 60fps GPU-accelerated video export, ProRes 4444, Anti-PPT DOM gate.
-- `assets/cme-core.js` — Universal deterministic runtime (`window.CME`).
-- `assets/starter-*.html` — 6 official production starters (`opener`, `explainer`, `panggung`, `kolase`, `katalog`, `sketsa`).
-- `scripts/scaffold-video.mjs` — One-command project scaffolder (`npm run scaffold`).
-- `scripts/generate-foley.mjs` — Procedural motion foley generator (`npm run foley`).
-- `scripts/sync-whisper.mjs` — Whisper word-level timing & viseme compiler (`npm run whisper`).
-- `scripts/export-video.mjs` — Multi-worker GPU-accelerated 60fps exporter (`npm run export`).
-- `scripts/audit-anti-ppt.mjs` — Mechanical Anti-PPT 8-law static linter (`npm run audit`).
-- `scripts/snap-contact-sheet.mjs` — 12-beat keyframe capturer + DOM telemetry report (`npm run snap`).
-- `scripts/sync-plugin.mjs` — Deterministic SHA-256 synchronizer (`npm run sync`).
+| Namespace / Method | Signature & Purpose |
+| :--- | :--- |
+| `CME.initStage(opts)` | Initializes `?ratio=16x9\|9x16\|1x1\|4x5`, `?theme=<id>`, `?clean=1` viewport lock, and `.safe` scaling. |
+| `CME.mountStudioHUD(opener, opts)` | Mounts interactive Broadcast Scrubbing Bar, Frame-Stepper (`←/→`), Beat Jumpers, & Safe-Zone Overlay (`G`) on `?studio=1` or `?debug=1`. |
+| `CME.applyTheme(styleId)` | Applies any of the 12 curated palettes to `:root` (`--cme-bg`, `--cme-surface`, `--cme-ink`, `--cme-accent`, `--cme-secondary`, `--cme-highlight`, `--cme-grid`). |
+| `CME.createCameraRig(opts)` | Returns `{ cam, applyCam, setWorldBlur, calcShot, into, settle, look, home, camTo, camThrough, shake }`. |
+| `CME.text.*` | **8 Entrances** (`charRise`, `charDrop`, `wordMask`, `wordSlide`, `lineMask`, `clipWipe`, `scaleSlam`, `trackIn`), **5 Exits** (`exitUp`, `exitScatter`, `exitClip`, `exitTrackOut`, `exitFadeDown`), **3 Accretions** (`slam`, `block`, `multiply`), `counterRoll`, `splitText`. |
+| `CME.drawStroke(tl, sel, at, opts)` | Computes exact `getTotalLength()` and animates deterministic SVG line drawing. |
+| `CME.syncWhisperTimeline(...)` | Builds word-level karaoke spans with pop bounce & accent highlighting from `WHISPER_WORDS`. |
+| `CME.compileVisemeFrames(...)` | Compiles multi-syllable Indonesian/English words into a 60fps 10-viseme array (`A, E, I, O, U, MBP, FV, LN, WQ, REST`), applied via `CME.applyVisemeAt()`. |
+| `CME.J(el, tx, ty)` & `updateWalkCycle` | Articulated SVG joint proxy and mathematical walk cycle driver. |
+| `CME.charts.*` & `createClipRegistry` | Deterministic `ringGauge`, `barFill`, and frame-accurate `<video>` plate synchronization (`sync(t, true)`). |
 
 ---
 
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 
-## Arsitektur Suite Modular & Orkestrasi
-Beroperasi sebagai **Suite Studio Motion Graphics Broadcast Modular** (`cinematic-motion-engine`) karya **Roedy Rustam**. Versi 3.0 memecah engine menjadi **1 Master Orchestrator + 5 Sub-Skill Domain Spesialis**:
-1. **`cinematic-motion-engine`** *(Master)*: Desain konsep, penegakan 8 hukum Anti-PPT, routing style brief, dan perancah proyek.
-2. **`cme-kinetic-typography`**: Tipografi siaran kelas atas, akresi frasa (`slam`, `block`, `multiply`), sinkronisasi karaoke Whisper per-kata, batas minimal ukuran huruf 1080p.
-3. **`cme-camera-rigs-3d`**: Kanvas dunia spasial kontinu `#world`, pergerakan kamera fisik 4-fase, motion blur arah SVG, integral kecepatan monoton $D(t)$.
-4. **`cme-cartoon-puppet-rig`**: Rigging karakter kartun 2D berartikulasi $J(el, tx, ty)$, siklus jalan parametrik, generator ekspresi kepala 8-arah, lip-sync mulut viseme.
-5. **`cme-audio-reactive-foley`**: Desain suara foley prosedural (whoosh, slam, click, riser), sintesis trek musik prosedural, kurva FFT 60fps.
-6. **`cme-broadcast-renderer`**: Pipeline render video 60fps terakselerasi GPU (NVENC/VideoToolbox), ekspor ProRes 4444 Alpha, audit telemetri DOM Anti-PPT.
+### Ikhtisar & Arsitektur Studio Modular v4.0
+**Cinematic Motion Engine v4.0** karya **Roedy Rustam** adalah suite studio motion graphics broadcast modular untuk AI coding agents. Alih-alih menghasilkan animasi ala slide PowerPoint yang hanya berganti `opacity`, CME v4.0 menegakkan **8 Hukum Mekanis Anti-PPT**, kanvas dunia spasial kontinu `#world`, rig kamera fisik ber-inersia dengan motion blur arah SVG, tipografi kinetik ber-akresi, lip-sync 10-viseme per suku kata dari transkrip Whisper (`.json`, `.srt`, `.vtt`, `.txt`), foley prosedural + pencampur audio *auto-ducking*, hingga perender video 60fps/4K terakselerasi GPU (`NVENC`, `VideoToolbox`, `QuickSync`, `AMF`, `ProRes 4444`, `WebM Alpha`, `GIF`).
 
-### Komitmen Mutu & Kedaulatan:
-- Seluruh kode 100% deterministik dan bebas dari kode placeholder `// TODO`.
-- Menggunakan standar siaran broadcast tanpa tampilan tombol pemutar pada layar utama.
-- Menjamin keterbacaan teks maksimal dan pergerakan kamera berbobot fisik yang nyata.
+### Lima Gerbang Produksi Wajib (5-Gate Workflow)
+1. **Gerbang 0 — Klasifikasi Mode & Diagnostik**: Jalankan `node scripts/cme.mjs doctor` bila perlu, lalu tentukan arsitektur produksi: **Opener Peluncuran** (`starter-opener.html`), **Explainer Naratif** (`starter-explainer.html`, `kolase`, `katalog`, `sketsa`), atau **Kartun Panggung Hidup** (`starter-explainer-panggung.html`).
+2. **Gerbang 1 — Style Brief & Sidik Jari Struktural 5-Bagian**: Pilih konsep dari **24 Konsep Opener** dan **12 Arah Gaya Visual**, lalu deklarasikan `STRUCTURAL_FINGERPRINT` (`Konsep · Jumlah Beat · Objek Utama per Beat · Mekanisme Pembuka · Mekanisme Penutup`).
+3. **Gerbang 2 — Perancah Proyek & Kompilasi Audio/Whisper**:
+   - Gunakan `node scripts/cme.mjs init <folder> --mode=... --style=... --ratio=16x9|9x16|1x1|4x5 --foley --whisper`.
+   - Jika ada narasi suara (`vo.mp3`/`vo.wav`), ekstrak jeda kalimat (`PARA`/`SEG`) memakai `cme.mjs analyze`, kompilasi subtitle kata/viseme memakai `cme.mjs whisper`, dan campurkan musik + foley + auto-ducking VO memakai `cme.mjs foley --mix=... --vo=...`.
+4. **Gerbang 3 — Koreografi Kanvas `#world` & Penegakan 8 Hukum Anti-PPT**:
+   - Dilarang keras memakai `<section class="scene">` fade bergantian, `Math.random()`, `Date.now()`, `performance.now()`, `setInterval()`, CSS `@keyframes`, atau ukuran huruf `< 30px` pada kanvas 1080p.
+   - Pastikan maksimal **2 level hierarki teks** per beat, klaim utama `>= 100px`, rasio kontras WCAG AA Large `>= 3.0:1`, serta pencopotan motion blur (`setWorldBlur(0,0)`) tepat saat kamera mendarat (`settle`).
+5. **Gerbang 4 — Verifikasi Ganda & Ekspor 60fps/4K GPU**:
+   - Wajib menjalankan `node scripts/cme.mjs audit <index.html> --strict` dan `node scripts/cme.mjs snap <index.html> <snaps-dir> --strict`, memeriksa lembar `contact-sheet.png` + `audit-report.json` hingga bebas pelanggaran (`PASS`), lalu mengekspor video akhir dengan `node scripts/cme.mjs export`.
+
+---
+
+## Orchestration & Integration
+
+- **Internal CME Sub-Skill Mesh**:
+  - Delegates typographic choreography, rolling counters, and Whisper karaoke sync to `cme-kinetic-typography`.
+  - Delegates `#world` spatial layout, camera flight, trauma shake, and Three.js/WebGPU `D(t)` shaders to `cme-camera-rigs-3d`.
+  - Delegates 2D character rigging `J()`, walk cycles, and 10-viseme syllable lip-sync to `cme-cartoon-puppet-rig`.
+  - Delegates procedural music, motion foley SFX, VO silence extraction, and auto-ducking stem mixing to `cme-audio-reactive-foley`.
+  - Delegates 8-Law AST auditing, 12-beat WCAG contact-sheet telemetry, and 60fps/4K GPU rendering to `cme-broadcast-renderer`.
+- **Cross-Ecosystem Skill Synergy**:
+  - Connects to `app-promo-media-expert` for SaaS product launch trailers and App Store preview reels.
+  - Connects to `web-3d-graphics-expert` and `glsl-shader-expert` for complex Three.js / WebGPU WGSL custom geometries inside `<canvas id="gl">`.
+  - Connects to `svg-animation-motion-expert` and `design-system-architect` for precision vector iconography and brand token alignment.
+  - Connects to `visual-ui-auditor` and `anti-slop` for visual hierarchy, crisp border craft, and zero-placeholder verification.
+  - Complements `microdrama` (which plans live-action AI video prompts), whereas `cinematic-motion-engine` renders deterministic programmatic motion graphics directly to 60fps broadcast video files.

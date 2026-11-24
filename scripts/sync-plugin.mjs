@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v2.2 — Deterministic Root-to-Skill & Global Plugin Synchronizer
+ * Cinematic Motion Engine v4.0 — Deterministic Root-to-Skill & Global Multi-Platform Plugin Synchronizer
+ * Author: Roedy Rustam
  *
  * Ensures 100% SHA-256 byte parity between the repository root (`SKILL.md`, `assets/`,
  * `references/`, `scripts/`) and:
  *   1. `skills/cinematic-motion-engine/` (in-repo plugin skill mirror)
- *   2. Global standalone plugin installation when `--global` is passed:
- *      - `~/.gemini/config/plugins/cinematic-motion-engine`
- *      - `~/.gemini/config/plugins/cinematic-motion-engine/skills/cinematic-motion-engine`
+ *   2. Global standalone plugin installation when `--global` is passed (safely skips self-copy if CWD === global dir)
  *
  * Usage:
  *   node scripts/sync-plugin.mjs [--check] [--global]
@@ -32,10 +31,15 @@ function collectFiles(baseDir, relPath) {
   const fullPath = path.join(baseDir, relPath);
   if (!fs.existsSync(fullPath)) return [];
   const stat = fs.statSync(fullPath);
-  if (stat.isFile()) return [relPath];
+  if (stat.isFile()) {
+    const base = path.basename(relPath);
+    if (base === '.DS_Store' || relPath.endsWith('.pyc')) return [];
+    return [relPath];
+  }
 
   let results = [];
   for (const entry of fs.readdirSync(fullPath)) {
+    if (entry === '__pycache__' || entry === '.DS_Store') continue;
     const childRel = path.join(relPath, entry);
     results = results.concat(collectFiles(baseDir, childRel));
   }
@@ -43,6 +47,10 @@ function collectFiles(baseDir, relPath) {
 }
 
 function syncDirectoryTree(srcBase, dstBase, targets, label, checkOnly = false) {
+  if (path.resolve(srcBase).toLowerCase() === path.resolve(dstBase).toLowerCase()) {
+    return { syncedCount: 0, driftCount: 0 };
+  }
+
   let syncedCount = 0;
   let driftCount = 0;
 
@@ -73,6 +81,11 @@ function syncDirectoryTree(srcBase, dstBase, targets, label, checkOnly = false) 
 }
 
 function main() {
+  if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log('Usage: node scripts/sync-plugin.mjs [--check] [--global]');
+    process.exit(0);
+  }
+
   const checkOnly = process.argv.includes('--check');
   const syncGlobal = process.argv.includes('--global');
 
@@ -82,12 +95,29 @@ function main() {
   let globalSynced = 0;
   let globalDrift = 0;
 
-  // 2. Global standalone plugin directory sync
+  // 2. Global standalone plugin directory sync (if running from an external clone)
   if (syncGlobal) {
     const home = os.homedir();
     const globalPluginDir = path.join(home, '.gemini', 'config', 'plugins', 'cinematic-motion-engine');
 
-    const rootTargets = [...SYNC_TARGETS, 'rules', 'README.md', 'package.json', 'plugin.json', 'PRD.md', 'BLUEPRINT.md', 'docs'];
+    const rootTargets = [
+      ...SYNC_TARGETS,
+      'agents',
+      'rules',
+      'skills',
+      '.claude-plugin',
+      '.codex-plugin',
+      'gemini-extension.json',
+      'CODEX.md',
+      'CHANGELOG.md',
+      'LICENSE',
+      'README.md',
+      'package.json',
+      'plugin.json',
+      'PRD.md',
+      'BLUEPRINT.md',
+      'docs'
+    ];
 
     if (fs.existsSync(globalPluginDir)) {
       const r1 = syncDirectoryTree(ROOT_DIR, globalPluginDir, rootTargets, 'global-plugin-root', checkOnly);
@@ -108,12 +138,12 @@ function main() {
 
   if (checkOnly) {
     if (totalDrift > 0) {
-      console.error(`[SYNC CHECK FAILED] ${totalDrift} file(s) out of sync. Run: npm run sync`);
+      console.error(`[CME v4.0 SYNC CHECK FAILED] ${totalDrift} file(s) out of sync. Run: npm run sync`);
       process.exit(1);
     }
-    console.log('[SYNC CHECK PASSED] 100% SHA-256 parity verified.');
+    console.log('[CME v4.0 SYNC CHECK PASSED] 100% SHA-256 parity verified.');
   } else {
-    console.log(`[SYNC COMPLETE] Updated ${totalSynced} file(s). 100% SHA-256 parity verified.`);
+    console.log(`[CME v4.0 SYNC COMPLETE] Updated ${totalSynced} file(s). 100% SHA-256 parity verified.`);
   }
 }
 

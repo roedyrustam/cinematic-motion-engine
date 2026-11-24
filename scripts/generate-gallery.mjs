@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v2.1 — Automated Broadcast Style Gallery & Starter Preview Generator
+ * Cinematic Motion Engine v4.0 — Automated Broadcast Style Gallery & Starter Preview Generator
+ * Author: Roedy Rustam
  *
  * Automatically captures high-resolution visual previews into `docs/gallery/`:
  *   1. `style-gallery-overview.png` (1920x1160 master 12-style grid showcase)

@@ -1,79 +1,74 @@
-# Cinematic Motion Engine v3.0 — Architecture Blueprint & Decision Log (BLUEPRINT.md)
+# Cinematic Motion Engine v4.0 — Architecture Blueprint & MADR Log (`BLUEPRINT.md`)
 
 > **Author**: Roedy Rustam  
-> **Status**: Accepted & Implemented (v3.0.0 Modular Architecture)
+> **Version**: `4.0.0`  
+> **Status**: Accepted & Verified
 
 ---
 
-## 1. System Topology & 6-Skill Modular Flow
+## 1. System Topology & 5-Gate Production Flow
 
 ```mermaid
 flowchart TD
-    subgraph Master["Master Orchestrator (cinematic-motion-engine)"]
-        SC["scaffold-video.mjs\n(24 Concepts & 12 Styles)"]
-        PR["Anti-PPT 8 Laws Governance"]
+    subgraph Gate0_1["Gates 0–1: Direction & Blueprint (cinematic-motion-engine / cme-motion-director)"]
+        DOC["cme.mjs doctor\n(Browser, FFmpeg GPU, Parity)"]
+        SBF["Style Brief + 5-Part Fingerprint\n(24 Concepts × 12 Palettes × 4 Ratios)"]
+        SCF["cme.mjs init\n(storyboard.json + Starter Wiring)"]
     end
 
-    subgraph AudioSuite["Audio & SFX (cme-audio-reactive-foley)"]
-        GA["generate-audio.mjs\n(Procedural Soundtracks)"]
-        AA["analyze-audio.mjs\n(60fps FFT Quantizer)"]
-        GF["generate-foley.mjs\n(Whooshes, Slams, Clicks)"]
+    subgraph Gate2["Gate 2: Audio & Speech Intelligence (cme-audio-reactive-foley)"]
+        ANA["analyze-audio.mjs\n(VO PARA/SEG + 60fps FFT)"]
+        WHS["sync-whisper.mjs\n(JSON/SRT/VTT -> 10-Viseme Syllables)"]
+        MIX["generate-audio + generate-foley --mix\n(Auto-Ducked -1.0 dBTP Master WAV)"]
     end
 
-    subgraph VisualSuite["Motion & Animation Engines"]
-        TYP["cme-kinetic-typography\n(Accretion + Whisper Karaoke)"]
-        CAM["cme-camera-rigs-3d\n(#world Canvas + WebGPU Shaders)"]
-        PUP["cme-cartoon-puppet-rig\n(SVG Joint Rig J + Visemes)"]
+    subgraph Gate3["Gate 3: Continuous #world Choreography (assets/cme-core.js v4.0)"]
+        TYP["cme-kinetic-typography\n(8 Entrances, 5 Exits, CounterRoll)"]
+        CAM["cme-camera-rigs-3d\n(#world Flight, camThrough, Shake, D(t))"]
+        PUP["cme-cartoon-puppet-rig\n(SVG J() Proxies + 60fps Visemes)"]
     end
 
-    subgraph RenderGate["Audit & Export (cme-broadcast-renderer)"]
-        AUD["audit-anti-ppt.mjs\n(DOM Static/Runtime Linter)"]
-        SNP["snap-contact-sheet.mjs\n(12-Beat Contact Sheet)"]
-        EXP["export-video.mjs\n(NVENC / VideoToolbox GPU 60fps)"]
+    subgraph Gate4["Gate 4: Zero-Tolerance QA & GPU Export (cme-broadcast-renderer)"]
+        AUD["audit-anti-ppt.mjs --strict\n(8-Law Static AST Verifier)"]
+        SNP["snap-contact-sheet.mjs --strict\n(12-Beat WCAG Contrast & Blur Gate)"]
+        EXP["export-video.mjs\n(NVENC / VideoToolbox / QSV / AMF / 4K / ProRes)"]
     end
 
-    Master --> AudioSuite
-    Master --> VisualSuite
-    VisualSuite --> RenderGate
-    AudioSuite --> RenderGate
+    Gate0_1 --> Gate2
+    Gate2 --> Gate3
+    Gate3 --> Gate4
 ```
 
 ---
 
-## 2. Architectural Decision Records (MADR Standard)
+## 2. Architectural Decision Records (MADR)
 
-| # | Decision Title | Status | Context & Problem | Chosen Solution & Rationale | Consequences & Trade-offs |
-| :- | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Modular 6-Skill Ecosystem Decomposition** | Accepted | Single monolithic skill file was bloated (~43KB), making it hard for AI agents to load specific sub-domain context (e.g., character rigging vs typography). | Decompose into 6 focused skills under `skills/` sharing a common core runtime `assets/cme-core.js`. | Reduced context token usage per sub-task; cleaner separation of concerns. |
-| **2** | **Whisper AI Word-Level Sync (`sync-whisper.mjs`)** | Accepted | Audio FFT energy extraction alone could not provide word-level semantics for kinetic typography and lip-sync. | Ingest Whisper word timestamp JSON/SRT to generate millisecond-accurate word entrance arrays and viseme sequences. | Enables high-fidelity broadcast karaoke highlighting and automatic character lip-sync. |
-| **3** | **Procedural Foley Generator (`generate-foley.mjs`)** | Accepted | High-end motion graphics require tactile SFX (whip-pan whooshes, text slams), but external audio libraries introduce heavy dependencies. | Pure Node.js 16-bit PCM waveform generator with mathematical synthesis (swept sines, colored noise, low-pass filters). | Zero npm dependencies; 100% deterministic audio generation running anywhere. |
-| **4** | **GPU Hardware-Accelerated Video Rendering** | Accepted | CPU software encoding (`libx264`) at 60fps 1080p is slow for long timelines or high worker counts. | Implement auto-detection for `h264_nvenc` and `h264_videotoolbox` in `export-video.mjs` with software fallback. | Up to 5x faster export times on machines with dedicated GPUs. |
-| **5** | **Spring Dynamics RK4 Integration in `cme-core.js`** | Accepted | Standard bezier easing occasionally feels mechanical for elastic bounces or organic secondary motion. | Implement an analytical/numerical RK4 spring solver parameterized by mass, stiffness, and damping. | Provides natural physical motion while preserving 100% frame determinism against timeline time $t$. |
+| # | Decision | Status | Context & Problem | Solution & Engineering Rationale |
+| :- | :--- | :--- | :--- | :--- |
+| **01** | **6-Skill + Specialist Subagent Topology** | Accepted | Monolithic motion prompts overload LLM context windows when only one sub-domain (e.g., cartoon rigging or GPU export) is needed. | Decompose into 1 Master Orchestrator, 5 focused sub-skills, and `agents/cme-motion-director.md`, all backed by `assets/cme-core.js`. |
+| **02** | **Unified CSS Token Bridge (`--cme-*`) & `CME.initStage`** | Accepted | Earlier starters hardcoded hex colors and `1920x1080` dimensions, causing `--style` and `--ratio` flags to be ignored on 4 of 6 starters. | Standardize `--cme-bg`, `--cme-surface`, `--cme-ink`, `--cme-accent`, `--cme-secondary`, `--cme-highlight`, `--cme-grid` + `CME.initStage()` across all 6 starters. |
+| **03** | **Multi-Format Whisper + 10-Viseme Syllable Compiler** | Accepted | Users supply `.srt` and `.vtt` subtitles as often as Whisper `.json`, and 1-viseme-per-word mouth movement looks robotic on multi-syllable words. | Add native SRT/VTT/TXT parsers in `sync-whisper.mjs` and phonetic syllable splitting across 10 mouth visemes at 60fps. |
+| **04** | **Pure Node.js Auto-Ducking Broadcast Stem Mixer** | Accepted | Combining voiceover, music bed, and procedural foley previously required manual DAW or complex FFmpeg filtergraphs. | Implement envelope-following `-11 dB` music ducking + `-1.0 dBTP` soft-clipping stereo mixer directly in `generate-foley.mjs --mix`. |
+| **05** | **WCAG Contrast & Lingering Motion-Blur Telemetry** | Accepted | Static regex checks cannot catch low-contrast text over dynamic surfaces or SVG `<feGaussianBlur>` left active after a camera whip-pan. | Execute in-browser luminance contrast math and blurred-beat ratio checks inside `snap-contact-sheet.mjs`. |
 
 ---
 
-## 3. Subagent & Module Contract Specifications (v3.0)
+## 3. `window.OPENER` v4.0 Automation Contract
 
-### `window.OPENER` Automation Contract v3.0
 ```ts
-interface OpenerContractV3 {
-  W: number;                   // Stage width (1920, 1080, etc.)
-  H: number;                   // Stage height (1080, 1920, 1350, etc.)
-  DURATION: number;            // Total duration in seconds
-  FPS: number;                 // 60
+interface OpenerContractV4 {
+  W: number;                        // Active stage width (1920, 1080)
+  H: number;                        // Active stage height (1080, 1920, 1350)
+  DURATION: number;                 // Total timeline duration in seconds
+  FPS: number;                      // Target framerate (default 60)
   RATIO: '16x9' | '9x16' | '1x1' | '4x5';
-  BEATS?: number[];            // Canonical beat timestamps
-  WORDS?: Array<{              // Optional Whisper word timestamps
-    word: string;
-    start: number;
-    end: number;
-    phoneme?: string;
-  }>;
-  tl: GSAPTimeline;
-  ready: boolean;
-  clipsReady(): Promise<boolean>;
-  seek(t: number): void;
-  seekFrame(t: number): Promise<void>;
-  play(): void;
+  BEATS: number[];                  // Canonical inspection timestamps for snap-contact-sheet.mjs
+  STRUCTURAL_FINGERPRINT: string;   // 5-part concept signature
+  tl: GSAPTimeline;                 // Deterministic master GSAP timeline
+  ready: boolean;                   // True when fonts, DOM, and 3D scene are initialized
+  clipsReady(): Promise<boolean>;   // Resolves when all timeline <video> plates finish preloading
+  seek(t: number): void;            // Synchronous deterministic state jump to time t
+  seekFrame(t: number): Promise<void>; // Async frame-settled jump (awaits video seeked + rAF)
+  play(): void;                     // Plays timeline from t = 0
 }
 ```

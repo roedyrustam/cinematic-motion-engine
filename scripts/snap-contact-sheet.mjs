@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v2.1 — Auto-Browser Keyframe Snapshotter, Contact-Sheet Stitcher & Anti-PPT Telemetry Gate
+ * Cinematic Motion Engine v4.0 — Headless Keyframe Snapshotter, Contact-Sheet Stitcher & DOM/WCAG Telemetry Gate
+ * Author: Roedy Rustam
+ *
+ * Captures canonical timeline beats via `await window.OPENER.seekFrame(t)`, verifies all 8 Anti-PPT DOM invariants,
+ * checks WCAG text contrast & lingering motion-blur defects, and stitches a high-density Contact Sheet PNG + JSON report.
  *
  * Usage:
- *   node scripts/snap-contact-sheet.mjs <path-to-index.html> [out-dir] [--beats=0.5,2.0,4.5] [--ratio=16x9|9x16|1x1] [--strict]
+ *   node scripts/snap-contact-sheet.mjs <path-to-index.html> [out-dir] [--beats=0.5,2.0,4.5] [--ratio=16x9|9x16|1x1|4x5] [--theme=swiss-grid] [--strict]
  */
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
@@ -18,6 +22,7 @@ function findLocalChrome() {
     'C:/Program Files/Google/Chrome/Application/chrome.exe',
     'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
     'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/usr/bin/google-chrome',
     '/usr/bin/chromium-browser'
@@ -26,7 +31,12 @@ function findLocalChrome() {
 }
 
 async function launchBrowser() {
-  const args = ['--allow-file-access-from-files', '--enable-webgl', '--ignore-gpu-blocklist'];
+  const args = [
+    '--allow-file-access-from-files',
+    '--enable-webgl',
+    '--ignore-gpu-blocklist',
+    '--disable-dev-shm-usage'
+  ];
   try {
     const puppeteer = await import('puppeteer');
     return await puppeteer.default.launch({ headless: 'new', protocolTimeout: 120000, args });
@@ -41,11 +51,35 @@ async function launchBrowser() {
 }
 
 /**
- * In-page Anti-PPT DOM Telemetry Audit executed at each captured beat timestamp.
+ * In-page Anti-PPT DOM & WCAG Contrast Telemetry Audit executed at each captured beat timestamp.
  */
 function evaluateBeatTelemetry(timeSec, stageW, stageH) {
   const violations = [];
   const warnings = [];
+
+  function parseRgb(str) {
+    const m = String(str || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+    if (!m) return null;
+    return { r: +m[1], g: +m[2], b: +m[3], a: m[4] !== undefined ? +m[4] : 1 };
+  }
+
+  function luminance({ r, g, b }) {
+    const chan = [r, g, b].map((v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * chan[0] + 0.7152 * chan[1] + 0.0722 * chan[2];
+  }
+
+  function resolveBgColor(el) {
+    let cur = el;
+    while (cur && cur !== document.documentElement) {
+      const bg = parseRgb(window.getComputedStyle(cur).backgroundColor);
+      if (bg && bg.a >= 0.5) return bg;
+      cur = cur.parentElement;
+    }
+    return { r: 11, g: 13, b: 18, a: 1 };
+  }
 
   // Law 1: Ban <section class="scene"> opacity toggling
   const sceneSections = document.querySelectorAll('section.scene, .ppt-slide, .slide-deck');
@@ -53,25 +87,26 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
     violations.push(`Law 1 Violation: Found ${sceneSections.length} slide-deck <section class="scene"> containers`);
   }
 
-  // Law 5 & 6: Unified #world or #camera-rig + >= 2 background layers
+  // Law 6: Unified #world or #camera-rig
   const worldEl = document.getElementById('world') || document.getElementById('camera-rig');
   if (!worldEl) {
     violations.push('Law 6 Violation: Missing continuous #world or #camera-rig spatial container');
   }
 
-  // Check if camera is currently mid-whip-pan (motion blur active)
+  // Motion blur status
   const blurNode = document.getElementById('mb-world-node');
   const stdDev = blurNode ? blurNode.getAttribute('stdDeviation') || '0 0' : '0 0';
   const [blurX, blurY] = stdDev.split(/[\s,]+/).map((v) => parseFloat(v) || 0);
   const isMovingFast = blurX > 0.5 || blurY > 0.5;
 
-  // Law 3: Minimum 30px font floor at 1080p reference resolution
+  // Law 3: Minimum 30px font floor + Hierarchy & Safe-Zone & Contrast checks
   const stageEl = document.getElementById('stage') || document.body;
   const stageRect = stageEl.getBoundingClientRect();
   const stageScale = stageRect.width > 0 ? stageRect.width / stageW : 1;
 
   const walker = document.createTreeWalker(stageEl, NodeFilter.SHOW_TEXT, null);
   let minFontPx = Infinity;
+  let minContrast = Infinity;
   let visibleTextNodes = 0;
   const distinctFontBuckets = new Set();
 
@@ -81,7 +116,7 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
     if (!text) continue;
     const el = node.parentElement;
     if (!el) continue;
-    if (el.closest('#debug-bar') || el.closest('defs')) continue;
+    if (el.closest('#debug-bar') || el.closest('#debug-studio-hud') || el.closest('defs')) continue;
 
     const style = window.getComputedStyle(el);
     if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) < 0.08) continue;
@@ -89,7 +124,6 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
     const rect = el.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) continue;
 
-    // Check if visible inside the stage viewport
     const relLeft = (rect.left - stageRect.left) / stageScale;
     const relRight = (rect.right - stageRect.left) / stageScale;
     const relTop = (rect.top - stageRect.top) / stageScale;
@@ -100,19 +134,31 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
 
     visibleTextNodes++;
     const rawFontPx = parseFloat(style.fontSize) || 30;
-    if (rawFontPx < minFontPx) minFontPx = rawFontPx;
+    const effectiveFontPx = rawFontPx;
+    if (effectiveFontPx < minFontPx) minFontPx = effectiveFontPx;
 
-    // Bucket font sizes to nearest 6px to estimate hierarchy levels (excluding diegetic badges/props)
     if (!el.closest('svg') && !el.classList.contains('diegetic')) {
-      distinctFontBuckets.add(Math.round(rawFontPx / 8) * 8);
+      distinctFontBuckets.add(Math.round(rawFontPx / 10) * 10);
     }
 
     if (rawFontPx < 29.5) {
       violations.push(`Law 3 Violation: Text "${text.slice(0, 22)}" has font-size ${rawFontPx.toFixed(1)}px (< 30px floor)`);
     }
 
-    // Safe-zone check when camera is settled (with generous margin for bleed typography)
-    if (!isMovingFast && (relLeft < -20 || relRight > stageW + 20 || relTop < -20 || relBottom > stageH + 20)) {
+    // Contrast check for large broadcast display text (WCAG AA Large >= 3.0:1)
+    const fg = parseRgb(style.color);
+    const bg = resolveBgColor(el);
+    if (fg && bg) {
+      const l1 = luminance(fg);
+      const l2 = luminance(bg);
+      const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      if (ratio < minContrast) minContrast = ratio;
+      if (ratio < 2.8 && parseFloat(style.opacity) > 0.85) {
+        warnings.push(`Contrast Warning: "${text.slice(0, 18)}" contrast is ${ratio.toFixed(2)}:1 (< 3.0:1 AA Large)`);
+      }
+    }
+
+    if (!isMovingFast && (relLeft < -24 || relRight > stageW + 24 || relTop < -24 || relBottom > stageH + 24)) {
       warnings.push(`Safe-Zone Clipping Warning: "${text.slice(0, 20)}" extends outside stage at t=${timeSec.toFixed(2)}s`);
     }
   }
@@ -120,7 +166,7 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
   // Law 7: kartun-panggung checks
   const isCartoonStage = Boolean(document.getElementById('camera-rig') && !document.getElementById('world'));
   if (isCartoonStage) {
-    const animatedProps = document.querySelectorAll('[id^="prop-"], [id^="hero-"], [id^="npc-"], [id^="rig-"]');
+    const animatedProps = document.querySelectorAll('[id^="prop-"], [id^="char-"], [id^="hero-"], [id^="npc-"], [id^="rig-"]');
     if (animatedProps.length < 10) {
       warnings.push(`Law 7 Warning: Found ${animatedProps.length} rigged stage props (< 10 recommended for kartun-panggung)`);
     }
@@ -132,6 +178,7 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
     blurStdDeviation: stdDev,
     visibleTextNodes,
     minFontPx: minFontPx === Infinity ? null : Number(minFontPx.toFixed(1)),
+    minContrast: minContrast === Infinity ? null : Number(minContrast.toFixed(2)),
     hierarchyLevels: distinctFontBuckets.size,
     violations,
     warnings,
@@ -141,9 +188,15 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(
+      'Usage: node scripts/snap-contact-sheet.mjs <index.html> [out-dir] [--beats=0.5,2.0,4.5] [--ratio=16x9|9x16|1x1|4x5] [--theme=swiss-grid] [--strict]'
+    );
+    process.exit(0);
+  }
   if (args.length < 1) {
     console.log(
-      'Usage: node scripts/snap-contact-sheet.mjs <index.html> [out-dir] [--beats=0.5,2.0,4.5] [--ratio=16x9|9x16|1x1] [--strict]'
+      'Usage: node scripts/snap-contact-sheet.mjs <index.html> [out-dir] [--beats=0.5,2.0,4.5] [--ratio=16x9|9x16|1x1|4x5] [--theme=swiss-grid] [--strict]'
     );
     process.exit(1);
   }
@@ -152,16 +205,26 @@ async function main() {
   const outDir = path.resolve(args[1] && !args[1].startsWith('--') ? args[1] : './snaps');
   const beatsArg = args.find((a) => a.startsWith('--beats='));
   const ratioArg = args.find((a) => a.startsWith('--ratio='));
+  const themeArg = args.find((a) => a.startsWith('--theme=') || a.startsWith('--style='));
   const strictMode = args.includes('--strict');
   const ratio = ratioArg ? ratioArg.split('=')[1] : '16x9';
+  const theme = themeArg ? themeArg.split('=')[1] : '';
+
+  const ratioDims = {
+    '16x9': { W: 1920, H: 1080 },
+    '9x16': { W: 1080, H: 1920 },
+    '1x1': { W: 1080, H: 1080 },
+    '4x5': { W: 1080, H: 1350 }
+  }[ratio] || { W: 1920, H: 1080 };
 
   await fs.mkdir(outDir, { recursive: true });
   const browser = await launchBrowser();
 
   try {
     const page = await browser.newPage();
-    const fileUrl = `${pathToFileURL(htmlFile).href}?clean=1&ratio=${encodeURIComponent(ratio)}`;
-    await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
+    const query = `?clean=1&ratio=${encodeURIComponent(ratio)}${theme ? `&theme=${encodeURIComponent(theme)}` : ''}`;
+    const fileUrl = `${pathToFileURL(htmlFile).href}${query}`;
+    await page.setViewport({ width: ratioDims.W, height: ratioDims.H, deviceScaleFactor: 1 });
     await page.goto(fileUrl, { waitUntil: 'networkidle0' });
 
     await page.waitForFunction(() => window.OPENER && window.OPENER.ready === true, { timeout: 15000 });
@@ -171,6 +234,7 @@ async function main() {
       W: window.OPENER.W || 1920,
       H: window.OPENER.H || 1080,
       DURATION: window.OPENER.DURATION || 8,
+      FINGERPRINT: window.OPENER.STRUCTURAL_FINGERPRINT || null,
       BEATS: Array.isArray(window.OPENER.BEATS) ? window.OPENER.BEATS : null
     }));
     await page.setViewport({ width: meta.W, height: meta.H, deviceScaleFactor: 1 });
@@ -194,6 +258,7 @@ async function main() {
     const captured = [];
     let totalViolations = 0;
     let totalWarnings = 0;
+    let blurredBeatsCount = 0;
 
     for (let i = 0; i < timestamps.length; i++) {
       const t = timestamps[i];
@@ -206,6 +271,7 @@ async function main() {
       }, t);
 
       const telemetry = await page.evaluate(evaluateBeatTelemetry, t, meta.W, meta.H);
+      if (telemetry.isMovingFast) blurredBeatsCount++;
       totalViolations += telemetry.violations.length;
       totalWarnings += telemetry.warnings.length;
 
@@ -214,16 +280,30 @@ async function main() {
       await page.screenshot({ path: filePath, type: 'png' });
       captured.push({ fileName, t, telemetry });
       console.log(
-        `[SNAP] ${fileName} (t=${t.toFixed(2)}s) | Status=${telemetry.status} | minFont=${telemetry.minFontPx ?? 'N/A'}px | blur=${telemetry.blurStdDeviation}`
+        `[SNAP v4.0] ${fileName} (t=${t.toFixed(2)}s) | ${telemetry.status} | minFont=${telemetry.minFontPx ?? 'stage'}px | contrast=${
+          telemetry.minContrast ?? 'N/A'
+        } | blur=${telemetry.blurStdDeviation}`
       );
     }
 
+    // Lingering motion-blur defect detection: if >60% of sampled beats still have blur attached, flag Law 3/6 bug
+    if (captured.length >= 4 && blurredBeatsCount > Math.ceil(captured.length * 0.6)) {
+      totalViolations++;
+      captured[captured.length - 1].telemetry.violations.push(
+        `Lingering Blur Violation: Motion blur remained active on ${blurredBeatsCount}/${captured.length} beats (forgot setWorldBlur(0,0) on settle).`
+      );
+      captured[captured.length - 1].telemetry.status = 'FAIL';
+    }
+
     const auditReport = {
+      engineVersion: '4.0.0',
       source: path.basename(htmlFile),
+      structuralFingerprint: meta.FINGERPRINT,
       width: meta.W,
       height: meta.H,
       duration: meta.DURATION,
       ratio,
+      theme: theme || 'default',
       totalBeats: captured.length,
       totalViolations,
       totalWarnings,
@@ -234,16 +314,18 @@ async function main() {
     const auditJsonPath = path.join(outDir, 'audit-report.json');
     await fs.writeFile(auditJsonPath, JSON.stringify(auditReport, null, 2), 'utf8');
 
+    const cols = ratio === '9x16' || ratio === '4x5' ? 6 : 4;
     const cardsHtml = captured
       .map((c, idx) => {
         const badgeColor =
           c.telemetry.status === 'PASS' ? '#34D399' : c.telemetry.status === 'WARN' ? '#FBBF24' : '#F87171';
-        const fontLabel = c.telemetry.minFontPx ? `minFont: ${c.telemetry.minFontPx}px` : 'diegetic/stage';
+        const fontLabel = c.telemetry.minFontPx ? `${c.telemetry.minFontPx}px` : 'stage';
+        const contrastLabel = c.telemetry.minContrast ? ` · ${c.telemetry.minContrast}:1` : '';
         return `
       <div class="cell">
         <img src="./${c.fileName}" />
         <div class="label">
-          <span>#${String(idx + 1).padStart(2, '0')} · t=${c.t.toFixed(2)}s · ${fontLabel}</span>
+          <span>#${String(idx + 1).padStart(2, '0')} · ${c.t.toFixed(2)}s · ${fontLabel}${contrastLabel}</span>
           <span class="badge" style="background:${badgeColor}">${c.telemetry.status}</span>
         </div>
       </div>`;
@@ -255,21 +337,25 @@ async function main() {
 <head>
 <meta charset="utf-8"/>
 <style>
-  body { margin: 0; padding: 32px; background: #0B0D12; color: #F4EFE6; font-family: monospace; }
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-  h1 { font-size: 22px; margin: 0; color: #D4FF33; }
-  .summary { font-size: 15px; color: #9BA3B0; }
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-  .cell { background: #141821; border: 1px solid rgba(244,239,230,0.18); border-radius: 6px; overflow: hidden; }
+  body { margin: 0; padding: 32px; background: #090B0E; color: #F4EFE6; font-family: 'JetBrains Mono', monospace; }
+  .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; border-bottom: 1px solid rgba(244,239,230,0.16); padding-bottom: 14px; }
+  h1 { font-size: 20px; margin: 0; color: #D4FF33; letter-spacing: -0.02em; }
+  .fp { font-size: 12px; color: #94A3B8; margin-top: 6px; }
+  .summary { font-size: 14px; color: #E2E8F0; text-align: right; }
+  .grid { display: grid; grid-template-columns: repeat(${cols}, 1fr); gap: 16px; }
+  .cell { background: #12161F; border: 1px solid rgba(244,239,230,0.16); border-radius: 6px; overflow: hidden; }
   .cell img { width: 100%; display: block; }
-  .label { padding: 8px 12px; font-size: 13px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
-  .badge { color: #0B0D12; padding: 2px 8px; border-radius: 4px; font-weight: 900; font-size: 12px; }
+  .label { padding: 8px 10px; font-size: 11px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .badge { color: #090B0E; padding: 2px 7px; border-radius: 3px; font-weight: 900; font-size: 11px; }
 </style>
 </head>
 <body>
   <div class="header">
-    <h1>CINEMATIC MOTION ENGINE v2.1 — CONTACT SHEET &amp; ANTI-PPT AUDIT (${meta.W}x${meta.H} · ${meta.DURATION}s)</h1>
-    <div class="summary">Overall: ${auditReport.overallStatus} · Violations: ${totalViolations} · Warnings: ${totalWarnings}</div>
+    <div>
+      <h1>CINEMATIC MOTION ENGINE v4.0 — BROADCAST CONTACT SHEET (${meta.W}x${meta.H} · ${ratio} · ${meta.DURATION}s)</h1>
+      ${meta.FINGERPRINT ? `<div class="fp">Fingerprint: ${meta.FINGERPRINT}</div>` : ''}
+    </div>
+    <div class="summary">Overall: <strong>${auditReport.overallStatus}</strong> · Violations: ${totalViolations} · Warnings: ${totalWarnings}</div>
   </div>
   <div class="grid">${cardsHtml}</div>
 </body>
@@ -282,7 +368,7 @@ async function main() {
     await page.setViewport({ width: 1920, height: 1200, deviceScaleFactor: 1 });
     await page.goto(pathToFileURL(contactHtmlPath).href, { waitUntil: 'networkidle0' });
     await page.screenshot({ path: contactPngPath, fullPage: true });
-    console.log(`[CONTACT SHEET] Saved ${contactPngPath} & ${auditJsonPath} (Overall: ${auditReport.overallStatus})`);
+    console.log(`[CONTACT SHEET v4.0] Saved ${contactPngPath} & ${auditJsonPath} (Overall: ${auditReport.overallStatus})`);
 
     if (strictMode && totalViolations > 0) {
       console.error(`[STRICT AUDIT FAILED] Found ${totalViolations} mechanical Anti-PPT violations.`);

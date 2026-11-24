@@ -1,0 +1,15 @@
+{
+  "name": "cinematic-motion-engine",
+  "displayName": "Cinematic Motion Engine",
+  "version": "4.0.0",
+  "description": "Modular Broadcast Programmatic Motion Graphics Studio Suite v4.0 — 6 specialized skills, native cme-motion-director subagent, continuous #world 3D/WebGPU camera rigs, Whisper JSON/SRT/VTT 10-viseme lip-sync, procedural foley + auto-ducking mixer, and 60fps/4K GPU video rendering.",
+  "logo": "assets/logo.svg",
+  "icon": "assets/logo.svg",
+  "author": {
+    "name": "Roedy Rustam",
+    "url": "https://github.com/roedyrustam"
+  },
+  "homepage": "https://github.com/roedyrustam/cinematic-motion-engine",
+  "repository": "https://github.com/roedyrustam/cinematic-motion-engine",
+  "license": "MIT"
+}

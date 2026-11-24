@@ -11,3 +11,5 @@ output.mov
 output.webm
 *.wav
 !assets/**/*.wav
+__pycache__/
+*.pyc

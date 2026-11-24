@@ -4,21 +4,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vibe Motion Pro v2.0 — Narrative Explainer Starter (Aksi Kontinu &amp; Phrase Accretion)</title>
+  <title>Cinematic Motion Engine v4.0 — Narrative Explainer Starter (Aksi Kontinu &amp; Phrase Accretion)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap"
     rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="./cme-core.js"></script>
   <style>
     :root {
-      --bg-studio: #F6F3EC;
-      --ink-primary: #111318;
-      --ink-muted: #525866;
-      --accent-vermilion: #E63926;
-      --accent-cobalt: #1D4ED8;
-      --accent-highlighter: #FFE14D;
+      --cme-bg: #F6F3EC;
+      --cme-surface: #FFFFFF;
+      --cme-ink: #111318;
+      --cme-muted: #525866;
+      --cme-accent: #E63926;
+      --cme-secondary: #1D4ED8;
+      --cme-highlight: #FFE14D;
+      --cme-grid: rgba(17, 19, 24, 0.06);
       --font-sans: 'Space Grotesk', sans-serif;
       --font-serif: 'Instrument Serif', serif;
       --font-mono: 'JetBrains Mono', monospace;
@@ -46,8 +49,14 @@
       position: relative;
       width: 1920px;
       height: 1080px;
-      background: var(--bg-studio);
+      background: var(--cme-bg);
       overflow: hidden;
+      transform-origin: 50% 50%;
+    }
+
+    .safe {
+      position: absolute;
+      inset: 0;
       transform-origin: 50% 50%;
     }
 
@@ -65,9 +74,19 @@
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(17, 19, 24, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(17, 19, 24, 0.06) 1px, transparent 1px);
+        linear-gradient(to right, var(--cme-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--cme-grid) 1px, transparent 1px);
       background-size: 80px 80px;
+    }
+
+    /* Surface Layer 2: Coordinate Axis Rail SVG */
+    #axis-svg {
+      position: absolute;
+      left: 1400px;
+      top: 1400px;
+      width: 3200px;
+      height: 1080px;
+      pointer-events: none;
     }
 
     #dom {
@@ -87,7 +106,7 @@
       font-size: 34px;
       font-weight: 700;
       letter-spacing: 0.06em;
-      color: var(--accent-cobalt);
+      color: var(--cme-secondary);
       text-transform: uppercase;
       margin-bottom: 18px;
       display: inline-block;
@@ -99,7 +118,7 @@
       font-weight: 700;
       line-height: 0.92;
       letter-spacing: -0.04em;
-      color: var(--ink-primary);
+      color: var(--cme-ink);
       font-variant-numeric: tabular-nums;
     }
 
@@ -108,7 +127,7 @@
       font-size: 56px;
       font-weight: 700;
       line-height: 1.1;
-      color: var(--ink-primary);
+      color: var(--cme-ink);
       margin-top: 18px;
       position: relative;
       display: inline-block;
@@ -117,7 +136,7 @@
     .highlight-bar {
       position: absolute;
       inset: 6px -10px 2px -10px;
-      background: var(--accent-highlighter);
+      background: var(--cme-highlight);
       mix-blend-mode: multiply;
       z-index: 1;
       transform-origin: 0% 50%;
@@ -128,12 +147,12 @@
       margin-top: 32px;
       width: 760px;
       padding: 32px;
-      background: #FFFFFF;
-      border: 2px solid var(--ink-primary);
-      box-shadow: 12px 12px 0 var(--ink-primary);
+      background: var(--cme-surface);
+      border: 2px solid var(--cme-ink);
+      box-shadow: 12px 12px 0 var(--cme-ink);
       font-family: var(--font-mono);
       font-size: 36px;
-      color: var(--ink-primary);
+      color: var(--cme-ink);
     }
   </style>
 </head>
@@ -141,40 +160,48 @@
 <body>
   <svg width="0" height="0" style="position:absolute">
     <defs>
-      <filter id="mb-world" x="-70%" y="-70%" width="240%" height="240%">
+      <filter id="mb-world" x="-8%" y="-8%" width="116%" height="116%">
         <feGaussianBlur id="mb-world-node" in="SourceGraphic" stdDeviation="0 0" />
       </filter>
     </defs>
   </svg>
 
   <div id="stage">
-    <div id="world">
-      <div id="grid-surface"></div>
-      <div id="dom">
-        <!-- Paragraph 1 Zone at (960, 540) — Phrase Accretion (4 elements) -->
-        <div id="zone-p1" class="beat-zone" style="left: 160px; top: 160px; width: 1600px;">
-          <div id="p1-tag" class="tag-mono">[SEG 01 // LATENCY BOTTLENECK]</div>
-          <div id="p1-slam" class="giant-number">840 MS</div>
-          <div style="display:block">
-            <span id="p1-block" class="accreted-clause">
-              Terbuang setiap kali kueri menunggu cold-start
-              <span id="p1-mark" class="highlight-bar"></span>
-            </span>
-          </div>
-          <div id="p1-card" class="ui-card" data-wx="540" data-wy="740">
-            STATUS: <strong style="color:var(--accent-vermilion)">COLD CONTAINER LOCKED</strong>
-          </div>
-        </div>
+    <div class="safe" id="safe-wrap">
+      <div id="world">
+        <div id="grid-surface"></div>
+        <svg id="axis-svg" viewBox="0 0 3200 1080">
+          <line x1="160" y1="940" x2="3050" y2="940" stroke="rgba(17,19,24,0.18)" stroke-width="2" stroke-dasharray="10 8" />
+          <circle cx="960" cy="940" r="8" fill="#E63926" />
+          <circle cx="2740" cy="940" r="8" fill="#1D4ED8" />
+        </svg>
 
-        <!-- Paragraph 2 Zone at (2680, 540) -->
-        <div id="zone-p2" class="beat-zone" style="left: 1980px; top: 180px; width: 1520px;">
-          <div id="p2-tag" class="tag-mono">[SEG 02 // EDGE WARM POOL]</div>
-          <div id="p2-slam" class="giant-number" style="color:var(--accent-cobalt)">12 MS</div>
-          <div style="display:block">
-            <span id="p2-block" class="accreted-clause">
-              Instan menyala dengan replikasi snapshot memori.
-              <span id="p2-mark" class="highlight-bar"></span>
-            </span>
+        <div id="dom">
+          <!-- Paragraph 1 Zone at (960, 540) — Phrase Accretion (4 elements) -->
+          <div id="zone-p1" class="beat-zone" style="left: 160px; top: 160px; width: 1600px;">
+            <div id="p1-tag" class="tag-mono">[SEG 01 // LATENCY BOTTLENECK]</div>
+            <div id="p1-slam" class="giant-number">840 MS</div>
+            <div style="display:block">
+              <span id="p1-block" class="accreted-clause">
+                Terbuang setiap kali kueri menunggu cold-start
+                <span id="p1-mark" class="highlight-bar"></span>
+              </span>
+            </div>
+            <div id="p1-card" class="ui-card" data-wx="540" data-wy="740">
+              STATUS: <strong style="color:var(--cme-accent)">COLD CONTAINER LOCKED</strong>
+            </div>
+          </div>
+
+          <!-- Paragraph 2 Zone at (2680, 540) -->
+          <div id="zone-p2" class="beat-zone" style="left: 1980px; top: 180px; width: 1520px;">
+            <div id="p2-tag" class="tag-mono">[SEG 02 // EDGE WARM POOL]</div>
+            <div id="p2-slam" class="giant-number" style="color:var(--cme-secondary)">12 MS</div>
+            <div style="display:block">
+              <span id="p2-block" class="accreted-clause">
+                Instan menyala dengan replikasi snapshot memori.
+                <span id="p2-mark" class="highlight-bar"></span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -182,11 +209,11 @@
   </div>
 
   <script>
-    const W = 1920, H = 1080, FPS = 60;
-    const params = new URLSearchParams(window.location.search);
-    const isClean = params.get('clean') === '1';
+    const DURATION = 9.0, FPS = 60;
+    const BEATS = [0.4, 1.0, 2.1, 3.0, 4.2, 5.15, 6.1, 7.2, 8.85];
+    const STRUCTURAL_FINGERPRINT =
+      'Aksi Kontinu Accretion · 2 Paragraphs (5 VO Segments) · [840ms Cold Bottleneck -> Status Card Zoom -> 12ms Edge Warm Pool] · Block/Slam/Multiply accretion · Silence-gap whip-pan';
 
-    // Voiceover Paragraph & Clause Timing Contract (Extracted via vo-fft-analyzer.html)
     const PARA = [
       { id: 'p1', start: 0.0, end: 4.4, wx: 960, wy: 540 },
       { id: 'p2', start: 4.8, end: 9.0, wx: 2740, wy: 540 }
@@ -198,104 +225,63 @@
       { id: 's4', at: 1.95, action: 'multiply' },
       { id: 's5', at: 2.55, action: 'camToCard' }
     ];
-    const DURATION = 9.0;
 
-    const stageEl = document.getElementById('stage');
-    function fitStage() {
-      const s = Math.min(window.innerWidth / W, window.innerHeight / H);
-      stageEl.style.transform = `scale(${s})`;
-    }
-    window.addEventListener('resize', fitStage);
-    fitStage();
-
-    const worldEl = document.getElementById('world');
-    const worldBlurNode = document.getElementById('mb-world-node');
-    const cam = { x: 0, y: 0, z: 1, rot: 0 };
-
-    function applyCam() {
-      worldEl.style.transform = `translate3d(${cam.x.toFixed(2)}px, ${cam.y.toFixed(2)}px, 0) scale(${cam.z.toFixed(4)}) rotate(${cam.rot.toFixed(3)}deg)`;
-    }
-    function setWorldBlur(dx, dy) {
-      if (dx <= 0.1 && dy <= 0.1) {
-        worldBlurNode.setAttribute('stdDeviation', '0 0');
-        worldEl.style.filter = 'none';
-      } else {
-        worldEl.style.filter = 'url(#mb-world)';
-        worldBlurNode.setAttribute('stdDeviation', `${dx.toFixed(1)} ${dy.toFixed(1)}`);
-      }
-    }
-    function calcShot(wx, wy, z = 1) {
-      return { x: -(wx - W / 2) * z, y: -(wy - H / 2) * z, z };
-    }
-    function into(tl, at, wx, wy, z = 1.15, rot = 0, dur = 0.25) {
-      const target = calcShot(wx, wy, z);
-      const dx = Math.min(36, Math.abs(target.x - cam.x) * 0.02);
-      const dy = Math.min(24, Math.abs(target.y - cam.y) * 0.02);
-      tl.call(() => setWorldBlur(dx, dy), null, at);
-      tl.to(cam, { x: target.x, y: target.y, z: target.z, rot, duration: dur, ease: 'expo.in', onUpdate: applyCam }, at);
-    }
-    function settle(tl, at, wx, wy, z = 1.0, rot = 0, dur = 0.28) {
-      const target = calcShot(wx, wy, z);
-      tl.to(cam, {
-        x: target.x, y: target.y, z: target.z, rot,
-        duration: dur, ease: 'expo.out', onUpdate: applyCam,
-        onComplete: () => setWorldBlur(0, 0)
-      }, at);
-      tl.call(() => setWorldBlur(0, 0), null, at + dur);
-    }
-
-    // Phrase Accretion Helpers: slam, block, multiply
-    function slam(tl, sel, at, dur = 0.30) {
-      tl.fromTo(sel, { y: -80, scale: 1.35, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: dur, ease: 'back.out(1.7)' }, at);
-    }
-    function block(tl, sel, at, dur = 0.36) {
-      tl.fromTo(sel, { clipPath: 'inset(0 100% 0 0)', autoAlpha: 1 }, { clipPath: 'inset(0 0% 0 0)', duration: dur, ease: 'expo.out' }, at);
-    }
-    function multiply(tl, sel, at, dur = 0.34) {
-      tl.fromTo(sel, { scaleX: 0 }, { scaleX: 1, duration: dur, ease: 'power3.out' }, at);
-    }
-
+    const { W, H, ratio, isClean } = CME.initStage({ defaultRatio: '16x9', defaultTheme: null });
+    const camera = CME.createCameraRig({ refW: 1920, refH: 1080 });
     const tl = gsap.timeline({ paused: isClean, repeat: isClean ? 0 : -1 });
 
     // Paragraph 1 Phrase Accretion (4 elements building sequentially)
-    block(tl, '#p1-tag', SEG[0].at, 0.3);
-    slam(tl, '#p1-slam', SEG[1].at, 0.32);
-    block(tl, '#p1-block', SEG[2].at, 0.38);
-    multiply(tl, '#p1-mark', SEG[3].at, 0.35);
-    slam(tl, '#p1-card', 2.25, 0.30);
+    CME.text.block(tl, '#p1-tag', SEG[0].at, { dur: 0.3 });
+    CME.text.slam(tl, '#p1-slam', SEG[1].at, { dur: 0.32 });
+    CME.text.counterRoll(tl, '#p1-slam', SEG[1].at, { from: 120, to: 840, dur: 0.55, suffix: ' MS' });
+    CME.text.block(tl, '#p1-block', SEG[2].at, { dur: 0.38 });
+    CME.text.multiply(tl, '#p1-mark', SEG[3].at, { dur: 0.35 });
+    CME.text.slam(tl, '#p1-card', 2.25, { dur: 0.3 });
 
     // Interactive UI Camera Zoom onto the Status Card
-    into(tl, SEG[4].at, 640, 720, 1.42, -1.2, 0.24);
-    settle(tl, SEG[4].at + 0.24, 640, 720, 1.48, 0, 0.28);
+    camera.into(tl, SEG[4].at, 640, 720, 1.42, -1.2, 0.24);
+    camera.settle(tl, SEG[4].at + 0.24, 640, 720, 1.48, 0, 0.28);
 
     // Silence Gap Transition (4.4s -> 4.8s) to Paragraph 2 Zone
-    into(tl, PARA[0].end, PARA[1].wx, PARA[1].wy, 1.18, 2.5, 0.24);
-    settle(tl, PARA[0].end + 0.24, PARA[1].wx, PARA[1].wy, 1.0, 0, 0.26);
+    camera.into(tl, PARA[0].end, PARA[1].wx, PARA[1].wy, 1.18, 2.5, 0.24);
+    camera.settle(tl, PARA[0].end + 0.24, PARA[1].wx, PARA[1].wy, 1.0, 0, 0.26);
 
     // Paragraph 2 Phrase Accretion
-    block(tl, '#p2-tag', 4.95, 0.3);
-    slam(tl, '#p2-slam', 5.30, 0.32);
-    block(tl, '#p2-block', 5.85, 0.38);
-    multiply(tl, '#p2-mark', 6.45, 0.35);
+    CME.text.block(tl, '#p2-tag', 4.95, { dur: 0.3 });
+    CME.text.slam(tl, '#p2-slam', 5.3, { dur: 0.32 });
+    CME.text.counterRoll(tl, '#p2-slam', 5.3, { from: 840, to: 12, dur: 0.6, suffix: ' MS' });
+    CME.text.block(tl, '#p2-block', 5.85, { dur: 0.38 });
+    CME.text.multiply(tl, '#p2-mark', 6.45, { dur: 0.35 });
 
     // Return to Home
-    into(tl, 8.40, 960, 540, 1.05, 0, 0.26);
-    settle(tl, 8.66, 960, 540, 1.0, 0, 0.30);
+    camera.into(tl, 8.4, 960, 540, 1.05, 0, 0.26);
+    camera.settle(tl, 8.66, 960, 540, 1.0, 0, 0.3);
 
     window.OPENER = {
-      W, H, DURATION, FPS, tl, ready: true,
+      W,
+      H,
+      DURATION,
+      FPS,
+      RATIO: ratio,
+      BEATS,
+      STRUCTURAL_FINGERPRINT,
+      tl,
+      ready: true,
       clipsReady: () => Promise.resolve(true),
       seek(t) {
         tl.pause();
         tl.time(Math.max(0, Math.min(DURATION, t)));
-        applyCam();
+        camera.applyCam();
       },
       async seekFrame(t) {
         this.seek(t);
         await new Promise((r) => requestAnimationFrame(r));
       },
-      play() { tl.play(0); }
+      play() {
+        tl.play(0);
+      }
     };
+    CME.mountStudioHUD(window.OPENER, { beats: BEATS });
   </script>
 </body>
 

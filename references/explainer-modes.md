@@ -9,7 +9,7 @@ Unlike an Opener (which runs 10s–45s on visual/musical rhythm), a **Narrative 
 
 ### The 3 Non-Negotiable Explainer Rules:
 1. **Voiceover Silence Retiming (`SEG` & `PARA`)**:
-   - Every visual beat is anchored to exact `[startSec, endSec]` timestamps extracted from `vo.mp3` via `scripts/vo-fft-analyzer.html`.
+   - Every visual beat is anchored to exact `[startSec, endSec]` timestamps extracted from `vo.mp3` via `node scripts/cme.mjs analyze vo.mp3` (or interactively via `scripts/vo-fft-analyzer.html`).
    - Major camera transitions (`into` + `settle`) occur inside the natural breath/silence gaps between paragraphs (`PARA`).
 2. **Phrase Accretion (`3–5` Elements per Beat)**:
    - Never display a static wall of text while the narrator talks for 6 seconds.

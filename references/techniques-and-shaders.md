@@ -43,8 +43,8 @@ To create rich editorial/broadcast surfaces that never band in MP4 compression a
       <feBlend mode="overlay" in="SourceGraphic" in2="alphaNoise"/>
     </filter>
 
-    <!-- Directional Motion Blur Pool (Expanded Region so Fast Glyphs Never Clip) -->
-    <filter id="mb-world" x="-70%" y="-70%" width="240%" height="240%">
+    <!-- Directional Motion Blur Pool (GPU-Safe Region < 8192px Texture Ceiling) -->
+    <filter id="mb-world" x="-8%" y="-8%" width="116%" height="116%">
       <feGaussianBlur id="mb-world-node" in="SourceGraphic" stdDeviation="0 0"/>
     </filter>
   </defs>

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v2.1 — Headless CLI Voiceover Silence (SEG/PARA) & 60fps FFT Compiler
+ * Cinematic Motion Engine v4.0 — Headless CLI Voiceover Silence (SEG/PARA) & 60fps FFT Compiler
+ * Author: Roedy Rustam
  *
  * Replaces manual browser uploads in vo-fft-analyzer.html for autonomous AI agent workflows.
  * Decodes .wav natively in pure Node.js or uses FFmpeg for .mp3/.m4a/.ogg/.flac.

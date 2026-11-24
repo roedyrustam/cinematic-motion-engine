@@ -12,7 +12,7 @@ A PowerPoint slide deck has five unmistakable mechanical signatures:
 4. Elements fading in place (`y: 20 -> 0, opacity: 0 -> 1`) with identical `power2.out` easing and zero physical camera momentum.
 5. Unmotivated generic SaaS templates (dark blue-purple gradients, glowing neon blobs, pill badges, and 3-column bento cards).
 
-**Cinematic Motion Engine (Vibe Motion Pro v2.0)** enforces **8 Mechanical Anti-PPT Laws** that make slide-deck behavior physically impossible in the DOM.
+**Cinematic Motion Engine v4.0** enforces **8 Mechanical Anti-PPT Laws** (verified statically by `scripts/audit-anti-ppt.mjs` and at runtime by `scripts/snap-contact-sheet.mjs`) that make slide-deck behavior physically impossible in the DOM.
 
 ---
 

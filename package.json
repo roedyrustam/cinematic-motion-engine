@@ -1,9 +1,12 @@
 {
   "name": "cinematic-motion-engine",
-  "version": "3.0.0",
-  "description": "Modular Broadcast Programmatic Motion Graphics Studio Suite, Kinetic Typography, WebGPU Shaders, Living Cartoon Stage, Whisper AI Lip-Sync, Procedural Foley & 60fps GPU-Accelerated Video Engine for AI Agents (Antigravity, Claude Code, Cursor, Codex, Windsurf)",
+  "version": "4.0.0",
+  "description": "Modular Broadcast Programmatic Motion Graphics Studio Suite v4.0 — Kinetic Typography, Continuous #world WebGPU/Three.js Rigs, Living Cartoon Stage, Whisper JSON/SRT/VTT 10-Viseme Lip-Sync, Procedural Foley + Auto-Ducking Mixer & 60fps/4K GPU-Accelerated Video Engine for AI Agents (Antigravity, Claude Code, Cursor, Codex, Gemini CLI)",
   "type": "module",
-  "author": "Roedy Rustam",
+  "author": {
+    "name": "Roedy Rustam",
+    "url": "https://github.com/roedyrustam"
+  },
   "license": "MIT",
   "homepage": "https://github.com/roedyrustam/cinematic-motion-engine#readme",
   "bugs": {
@@ -13,12 +16,17 @@
     "type": "git",
     "url": "https://github.com/roedyrustam/cinematic-motion-engine.git"
   },
+  "bin": {
+    "cme": "./scripts/cme.mjs"
+  },
   "keywords": [
     "motion-graphics",
     "programmatic-video",
     "kinetic-typography",
     "whisper-ai-sync",
+    "viseme-lipsync",
     "procedural-foley",
+    "audio-ducking",
     "sound-design",
     "gsap",
     "threejs",
@@ -31,17 +39,18 @@
     "puppeteer",
     "ai-agent-skill",
     "antigravity-plugin",
-    "claude-code-skill",
-    "cursor-rules",
+    "claude-code-plugin",
+    "codex-plugin",
     "broadcast-animation",
-    "audio-reactive",
-    "fft-visualizer",
-    "nvenc-render"
+    "nvenc-render",
+    "prores-4444"
   ],
   "engines": {
     "node": ">=18.0.0"
   },
   "scripts": {
+    "cme": "node scripts/cme.mjs",
+    "doctor": "node scripts/cme.mjs doctor",
     "scaffold": "node scripts/scaffold-video.mjs",
     "snap": "node scripts/snap-contact-sheet.mjs",
     "export": "node scripts/export-video.mjs",

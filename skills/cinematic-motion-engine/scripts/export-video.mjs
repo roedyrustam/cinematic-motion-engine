@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v3.0 — Dedicated Multi-Browser 60fps Video Exporter & GPU-Accelerated FFmpeg Encoder
+ * Cinematic Motion Engine v4.0 — Multi-Worker 60fps Broadcast Video Exporter & Hardware GPU FFmpeg Pipeline
  * Author: Roedy Rustam
  *
  * Features:
- *   - Frame-accurate `await window.OPENER.seekFrame(t)` synchronization (supports <video> clips & WebGL/WebGPU)
+ *   - Frame-accurate `await window.OPENER.seekFrame(t)` synchronization (supports <video> plates, Three.js & WebGPU)
  *   - Zero-Disk FFmpeg `image2pipe` streaming mode (`--pipe`) or parallel multi-worker chunk capture
- *   - Hardware GPU acceleration auto-detection: NVIDIA NVENC (`h264_nvenc`) & Apple VideoToolbox (`h264_videotoolbox`)
- *   - Multi-Aspect Ratio (`--ratio=16x9|9x16|1x1|4x5`)
- *   - Multi-Codec Broadcast Output (`--codec=h264|prores|webm-alpha`)
+ *   - Hardware GPU acceleration auto-detection:
+ *       NVIDIA NVENC (`h264_nvenc` / `hevc_nvenc`), Apple Silicon (`h264_videotoolbox`),
+ *       Intel QuickSync (`h264_qsv`), AMD AMF (`h264_amf`), with visually lossless `libx264` CPU fallback
+ *   - Resolution Supersampling (`--scale=1080p|1440p|4k` via crisp deviceScaleFactor)
+ *   - Multi-Aspect Ratio (`--ratio=16x9|9x16|1x1|4x5`) & Runtime Theme Override (`--theme=...`)
+ *   - Multi-Codec Broadcast Output (`--codec=h264|hevc|prores|webm-alpha|gif`)
  *
  * Usage:
- *   node scripts/export-video.mjs <index.html> <output.mp4|mov|webm> [--fps=60] [--workers=4] [--audio=audio.wav] [--ratio=16x9|9x16|1x1|4x5] [--codec=h264|prores|webm-alpha] [--gpu=auto|nvenc|videotoolbox|cpu] [--pipe]
+ *   node scripts/export-video.mjs <index.html> <output.mp4|mov|webm|gif> [--fps=60] [--workers=4] [--audio=audio.wav] [--ratio=16x9|9x16|1x1|4x5] [--scale=1080p|1440p|4k] [--codec=h264|hevc|prores|webm-alpha|gif] [--gpu=auto|nvenc|videotoolbox|qsv|amf|cpu] [--pipe]
  */
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
@@ -27,6 +30,7 @@ function findLocalChrome() {
     'C:/Program Files/Google/Chrome/Application/chrome.exe',
     'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
     'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/usr/bin/google-chrome',
     '/usr/bin/chromium-browser'
@@ -38,8 +42,8 @@ async function launchBrowser() {
   const args = [
     '--allow-file-access-from-files',
     '--enable-webgl',
-    '--enable-unsafe-webgpu',
     '--ignore-gpu-blocklist',
+    '--disable-dev-shm-usage',
     '--disable-background-timer-throttling',
     '--disable-backgrounding-occluded-windows',
     '--disable-renderer-backgrounding'
@@ -57,18 +61,19 @@ async function launchBrowser() {
   }
 }
 
-function detectGpuEncoder(requestedGpu = 'auto') {
+export function detectGpuEncoder(requestedGpu = 'auto', codec = 'h264') {
   if (requestedGpu === 'cpu') return 'cpu';
   try {
     const encoders = execSync('ffmpeg -encoders', { stdio: ['pipe', 'pipe', 'ignore'], encoding: 'utf8' });
-    if ((requestedGpu === 'nvenc' || requestedGpu === 'auto') && encoders.includes('h264_nvenc')) {
-      return 'nvenc';
-    }
-    if ((requestedGpu === 'videotoolbox' || requestedGpu === 'auto') && encoders.includes('h264_videotoolbox')) {
-      return 'videotoolbox';
-    }
+    const prefix = codec === 'hevc' ? 'hevc' : 'h264';
+    const check = (mode, encName) => (requestedGpu === mode || requestedGpu === 'auto') && encoders.includes(encName);
+
+    if (check('nvenc', `${prefix}_nvenc`)) return 'nvenc';
+    if (check('videotoolbox', `${prefix}_videotoolbox`)) return 'videotoolbox';
+    if (check('qsv', `${prefix}_qsv`)) return 'qsv';
+    if (check('amf', `${prefix}_amf`)) return 'amf';
   } catch {
-    // FFmpeg query failed or not in PATH
+    // FFmpeg not available or query failed
   }
   return 'cpu';
 }
@@ -80,39 +85,45 @@ function buildCodecArgs(codec, outputFile, gpuMode = 'cpu') {
   if (codec === 'webm-alpha') {
     return ['-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '18', outputFile];
   }
-
-  // H.264 MP4 with hardware acceleration if available
-  if (gpuMode === 'nvenc') {
-    console.log('[CME v3.0] Using NVIDIA NVENC Hardware Accelerated Encoder (h264_nvenc)');
+  if (codec === 'gif') {
     return [
-      '-c:v', 'h264_nvenc',
-      '-preset', 'p6',
-      '-tune', 'hq',
-      '-cq', '16',
-      '-pix_fmt', 'yuv420p',
-      '-movflags', '+faststart',
+      '-vf',
+      'fps=24,scale=960:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=256[p];[s1][p]paletteuse=dither=bayer:bayer_scale=5',
       outputFile
     ];
+  }
+
+  const isHevc = codec === 'hevc';
+  const prefix = isHevc ? 'hevc' : 'h264';
+
+  if (gpuMode === 'nvenc') {
+    console.log(`[CME v4.0] Hardware GPU Encoder: NVIDIA NVENC (${prefix}_nvenc)`);
+    return ['-c:v', `${prefix}_nvenc`, '-preset', 'p6', '-tune', 'hq', '-cq', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outputFile];
   }
   if (gpuMode === 'videotoolbox') {
-    console.log('[CME v3.0] Using Apple Silicon VideoToolbox Hardware Accelerated Encoder');
-    return [
-      '-c:v', 'h264_videotoolbox',
-      '-q:v', '72',
-      '-pix_fmt', 'yuv420p',
-      '-movflags', '+faststart',
-      outputFile
-    ];
+    console.log(`[CME v4.0] Hardware GPU Encoder: Apple VideoToolbox (${prefix}_videotoolbox)`);
+    return ['-c:v', `${prefix}_videotoolbox`, '-q:v', '74', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outputFile];
+  }
+  if (gpuMode === 'qsv') {
+    console.log(`[CME v4.0] Hardware GPU Encoder: Intel QuickSync (${prefix}_qsv)`);
+    return ['-c:v', `${prefix}_qsv`, '-global_quality', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outputFile];
+  }
+  if (gpuMode === 'amf') {
+    console.log(`[CME v4.0] Hardware GPU Encoder: AMD AMF (${prefix}_amf)`);
+    return ['-c:v', `${prefix}_amf`, '-quality', 'quality', '-rc', 'cqp', '-qp_i', '16', '-qp_p', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outputFile];
   }
 
-  // CPU fallback
   return [
-    '-c:v', 'libx264',
-    '-crf', '12',
-    '-preset', 'slow',
-    '-tune', 'grain',
-    '-pix_fmt', 'yuv420p',
-    '-movflags', '+faststart',
+    '-c:v',
+    isHevc ? 'libx265' : 'libx264',
+    '-crf',
+    isHevc ? '16' : '12',
+    '-preset',
+    'slow',
+    '-pix_fmt',
+    'yuv420p',
+    '-movflags',
+    '+faststart',
     outputFile
   ];
 }
@@ -130,38 +141,54 @@ function runFfmpeg(ffmpegArgs) {
 
 async function main() {
   const args = process.argv.slice(2);
-  if (args.length < 2) {
+  if (args.includes('--help') || args.includes('-h') || args.length < 2) {
     console.log(
-      'Usage: node scripts/export-video.mjs <index.html> <output.mp4> [--fps=60] [--workers=4] [--audio=audio.wav] [--ratio=16x9|9x16|1x1|4x5] [--codec=h264|prores|webm-alpha] [--gpu=auto|nvenc|videotoolbox|cpu] [--pipe]'
+      'Usage: node scripts/export-video.mjs <index.html> <output.mp4|mov|webm|gif> [--fps=60] [--workers=4] [--audio=audio.wav] [--ratio=16x9|9x16|1x1|4x5] [--scale=1080p|1440p|4k] [--theme=swiss-grid] [--codec=h264|hevc|prores|webm-alpha|gif] [--gpu=auto|nvenc|videotoolbox|qsv|amf|cpu] [--pipe]'
     );
-    process.exit(1);
+    process.exit(args.includes('--help') || args.includes('-h') ? 0 : 1);
   }
 
   const htmlPath = path.resolve(args[0]);
   const outputVideo = path.resolve(args[1]);
-  const fpsArg = args.find((a) => a.startsWith('--fps='));
-  const workersArg = args.find((a) => a.startsWith('--workers='));
-  const audioArg = args.find((a) => a.startsWith('--audio='));
-  const ratioArg = args.find((a) => a.startsWith('--ratio='));
-  const codecArg = args.find((a) => a.startsWith('--codec='));
-  const gpuArg = args.find((a) => a.startsWith('--gpu='));
+  const getOpt = (prefix, fallback = null) => {
+    const found = args.find((a) => a.startsWith(prefix));
+    return found ? found.slice(prefix.length) : fallback;
+  };
+
+  const extOut = path.extname(outputVideo).toLowerCase();
+  const inferredCodec = extOut === '.mov' ? 'prores' : extOut === '.webm' ? 'webm-alpha' : extOut === '.gif' ? 'gif' : 'h264';
+
+  const fps = parseInt(getOpt('--fps=', '60'), 10) || 60;
+  const workers = Math.max(1, parseInt(getOpt('--workers=', String(Math.min(4, os.cpus().length))), 10));
+  const audioRaw = getOpt('--audio=');
+  const audioFile = audioRaw ? path.resolve(audioRaw) : null;
+  const ratio = getOpt('--ratio=', '16x9');
+  const theme = getOpt('--theme=') || getOpt('--style=');
+  const scalePreset = getOpt('--scale=', '1080p').toLowerCase();
+  const codec = getOpt('--codec=', inferredCodec).toLowerCase();
+  const requestedGpu = getOpt('--gpu=', 'auto').toLowerCase();
   const usePipe = args.includes('--pipe');
 
-  const fps = fpsArg ? parseInt(fpsArg.split('=')[1], 10) : 60;
-  const workers = workersArg ? Math.max(1, parseInt(workersArg.split('=')[1], 10)) : Math.min(4, os.cpus().length);
-  const audioFile = audioArg ? path.resolve(audioArg.split('=')[1]) : null;
-  const ratio = ratioArg ? ratioArg.split('=')[1] : '16x9';
-  const codec = codecArg ? codecArg.split('=')[1].toLowerCase() : 'h264';
-  const requestedGpu = gpuArg ? gpuArg.split('=')[1].toLowerCase() : 'auto';
-  const gpuMode = detectGpuEncoder(requestedGpu);
+  const dpr = scalePreset === '4k' ? 2 : scalePreset === '1440p' ? 1.3333 : 1;
+  const gpuMode = detectGpuEncoder(requestedGpu, codec);
   const needsAlpha = codec === 'prores' || codec === 'webm-alpha';
 
-  const fileUrl = `${pathToFileURL(htmlPath).href}?clean=1&ratio=${encodeURIComponent(ratio)}`;
+  const ratioDims = {
+    '16x9': { W: 1920, H: 1080 },
+    '9x16': { W: 1080, H: 1920 },
+    '1x1': { W: 1080, H: 1080 },
+    '4x5': { W: 1080, H: 1350 }
+  }[ratio] || { W: 1920, H: 1080 };
+
+  const fileUrl = `${pathToFileURL(htmlPath).href}?clean=1&ratio=${encodeURIComponent(ratio)}${
+    theme ? `&theme=${encodeURIComponent(theme)}` : ''
+  }`;
 
   const probeBrowser = await launchBrowser();
   let meta;
   try {
     const probePage = await probeBrowser.newPage();
+    await probePage.setViewport({ width: ratioDims.W, height: ratioDims.H, deviceScaleFactor: dpr });
     await probePage.goto(fileUrl, { waitUntil: 'networkidle0' });
     await probePage.waitForFunction(() => window.OPENER && window.OPENER.ready === true, { timeout: 15000 });
     meta = await probePage.evaluate(() => ({
@@ -174,18 +201,21 @@ async function main() {
   }
 
   const totalFrames = Math.ceil(meta.DURATION * fps);
+  const outW = Math.round(meta.W * dpr);
+  const outH = Math.round(meta.H * dpr);
   console.log(
-    `[CME v3.0 EXPORT] Rendering ${totalFrames} frames (${meta.W}x${meta.H} @ ${fps}fps, ratio=${ratio}, codec=${codec}, gpu=${gpuMode}) ${
-      usePipe ? 'via Zero-Disk FFmpeg stdin pipe' : `across ${workers} dedicated browser workers`
+    `[CME v4.0 EXPORT] Rendering ${totalFrames} frames (${outW}x${outH} @ ${fps}fps, ratio=${ratio}, codec=${codec}, gpu=${gpuMode}) ${
+      usePipe ? 'via Zero-Disk FFmpeg stdin pipe' : `across ${workers} browser workers`
     }...`
   );
 
-  // Mode 1: Zero-Disk Direct Memory Pipe (--pipe)
+  await fs.mkdir(path.dirname(outputVideo), { recursive: true });
+
   if (usePipe) {
     const imgCodec = needsAlpha ? 'png' : 'mjpeg';
     const ffmpegArgs = ['-y', '-f', 'image2pipe', '-vcodec', imgCodec, '-framerate', String(fps), '-i', '-'];
-    if (audioFile) {
-      ffmpegArgs.push('-i', audioFile, '-c:a', 'aac', '-b:a', '192k', '-shortest');
+    if (audioFile && codec !== 'gif') {
+      ffmpegArgs.push('-i', audioFile, '-c:a', codec === 'prores' ? 'pcm_s16le' : 'aac', '-b:a', '192k', '-shortest');
     }
     ffmpegArgs.push(...buildCodecArgs(codec, outputVideo, gpuMode));
 
@@ -193,7 +223,7 @@ async function main() {
     const browser = await launchBrowser();
     try {
       const page = await browser.newPage();
-      await page.setViewport({ width: meta.W, height: meta.H, deviceScaleFactor: 1 });
+      await page.setViewport({ width: meta.W, height: meta.H, deviceScaleFactor: dpr });
       await page.goto(fileUrl, { waitUntil: 'networkidle0' });
       await page.waitForFunction(() => window.OPENER && window.OPENER.ready === true, { timeout: 20000 });
       await page.evaluate(() => (window.OPENER.clipsReady ? window.OPENER.clipsReady() : Promise.resolve(true)));
@@ -201,17 +231,12 @@ async function main() {
       for (let f = 0; f < totalFrames; f++) {
         const t = f / fps;
         await page.evaluate(async (timeSec) => {
-          if (typeof window.OPENER.seekFrame === 'function') {
-            await window.OPENER.seekFrame(timeSec);
-          } else {
-            window.OPENER.seek(timeSec);
-          }
+          if (typeof window.OPENER.seekFrame === 'function') await window.OPENER.seekFrame(timeSec);
+          else window.OPENER.seek(timeSec);
         }, t);
 
         const buf = await page.screenshot(
-          needsAlpha
-            ? { type: 'png', omitBackground: true }
-            : { type: 'jpeg', quality: 98, optimizeForSpeed: true }
+          needsAlpha ? { type: 'png', omitBackground: true } : { type: 'jpeg', quality: 98, optimizeForSpeed: true }
         );
         if (!ffmpegProc.stdin.write(buf)) {
           await new Promise((r) => ffmpegProc.stdin.once('drain', r));
@@ -221,15 +246,14 @@ async function main() {
       await new Promise((resolve, reject) => {
         ffmpegProc.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`FFmpeg exited ${code}`))));
       });
-      console.log(`[CME v3.0 DONE] Saved broadcast video -> ${outputVideo}`);
+      console.log(`[CME v4.0 DONE] Saved broadcast video -> ${outputVideo}`);
     } finally {
       await browser.close();
     }
     return;
   }
 
-  // Mode 2: Parallel Multi-Browser Worker Capture
-  const tmpFramesDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cinematic-motion-frames-'));
+  const tmpFramesDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cme-v4-frames-'));
   const ext = needsAlpha ? 'png' : 'jpg';
   const chunkSize = Math.ceil(totalFrames / workers);
   const workerPromises = [];
@@ -245,7 +269,7 @@ async function main() {
           const browser = await launchBrowser();
           try {
             const page = await browser.newPage();
-            await page.setViewport({ width: meta.W, height: meta.H, deviceScaleFactor: 1 });
+            await page.setViewport({ width: meta.W, height: meta.H, deviceScaleFactor: dpr });
             await page.goto(fileUrl, { waitUntil: 'networkidle0' });
             await page.waitForFunction(() => window.OPENER && window.OPENER.ready === true, { timeout: 20000 });
             await page.evaluate(() => (window.OPENER.clipsReady ? window.OPENER.clipsReady() : Promise.resolve(true)));
@@ -253,11 +277,8 @@ async function main() {
             for (let f = startFrame; f < endFrame; f++) {
               const t = f / fps;
               await page.evaluate(async (timeSec) => {
-                if (typeof window.OPENER.seekFrame === 'function') {
-                  await window.OPENER.seekFrame(timeSec);
-                } else {
-                  window.OPENER.seek(timeSec);
-                }
+                if (typeof window.OPENER.seekFrame === 'function') await window.OPENER.seekFrame(timeSec);
+                else window.OPENER.seek(timeSec);
               }, t);
               const framePath = path.join(tmpFramesDir, `frame_${String(f).padStart(6, '0')}.${ext}`);
               await page.screenshot(
@@ -274,22 +295,24 @@ async function main() {
     }
 
     await Promise.all(workerPromises);
-    console.log(`[CME v3.0 EXPORT] Frame capture complete. Encoding ${codec.toUpperCase()} with FFmpeg (${gpuMode})...`);
+    console.log(`[CME v4.0 EXPORT] Frame capture complete. Encoding ${codec.toUpperCase()} (${gpuMode})...`);
 
     const ffmpegArgs = ['-y', '-framerate', String(fps), '-i', path.join(tmpFramesDir, `frame_%06d.${ext}`)];
-    if (audioFile) {
-      ffmpegArgs.push('-i', audioFile, '-c:a', 'aac', '-b:a', '192k', '-shortest');
+    if (audioFile && codec !== 'gif') {
+      ffmpegArgs.push('-i', audioFile, '-c:a', codec === 'prores' ? 'pcm_s16le' : 'aac', '-b:a', '192k', '-shortest');
     }
     ffmpegArgs.push(...buildCodecArgs(codec, outputVideo, gpuMode));
 
     await runFfmpeg(ffmpegArgs);
-    console.log(`[CME v3.0 DONE] Saved broadcast video -> ${outputVideo}`);
+    console.log(`[CME v4.0 DONE] Saved broadcast video -> ${outputVideo}`);
   } finally {
     await fs.rm(tmpFramesDir, { recursive: true, force: true });
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('export-video.mjs')) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

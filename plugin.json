@@ -1,6 +1,18 @@
 {
   "name": "cinematic-motion-engine",
-  "version": "3.0.0",
-  "description": "Modular Broadcast Programmatic Motion Graphics Studio Suite, Kinetic Typography, WebGPU Shaders, Living Cartoon Stage, Whisper AI Lip-Sync, Procedural Foley & 60fps GPU-Accelerated Video Engine",
-  "author": "Roedy Rustam"
+  "displayName": "Cinematic Motion Engine",
+  "version": "4.0.0",
+  "description": "Modular Broadcast Programmatic Motion Graphics Studio Suite v4.0 — Kinetic Typography (8 entrances/5 exits/accretion), Continuous #world 3D/WebGPU Camera Rigs, Living 2D Cartoon Stage, Whisper JSON/SRT/VTT 10-Viseme Lip-Sync, Procedural Foley + Auto-Ducking Audio Mixer & 60fps/4K GPU-Accelerated Video Engine (NVENC/VideoToolbox/QSV/AMF/ProRes 4444/WebM/GIF).",
+  "author": {
+    "name": "Roedy Rustam",
+    "url": "https://github.com/roedyrustam"
+  },
+  "homepage": "https://github.com/roedyrustam/cinematic-motion-engine",
+  "repository": "https://github.com/roedyrustam/cinematic-motion-engine",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Buat video opener peluncuran produk SaaS 60fps dengan gaya swiss-grid dan efek foley prosedural",
+    "Buat video explainer vertikal 9:16 untuk Reels/TikTok lengkap dengan subtitle karaoke Whisper dan counter angka",
+    "Buat animasi cerita kartun 2D panggung hidup (kartun-panggung) dengan lip-sync karakter otomatis"
+  ]
 }

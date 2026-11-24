@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Cinematic Motion Engine v2.1 — Alpha-Aware Character Head Expression, Blink & Viseme Generator
+Cinematic Motion Engine v4.0 — Alpha-Aware Character Head Expression, Blink & Viseme Generator
+Author: Roedy Rustam
 Generates 8 deterministic expression PNG sprites from a single character head PNG using Pillow
 (automatically locating the non-transparent silhouette bounding box), PLUS a parametric SVG
 viseme rig snippet (`viseme-rig.svg`) for pure vector lip-sync in `kartun-panggung`.
