@@ -1,54 +1,20 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v4.0 — Headless Keyframe Snapshotter, Contact-Sheet Stitcher & DOM/WCAG Telemetry Gate
+ * Cinematic Motion Engine — Headless Keyframe Snapshotter, Contact-Sheet Stitcher & DOM/WCAG Telemetry Gate
  * Author: Roedy Rustam
  *
  * Captures canonical timeline beats via `await window.OPENER.seekFrame(t)`, verifies all 8 Anti-PPT DOM invariants,
- * checks WCAG text contrast & lingering motion-blur defects, and stitches a high-density Contact Sheet PNG + JSON report.
+ * checks WCAG text contrast (HTML + SVG `<text>`), effective scaled font floor & lingering motion-blur defects,
+ * and stitches a high-density Contact Sheet PNG + JSON report.
  *
  * Usage:
  *   node scripts/snap-contact-sheet.mjs <path-to-index.html> [out-dir] [--beats=0.5,2.0,4.5] [--ratio=16x9|9x16|1x1|4x5] [--theme=swiss-grid] [--strict]
  */
 import fs from 'node:fs/promises';
-import fsSync from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import { pathToFileURL } from 'node:url';
-
-function findLocalChrome() {
-  const candidates = [
-    process.env.CHROME_PATH,
-    path.join(os.homedir(), 'AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe'),
-    'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium-browser'
-  ].filter(Boolean);
-  return candidates.find((p) => fsSync.existsSync(p)) || null;
-}
-
-async function launchBrowser() {
-  const args = [
-    '--allow-file-access-from-files',
-    '--enable-webgl',
-    '--ignore-gpu-blocklist',
-    '--disable-dev-shm-usage'
-  ];
-  try {
-    const puppeteer = await import('puppeteer');
-    return await puppeteer.default.launch({ headless: 'new', protocolTimeout: 120000, args });
-  } catch {
-    const puppeteerCore = await import('puppeteer-core');
-    const executablePath = findLocalChrome();
-    if (!executablePath) {
-      throw new Error('No local Chrome/Edge/Playwright Chromium found. Set CHROME_PATH or run: npm i -D puppeteer');
-    }
-    return await puppeteerCore.default.launch({ executablePath, headless: 'new', protocolTimeout: 120000, args });
-  }
-}
+import { launchBrowser } from './lib/browser.mjs';
+import { CME_VERSION } from './lib/meta.mjs';
 
 /**
  * In-page Anti-PPT DOM & WCAG Contrast Telemetry Audit executed at each captured beat timestamp.
@@ -71,7 +37,52 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
     return 0.2126 * chan[0] + 0.7152 * chan[1] + 0.0722 * chan[2];
   }
 
+  function getAncestorTransformScale(el) {
+    let scale = 1;
+    let cur = el;
+    while (cur && cur !== document.documentElement) {
+      const tf = window.getComputedStyle(cur).transform;
+      if (tf && tf !== 'none') {
+        const m = tf.match(/matrix\(([^)]+)\)/);
+        if (m) {
+          const parts = m[1].split(',').map((n) => parseFloat(n.trim()));
+          if (parts.length >= 2) {
+            const sx = Math.hypot(parts[0], parts[1]);
+            if (sx > 0.05 && sx < 20) scale *= sx;
+          }
+        }
+      }
+      cur = cur.parentElement;
+    }
+    return scale;
+  }
+
   function resolveBgColor(el) {
+    const isSvgText = el instanceof SVGElement;
+    if (isSvgText) {
+      const rect = el.getBoundingClientRect();
+      const cx = (rect.left + rect.right) * 0.5;
+      const cy = (rect.top + rect.bottom) * 0.5;
+      const group = el.closest('g') || el.closest('svg');
+      if (group) {
+        const shapes = [...group.querySelectorAll('rect, circle, ellipse, polygon, path')];
+        for (let i = shapes.length - 1; i >= 0; i--) {
+          const sh = shapes[i];
+          const sr = sh.getBoundingClientRect();
+          if (cx >= sr.left && cx <= sr.right && cy >= sr.top && cy <= sr.bottom) {
+            const fillStr = window.getComputedStyle(sh).fill || sh.getAttribute('fill') || '';
+            if (fillStr.startsWith('url(')) return { skipContrast: true };
+            const parsed = parseRgb(fillStr);
+            if (parsed && parsed.a >= 0.45) return parsed;
+          }
+        }
+      }
+      const svgRoot = el.closest('svg');
+      if (svgRoot && svgRoot.querySelector('linearGradient, radialGradient')) {
+        return { skipContrast: true };
+      }
+    }
+
     let cur = el;
     while (cur && cur !== document.documentElement) {
       const bg = parseRgb(window.getComputedStyle(cur).backgroundColor);
@@ -106,6 +117,7 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
 
   const walker = document.createTreeWalker(stageEl, NodeFilter.SHOW_TEXT, null);
   let minFontPx = Infinity;
+  let minEffectiveFontPx = Infinity;
   let minContrast = Infinity;
   let visibleTextNodes = 0;
   const distinctFontBuckets = new Set();
@@ -139,11 +151,16 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
       visibleTextBoxes.push({ owner: blockOwner, text: text.slice(0, 18), l: relLeft, r: relRight, t: relTop, b: relBottom });
     }
     const rawFontPx = parseFloat(style.fontSize) || 30;
-    const effectiveFontPx = rawFontPx;
-    if (effectiveFontPx < minFontPx) minFontPx = effectiveFontPx;
+    const ancestorScale = getAncestorTransformScale(el);
+    const effectiveFontPx = rawFontPx * (ancestorScale / Math.max(0.05, stageScale));
+    if (rawFontPx < minFontPx) minFontPx = rawFontPx;
+    if (effectiveFontPx < minEffectiveFontPx) minEffectiveFontPx = effectiveFontPx;
 
     if (!el.closest('svg') && !el.classList.contains('diegetic')) {
       distinctFontBuckets.add(Math.round(rawFontPx / 10) * 10);
+      if (effectiveFontPx < 24) {
+        warnings.push(`Effective Scale Warning: "${text.slice(0, 20)}" renders at ${effectiveFontPx.toFixed(1)}px after transform`);
+      }
     }
 
     if (rawFontPx < 29.5) {
@@ -151,9 +168,10 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
     }
 
     // Contrast check for large broadcast display text (WCAG AA Large >= 3.0:1)
-    const fg = parseRgb(style.color);
+    const isSvgText = el instanceof SVGElement;
+    const fg = isSvgText ? parseRgb(style.fill) : parseRgb(style.color);
     const bg = resolveBgColor(el);
-    if (fg && bg) {
+    if (fg && fg.a >= 0.1 && bg && !bg.skipContrast) {
       const l1 = luminance(fg);
       const l2 = luminance(bg);
       const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
@@ -168,7 +186,7 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
     }
   }
 
-  // v5.0 Bounding-Box Text Overlap Collision Detection (between distinct non-nested text containers)
+  // Bounding-Box Text Overlap Collision Detection (between distinct non-nested text containers)
   for (let i = 0; i < visibleTextBoxes.length; i++) {
     for (let j = i + 1; j < visibleTextBoxes.length; j++) {
       const a = visibleTextBoxes[i];
@@ -199,6 +217,7 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
     blurStdDeviation: stdDev,
     visibleTextNodes,
     minFontPx: minFontPx === Infinity ? null : Number(minFontPx.toFixed(1)),
+    minEffectiveFontPx: minEffectiveFontPx === Infinity ? null : Number(minEffectiveFontPx.toFixed(1)),
     minContrast: minContrast === Infinity ? null : Number(minContrast.toFixed(2)),
     hierarchyLevels: distinctFontBuckets.size,
     violations,
@@ -239,7 +258,7 @@ async function main() {
   }[ratio] || { W: 1920, H: 1080 };
 
   await fs.mkdir(outDir, { recursive: true });
-  const browser = await launchBrowser();
+  const browser = await launchBrowser({ protocolTimeout: 120000 });
 
   try {
     const page = await browser.newPage();
@@ -301,13 +320,13 @@ async function main() {
       await page.screenshot({ path: filePath, type: 'png' });
       captured.push({ fileName, t, telemetry });
       console.log(
-        `[SNAP v4.0] ${fileName} (t=${t.toFixed(2)}s) | ${telemetry.status} | minFont=${telemetry.minFontPx ?? 'stage'}px | contrast=${
+        `[SNAP v${CME_VERSION}] ${fileName} (t=${t.toFixed(2)}s) | ${telemetry.status} | minFont=${telemetry.minFontPx ?? 'stage'}px | contrast=${
           telemetry.minContrast ?? 'N/A'
         } | blur=${telemetry.blurStdDeviation}`
       );
     }
 
-    // Lingering motion-blur defect detection: if >60% of sampled beats still have blur attached, flag Law 3/6 bug
+    // Lingering motion-blur defect detection
     if (captured.length >= 4 && blurredBeatsCount > Math.ceil(captured.length * 0.6)) {
       totalViolations++;
       captured[captured.length - 1].telemetry.violations.push(
@@ -317,7 +336,7 @@ async function main() {
     }
 
     const auditReport = {
-      engineVersion: '4.0.0',
+      engineVersion: CME_VERSION,
       source: path.basename(htmlFile),
       structuralFingerprint: meta.FINGERPRINT,
       width: meta.W,
@@ -373,7 +392,7 @@ async function main() {
 <body>
   <div class="header">
     <div>
-      <h1>CINEMATIC MOTION ENGINE v4.0 — BROADCAST CONTACT SHEET (${meta.W}x${meta.H} · ${ratio} · ${meta.DURATION}s)</h1>
+      <h1>CINEMATIC MOTION ENGINE v${CME_VERSION} — BROADCAST CONTACT SHEET (${meta.W}x${meta.H} · ${ratio} · ${meta.DURATION}s)</h1>
       ${meta.FINGERPRINT ? `<div class="fp">Fingerprint: ${meta.FINGERPRINT}</div>` : ''}
     </div>
     <div class="summary">Overall: <strong>${auditReport.overallStatus}</strong> · Violations: ${totalViolations} · Warnings: ${totalWarnings}</div>
@@ -389,7 +408,7 @@ async function main() {
     await page.setViewport({ width: 1920, height: 1200, deviceScaleFactor: 1 });
     await page.goto(pathToFileURL(contactHtmlPath).href, { waitUntil: 'networkidle0' });
     await page.screenshot({ path: contactPngPath, fullPage: true });
-    console.log(`[CONTACT SHEET v4.0] Saved ${contactPngPath} & ${auditJsonPath} (Overall: ${auditReport.overallStatus})`);
+    console.log(`[CONTACT SHEET v${CME_VERSION}] Saved ${contactPngPath} & ${auditJsonPath} (Overall: ${auditReport.overallStatus})`);
 
     if (strictMode && totalViolations > 0) {
       console.error(`[STRICT AUDIT FAILED] Found ${totalViolations} mechanical Anti-PPT violations.`);
@@ -400,7 +419,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

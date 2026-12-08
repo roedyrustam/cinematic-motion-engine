@@ -1,26 +1,24 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v4.0 — Procedural Motion Foley Synthesizer & Auto-Ducking Stem Mixer
+ * Cinematic Motion Engine — Procedural Motion Foley Synthesizer, Custom BGM Loop & Auto-Ducking Stem Mixer
  * Author: Roedy Rustam
  *
- * Generates 44.1kHz 16-bit Stereo PCM .wav foley effects AND mixes multi-stem broadcast audio
- * (Voiceover + Auto-Ducked Music Bed + Foley SFX) in pure Node.js with zero external dependencies:
- *   - whoosh     : Exponential frequency-swept stereo filtered noise for camera whip-pans
- *   - impact     : 42Hz-135Hz sub-bass drop with soft-clip saturation for hero slams
- *   - click      : Crisp dual-harmonic mechanical tick for phrase accretion & rolling counters
- *   - riser      : Monotonic pitch-accelerating tension swell for climax builds
- *   - shutter    : Dual-blade mechanical camera aperture snap
- *   - typewriter : Tactile paper-strike transient for editorial / dossier modes
- *   - timeline   : Batch multi-event timeline foley track from JSON
- *   - mix        : Auto-ducking broadcast stem mixer (--mix=music.wav,foley.wav --vo=vo.wav --out=master.wav)
+ * Generates 44.1kHz 16-bit Stereo PCM .wav foley effects (12 SFX) AND mixes multi-stem broadcast audio
+ * (Voiceover + Auto-Ducked Music Bed / Custom BGM + Foley SFX) in pure Node.js:
+ *   12 Foley Types: whoosh, impact, click, riser, shutter, typewriter, footstep, pop, page-flip, swoosh-soft, chime, boing
  *
  * Usage:
- *   node scripts/generate-foley.mjs --type=whoosh|impact|click|riser|shutter|typewriter --out=sfx.wav [--duration=0.4]
+ *   node scripts/generate-foley.mjs --type=whoosh|impact|click|riser|shutter|typewriter|footstep|pop|page-flip|swoosh-soft|chime|boing [--out=foley.wav] [--duration=0.4]
  *   node scripts/generate-foley.mjs --timeline=foley-events.json --out=foley-track.wav [--totalDuration=12.0]
- *   node scripts/generate-foley.mjs --mix=music.wav,foley.wav [--vo=vo.wav] --out=master.wav [--duckDb=-11]
+ *   node scripts/generate-foley.mjs --mix=music.wav,foley.wav [--bgm=custom.mp3] [--bgm-fade=1.5] [--vo=vo.wav] --out=master.wav [--duckDb=-11]
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { readWavStereo, writeStereoWav } from './lib/wav.mjs';
+import { CME_VERSION } from './lib/meta.mjs';
 
 function mulberry32(seed = 0xDEC0DE) {
   let state = seed >>> 0;
@@ -30,103 +28,6 @@ function mulberry32(seed = 0xDEC0DE) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-function createWavHeader(numSamples, sampleRate = 44100, numChannels = 2, bitsPerSample = 16) {
-  const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
-  const blockAlign = (numChannels * bitsPerSample) / 8;
-  const subChunk2Size = numSamples * numChannels * (bitsPerSample / 8);
-  const chunkSize = 36 + subChunk2Size;
-
-  const buffer = Buffer.alloc(44);
-  buffer.write('RIFF', 0);
-  buffer.writeUInt32LE(chunkSize, 4);
-  buffer.write('WAVE', 8);
-  buffer.write('fmt ', 12);
-  buffer.writeUInt32LE(16, 16);
-  buffer.writeUInt16LE(1, 20);
-  buffer.writeUInt16LE(numChannels, 22);
-  buffer.writeUInt32LE(sampleRate, 24);
-  buffer.writeUInt32LE(byteRate, 28);
-  buffer.writeUInt16LE(blockAlign, 32);
-  buffer.writeUInt16LE(bitsPerSample, 34);
-  buffer.write('data', 36);
-  buffer.writeUInt32LE(subChunk2Size, 40);
-  return buffer;
-}
-
-function readWavStereo(filePath) {
-  const buf = fs.readFileSync(filePath);
-  if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WAVE') {
-    throw new Error(`Unsupported WAV container: ${filePath}`);
-  }
-  let offset = 12;
-  let numChannels = 2;
-  let sampleRate = 44100;
-  let bitsPerSample = 16;
-  let audioFormat = 1;
-  let dataOffset = -1;
-  let dataSize = 0;
-
-  while (offset + 8 <= buf.length) {
-    const id = buf.toString('ascii', offset, offset + 4);
-    const sz = buf.readUInt32LE(offset + 4);
-    if (id === 'fmt ') {
-      audioFormat = buf.readUInt16LE(offset + 8);
-      numChannels = buf.readUInt16LE(offset + 10);
-      sampleRate = buf.readUInt32LE(offset + 12);
-      bitsPerSample = buf.readUInt16LE(offset + 22);
-    } else if (id === 'data') {
-      dataOffset = offset + 8;
-      dataSize = sz;
-      break;
-    }
-    offset += 8 + sz + (sz % 2);
-  }
-  if (dataOffset < 0) throw new Error(`Missing data chunk in ${filePath}`);
-
-  const bytesPerSample = bitsPerSample / 8;
-  const frameSize = bytesPerSample * numChannels;
-  const frames = Math.floor(Math.min(dataSize, buf.length - dataOffset) / frameSize);
-  const left = new Float32Array(frames);
-  const right = new Float32Array(frames);
-
-  const readSample = (pos) => {
-    if (audioFormat === 3 && bitsPerSample === 32) return buf.readFloatLE(pos);
-    if (bitsPerSample === 16) return buf.readInt16LE(pos) / 32768;
-    if (bitsPerSample === 24) {
-      const val = (buf.readInt8(pos + 2) << 16) | (buf[pos + 1] << 8) | buf[pos];
-      return val / 8388608;
-    }
-    return (buf.readUInt8(pos) - 128) / 128;
-  };
-
-  for (let i = 0; i < frames; i++) {
-    const base = dataOffset + i * frameSize;
-    const sL = readSample(base);
-    const sR = numChannels > 1 ? readSample(base + bytesPerSample) : sL;
-    left[i] = sL;
-    right[i] = sR;
-  }
-  return { left, right, sampleRate };
-}
-
-function writeStereoWav(outPath, left, right, sampleRate = 44100) {
-  const numSamples = left.length;
-  const header = createWavHeader(numSamples, sampleRate, 2, 16);
-  const data = Buffer.alloc(numSamples * 4);
-  const ceiling = 0.891; // -1.0 dBTP broadcast true-peak safety
-
-  for (let i = 0; i < numSamples; i++) {
-    const l = Math.max(-ceiling, Math.min(ceiling, Math.tanh(left[i] * 1.05)));
-    const r = Math.max(-ceiling, Math.min(ceiling, Math.tanh(right[i] * 1.05)));
-    data.writeInt16LE(Math.round(l * 32767), i * 4);
-    data.writeInt16LE(Math.round(r * 32767), i * 4 + 2);
-  }
-
-  const resolved = path.resolve(outPath);
-  fs.mkdirSync(path.dirname(resolved), { recursive: true });
-  fs.writeFileSync(resolved, Buffer.concat([header, data]));
 }
 
 function generateWhoosh(duration = 0.38, seed = 0xDEC0DE, sampleRate = 44100) {
@@ -149,7 +50,7 @@ function generateWhoosh(duration = 0.38, seed = 0xDEC0DE, sampleRate = 44100) {
     b1 += alpha * (b0 - b1);
     b2 += alpha * (b1 - b2);
 
-    const pan = 0.25 + 0.5 * t; // Subtle left-to-right stereo sweep
+    const pan = 0.25 + 0.5 * t;
     const sig = b2 * env * 1.85;
     left[i] = sig * Math.cos(pan * Math.PI * 0.5);
     right[i] = sig * Math.sin(pan * Math.PI * 0.5);
@@ -349,7 +250,12 @@ function generateBoing(duration = 0.42, sampleRate = 44100) {
   return { left, right };
 }
 
-function synthesizeByType(type, dur, seed, sampleRate = 44100) {
+export const FOLEY_TYPES = [
+  'whoosh', 'impact', 'click', 'riser', 'shutter', 'typewriter',
+  'footstep', 'pop', 'page-flip', 'swoosh-soft', 'chime', 'boing'
+];
+
+export function synthesizeByType(type, dur, seed = 0xDEC0DE, sampleRate = 44100) {
   switch (type) {
     case 'impact':
     case 'slam':
@@ -383,11 +289,53 @@ function synthesizeByType(type, dur, seed, sampleRate = 44100) {
   }
 }
 
-function mixStems({ stemPaths = [], voPath = null, outPath, duckDb = -11 }) {
+function decodeBgmToStem(bgmPath, targetDurationSec, fadeSec = 1.5, bgmGain = 0.45) {
+  const tmpWav = path.join(os.tmpdir(), `cme-bgm-${process.pid}-${Date.now()}.wav`);
+  try {
+    const ff = spawnSync(
+      'ffmpeg',
+      ['-y', '-stream_loop', '-1', '-i', path.resolve(bgmPath), '-t', String(targetDurationSec), '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', tmpWav],
+      { stdio: 'pipe' }
+    );
+    if (ff.status !== 0 || !fs.existsSync(tmpWav)) {
+      throw new Error(`FFmpeg failed decoding BGM: ${bgmPath}`);
+    }
+    const stem = readWavStereo(tmpWav);
+    const fadeSamples = Math.min(stem.left.length, Math.floor(fadeSec * stem.sampleRate));
+    const fadeStart = stem.left.length - fadeSamples;
+    for (let i = 0; i < stem.left.length; i++) {
+      let g = bgmGain;
+      if (fadeSamples > 0 && i >= fadeStart) {
+        g *= Math.max(0, (stem.left.length - i) / fadeSamples);
+      }
+      stem.left[i] *= g;
+      stem.right[i] *= g;
+    }
+    return stem;
+  } finally {
+    try {
+      if (fs.existsSync(tmpWav)) fs.unlinkSync(tmpWav);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export function mixStems({ stemPaths = [], voPath = null, bgmPath = null, bgmFade = 1.5, totalDuration = null, outPath, duckDb = -11 }) {
   const stems = stemPaths.filter((p) => fs.existsSync(p)).map((p) => readWavStereo(p));
   const vo = voPath && fs.existsSync(voPath) ? readWavStereo(voPath) : null;
+
+  const baseSr = (vo && vo.sampleRate) || (stems[0] && stems[0].sampleRate) || 44100;
+  const maxExisting = Math.max(vo ? vo.left.length : 0, ...stems.map((s) => s.left.length));
+  const targetDurSec = totalDuration || (maxExisting > 0 ? maxExisting / baseSr : 10.0);
+
+  if (bgmPath && fs.existsSync(bgmPath)) {
+    const bgmStem = decodeBgmToStem(bgmPath, targetDurSec, bgmFade);
+    stems.unshift(bgmStem);
+  }
+
   if (!stems.length && !vo) {
-    throw new Error('No valid WAV stems found to mix.');
+    throw new Error('No valid WAV stems or BGM found to mix.');
   }
 
   const sr = (vo && vo.sampleRate) || stems[0].sampleRate || 44100;
@@ -395,26 +343,35 @@ function mixStems({ stemPaths = [], voPath = null, outPath, duckDb = -11 }) {
   const outL = new Float32Array(maxLen);
   const outR = new Float32Array(maxLen);
 
-  // Build smoothed envelope follower for auto-ducking music bed under VO
+  // 25ms lookahead smoothed envelope follower for auto-ducking music bed under VO
   const duckLinear = Math.pow(10, duckDb / 20);
+  const lookaheadSamples = Math.floor(sr * 0.025);
   let duckEnv = 1.0;
-  const attack = Math.exp(-1 / (sr * 0.018));
+  const attack = Math.exp(-1 / (sr * 0.015));
   const release = Math.exp(-1 / (sr * 0.24));
 
   for (let i = 0; i < maxLen; i++) {
-    let voAbs = 0;
-    if (vo && i < vo.left.length) {
-      voAbs = Math.max(Math.abs(vo.left[i]), Math.abs(vo.right[i]));
-      outL[i] += vo.left[i];
-      outR[i] += vo.right[i];
+    let voLookAbs = 0;
+    if (vo) {
+      if (i < vo.left.length) {
+        outL[i] += vo.left[i];
+        outR[i] += vo.right[i];
+      }
+      const probeIdx = Math.min(vo.left.length - 1, i + lookaheadSamples);
+      if (probeIdx >= 0 && probeIdx < vo.left.length) {
+        voLookAbs = Math.max(
+          i < vo.left.length ? Math.max(Math.abs(vo.left[i]), Math.abs(vo.right[i])) : 0,
+          Math.abs(vo.left[probeIdx]),
+          Math.abs(vo.right[probeIdx])
+        );
+      }
     }
 
-    const targetGain = voAbs > 0.025 ? duckLinear : 1.0;
+    const targetGain = voLookAbs > 0.022 ? duckLinear : 1.0;
     duckEnv = targetGain < duckEnv ? attack * duckEnv + (1 - attack) * targetGain : release * duckEnv + (1 - release) * targetGain;
 
     stems.forEach((stem, idx) => {
       if (i >= stem.left.length) return;
-      // Duck primary music bed (stem 0) when VO speaks; keep foley stems crisp
       const gain = idx === 0 && vo ? duckEnv : 1.0;
       outL[i] += stem.left[i] * gain;
       outR[i] += stem.right[i] * gain;
@@ -422,16 +379,17 @@ function mixStems({ stemPaths = [], voPath = null, outPath, duckDb = -11 }) {
   }
 
   writeStereoWav(outPath, outL, outR, sr);
-  console.log(`[CME v4.0 MIXER] Mixed ${stems.length} stem(s)${vo ? ' + auto-ducked VO' : ''} -> ${outPath}`);
+  console.log(`[CME v${CME_VERSION} MIXER] Mixed ${stems.length} stem(s)${vo ? ' + auto-ducked VO' : ''} -> ${outPath}`);
 }
 
 function parseArgs(argv) {
   if (argv.includes('--help') || argv.includes('-h')) {
     console.log(
-      'Usage:\n' +
-        '  node scripts/generate-foley.mjs --type=whoosh|impact|click|riser|shutter|typewriter [--out=foley.wav] [--duration=sec]\n' +
+      `Cinematic Motion Engine v${CME_VERSION} — Procedural Foley & Auto-Ducking Mixer\n` +
+        'Usage:\n' +
+        `  node scripts/generate-foley.mjs --type=${FOLEY_TYPES.join('|')} [--out=foley.wav] [--duration=sec]\n` +
         '  node scripts/generate-foley.mjs --timeline=events.json --out=track.wav [--totalDuration=12.0]\n' +
-        '  node scripts/generate-foley.mjs --mix=music.wav,foley.wav [--vo=vo.wav] --out=master.wav [--duckDb=-11]'
+        '  node scripts/generate-foley.mjs --mix=music.wav,foley.wav [--bgm=track.mp3] [--bgm-fade=1.5] [--vo=vo.wav] --out=master.wav [--duckDb=-11]'
     );
     process.exit(0);
   }
@@ -442,8 +400,10 @@ function parseArgs(argv) {
     duration: null,
     seed: 0xDEC0DE,
     timeline: null,
-    totalDuration: 12.0,
+    totalDuration: null,
     mix: null,
+    bgm: null,
+    bgmFade: 1.5,
     vo: null,
     duckDb: -11
   };
@@ -455,42 +415,59 @@ function parseArgs(argv) {
     else if (arg.startsWith('--timeline=')) opts.timeline = arg.slice(11);
     else if (arg.startsWith('--totalDuration=')) opts.totalDuration = parseFloat(arg.slice(16)) || 12.0;
     else if (arg.startsWith('--mix=')) opts.mix = arg.slice(6).split(',').map((s) => s.trim()).filter(Boolean);
+    else if (arg.startsWith('--bgm=')) opts.bgm = arg.slice(6);
+    else if (arg.startsWith('--bgm-fade=')) opts.bgmFade = parseFloat(arg.slice(11)) || 1.5;
     else if (arg.startsWith('--vo=')) opts.vo = arg.slice(5);
     else if (arg.startsWith('--duckDb=')) opts.duckDb = parseFloat(arg.slice(9)) || -11;
   }
   if (!opts.out) {
-    opts.out = path.resolve(process.cwd(), opts.mix ? 'audio-master.wav' : `foley-${opts.type}.wav`);
+    opts.out = path.resolve(process.cwd(), opts.mix || opts.bgm ? 'audio-master.wav' : `foley-${opts.type}.wav`);
   }
   return opts;
 }
 
-const opts = parseArgs(process.argv.slice(2));
-const sampleRate = 44100;
+function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  const sampleRate = 44100;
 
-if (opts.mix && opts.mix.length > 0) {
-  mixStems({ stemPaths: opts.mix, voPath: opts.vo, outPath: opts.out, duckDb: opts.duckDb });
-} else if (opts.timeline && fs.existsSync(opts.timeline)) {
-  const events = JSON.parse(fs.readFileSync(opts.timeline, 'utf8').replace(/^\uFEFF/, ''));
-  const totalSamples = Math.floor(opts.totalDuration * sampleRate);
-  const masterL = new Float32Array(totalSamples);
-  const masterR = new Float32Array(totalSamples);
+  if ((opts.mix && opts.mix.length > 0) || opts.bgm) {
+    mixStems({
+      stemPaths: opts.mix || [],
+      voPath: opts.vo,
+      bgmPath: opts.bgm,
+      bgmFade: opts.bgmFade,
+      totalDuration: opts.totalDuration,
+      outPath: opts.out,
+      duckDb: opts.duckDb
+    });
+  } else if (opts.timeline && fs.existsSync(opts.timeline)) {
+    const events = JSON.parse(fs.readFileSync(opts.timeline, 'utf8').replace(/^\uFEFF/, ''));
+    const dur = opts.totalDuration || 12.0;
+    const totalSamples = Math.floor(dur * sampleRate);
+    const masterL = new Float32Array(totalSamples);
+    const masterR = new Float32Array(totalSamples);
 
-  events.forEach((ev, idx) => {
-    const at = ev.at || 0;
-    const type = ev.type || 'click';
-    const vol = ev.volume ?? 0.85;
-    const { left, right } = synthesizeByType(type, ev.duration, opts.seed + idx * 97, sampleRate);
-    const startSample = Math.floor(at * sampleRate);
-    for (let i = 0; i < left.length && startSample + i < totalSamples; i++) {
-      masterL[startSample + i] += left[i] * vol;
-      masterR[startSample + i] += right[i] * vol;
-    }
-  });
+    events.forEach((ev, idx) => {
+      const at = ev.at || 0;
+      const type = ev.type || 'click';
+      const vol = ev.volume ?? 0.85;
+      const { left, right } = synthesizeByType(type, ev.duration, opts.seed + idx * 97, sampleRate);
+      const startSample = Math.floor(at * sampleRate);
+      for (let i = 0; i < left.length && startSample + i < totalSamples; i++) {
+        masterL[startSample + i] += left[i] * vol;
+        masterR[startSample + i] += right[i] * vol;
+      }
+    });
 
-  writeStereoWav(opts.out, masterL, masterR, sampleRate);
-  console.log(`[CME v4.0 FOLEY] Rendered ${events.length}-event stereo foley stem -> ${opts.out} (${opts.totalDuration}s)`);
-} else {
-  const { left, right } = synthesizeByType(opts.type, opts.duration, opts.seed, sampleRate);
-  writeStereoWav(opts.out, left, right, sampleRate);
-  console.log(`[CME v4.0 FOLEY] Generated procedural ${opts.type} SFX -> ${opts.out} (${(left.length / sampleRate).toFixed(2)}s)`);
+    writeStereoWav(opts.out, masterL, masterR, sampleRate);
+    console.log(`[CME v${CME_VERSION} FOLEY] Rendered ${events.length}-event stereo foley stem -> ${opts.out} (${dur}s)`);
+  } else {
+    const { left, right } = synthesizeByType(opts.type, opts.duration, opts.seed, sampleRate);
+    writeStereoWav(opts.out, left, right, sampleRate);
+    console.log(`[CME v${CME_VERSION} FOLEY] Generated procedural ${opts.type} SFX -> ${opts.out} (${(left.length / sampleRate).toFixed(2)}s)`);
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main();
 }

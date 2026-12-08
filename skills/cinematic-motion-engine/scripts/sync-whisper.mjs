@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v4.0 — Whisper AI Word-Level Subtitle (JSON / SRT / VTT / TXT) & 10-Viseme Synchronizer
+ * Cinematic Motion Engine — Whisper AI Word-Level Subtitle (JSON / SRT / VTT / TXT) & 10-Viseme Synchronizer
  * Author: Roedy Rustam
  *
  * Ingests Whisper JSON, SubRip (.srt), WebVTT (.vtt), or plain narration script (.txt) files
@@ -12,8 +12,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { CME_VERSION } from './lib/meta.mjs';
 
-function mapPhonemeToViseme(text = '') {
+export function mapPhonemeToViseme(text = '') {
   const s = String(text).toLowerCase().trim();
   if (!s || /^[\s.,!?;:—\-]+$/.test(s)) return 'REST';
   if (/^[bmp]/.test(s)) return 'MBP';
@@ -30,7 +32,7 @@ function mapPhonemeToViseme(text = '') {
   return 'REST';
 }
 
-function splitSyllableVisemes(word, start, end) {
+export function splitSyllableVisemes(word, start, end) {
   const clean = String(word || '').trim();
   if (!clean) return [];
   const syllables = clean.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy](?![aeiouy]))?|[^aeiouy]+/gi) || [clean];
@@ -59,7 +61,6 @@ function enrichWordEntry(word, start, end, speaker = null) {
 }
 
 function parseTimestampSec(ts) {
-  // Matches 00:01:23,450 or 00:01:23.450 or 01:23.450
   const m = String(ts)
     .trim()
     .match(/(?:(\d+):)?(\d{1,2}):(\d{2})[,.](\d{1,3})/);
@@ -95,7 +96,6 @@ function parseSrtOrVtt(rawContent) {
       }
       const rawCue = textLines.join(' ');
 
-      // Support WebVTT inline word timestamps: <00:00:01.240>word
       const inlineMatches = [...rawCue.matchAll(/(?:<([0-9:,.]+)>)?([^<\s]+)/g)].filter((m) => m[2]);
       const hasInlineTimestamps = rawCue.includes('<0') || rawCue.includes('<1');
 
@@ -114,7 +114,6 @@ function parseSrtOrVtt(rawContent) {
         const cleanCue = rawCue.replace(/<[^>]+>/g, '').trim();
         const tokens = cleanCue.split(/\s+/).filter(Boolean);
         if (tokens.length > 0) {
-          // Weight word duration proportionally to character length for natural cadence
           const totalChars = tokens.reduce((acc, w) => acc + Math.max(2, w.length), 0);
           let cursor = cueStart;
           const totalDur = cueEnd - cueStart;
@@ -180,7 +179,7 @@ function parseWhisperJson(rawContent) {
   return [];
 }
 
-function parseTranscriptInput(filePath, rawContent) {
+export function parseTranscriptInput(filePath, rawContent) {
   const ext = path.extname(filePath).toLowerCase();
   const trimmed = rawContent.trim();
   if (ext === '.json' || trimmed.startsWith('{') || trimmed.startsWith('[')) {
@@ -211,7 +210,8 @@ function generateDemoWords() {
 function parseArgs(argv) {
   if (argv.includes('--help') || argv.includes('-h')) {
     console.log(
-      'Usage:\n' +
+      `Cinematic Motion Engine v${CME_VERSION} — Whisper & Viseme Synchronizer\n` +
+        'Usage:\n' +
         '  node scripts/sync-whisper.mjs <transcript.json|srt|vtt|txt> [--out=whisper-words.js] [--json=whisper-words.json]\n' +
         '  node scripts/sync-whisper.mjs --demo [--out=whisper-words.js]'
     );
@@ -233,28 +233,28 @@ function parseArgs(argv) {
   return opts;
 }
 
-const opts = parseArgs(process.argv.slice(2));
+function main() {
+  const opts = parseArgs(process.argv.slice(2));
 
-let words = [];
-let sourceLabel = 'broadcast-demo';
-if (opts.demo || !opts.input) {
-  console.log('[CME v4.0 WHISPER] Synthesizing deterministic broadcast Whisper & 10-viseme syllable array...');
-  words = generateDemoWords();
-} else if (fs.existsSync(opts.input)) {
-  sourceLabel = path.basename(opts.input);
-  const raw = fs.readFileSync(opts.input, 'utf8');
-  words = parseTranscriptInput(opts.input, raw);
-} else {
-  console.error(`[CME v4.0 Error] Input file not found: ${opts.input}`);
-  process.exit(1);
-}
+  let words = [];
+  let sourceLabel = 'broadcast-demo';
+  if (opts.demo || !opts.input) {
+    console.log(`[CME v${CME_VERSION} WHISPER] Synthesizing deterministic broadcast Whisper & 10-viseme syllable array...`);
+    words = generateDemoWords();
+  } else if (fs.existsSync(opts.input)) {
+    sourceLabel = path.basename(opts.input);
+    const raw = fs.readFileSync(opts.input, 'utf8');
+    words = parseTranscriptInput(opts.input, raw);
+  } else {
+    console.error(`[CME v${CME_VERSION} Error] Input file not found: ${opts.input}`);
+    process.exit(1);
+  }
 
-const jsOutPath = path.resolve(opts.outJs);
-fs.mkdirSync(path.dirname(jsOutPath), { recursive: true });
+  const jsOutPath = path.resolve(opts.outJs);
+  fs.mkdirSync(path.dirname(jsOutPath), { recursive: true });
 
-// Deterministic header (no volatile wall-clock timestamps!)
-const jsContent = `/**
- * Cinematic Motion Engine v4.0 — Deterministic Whisper Word & Syllable Viseme Array
+  const jsContent = `/**
+ * Cinematic Motion Engine v${CME_VERSION} — Deterministic Whisper Word & Syllable Viseme Array
  * Author: Roedy Rustam
  * Source: ${sourceLabel} (${words.length} words)
  */
@@ -266,12 +266,17 @@ const jsContent = `/**
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 `;
-fs.writeFileSync(jsOutPath, jsContent, 'utf8');
-console.log(`[CME v4.0 WHISPER] Compiled ${words.length} words with syllable visemes -> ${jsOutPath}`);
+  fs.writeFileSync(jsOutPath, jsContent, 'utf8');
+  console.log(`[CME v${CME_VERSION} WHISPER] Compiled ${words.length} words with syllable visemes -> ${jsOutPath}`);
 
-if (opts.outJson) {
-  const jsonOutPath = path.resolve(opts.outJson);
-  fs.mkdirSync(path.dirname(jsonOutPath), { recursive: true });
-  fs.writeFileSync(jsonOutPath, JSON.stringify(words, null, 2), 'utf8');
-  console.log(`[CME v4.0 WHISPER] Saved JSON word timestamps -> ${jsonOutPath}`);
+  if (opts.outJson) {
+    const jsonOutPath = path.resolve(opts.outJson);
+    fs.mkdirSync(path.dirname(jsonOutPath), { recursive: true });
+    fs.writeFileSync(jsonOutPath, JSON.stringify(words, null, 2), 'utf8');
+    console.log(`[CME v${CME_VERSION} WHISPER] Saved JSON word timestamps -> ${jsonOutPath}`);
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main();
 }

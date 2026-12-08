@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cinematic Motion Engine v5.0 — Pro Broadcast Opener</title>
+  <title>Cinematic Motion Engine v7.0 — Pro Broadcast Opener</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -348,6 +348,20 @@
       points.rotation.z = -d * 0.08;
       renderer.render(scene, camera3D);
     }
+
+    function syncThreeThemeColors(themeObj) {
+      if (!themeObj) return;
+      if (themeObj.accent) mat.color.set(themeObj.accent);
+      if (themeObj.secondary) {
+        ringMat.color.set(themeObj.secondary);
+        pMat.color.set(themeObj.secondary);
+      }
+    }
+    syncThreeThemeColors(CME.getActiveTheme());
+    window.addEventListener('cme:themechange', (ev) => {
+      syncThreeThemeColors(ev.detail?.theme);
+      render3D(tl ? tl.time() : 0);
+    });
 
     const tl = gsap.timeline({
       paused: isClean,

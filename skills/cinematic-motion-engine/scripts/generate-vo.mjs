@@ -29,11 +29,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { getWavDurationSec, writeSilenceWav } from './lib/wav.mjs';
+import { CME_VERSION } from './lib/meta.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const VOICE_PRESETS = {
+export const VOICE_PRESETS = {
   'doc-warm': {
     label: 'Warm Documentary Narrator (Multilingual — ID/EN natural)',
     edgeVoice: 'en-US-AndrewMultilingualNeural',
@@ -115,9 +117,9 @@ const VOICE_PRESETS = {
 
 const MASTER_FILTERS = {
   broadcast:
-    'highpass=f=80,equalizer=f=180:t=q:w=1.2:g=2.2,equalizer=f=420:t=q:w=1.4:g=-1.8,equalizer=f=3200:t=q:w=1.1:g=2.4,equalizer=f=7500:t=q:w=1.5:g=-1.2,acompressor=threshold=-18dB:ratio=2.8:attack=10:release=120:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=9',
+    'highpass=f=80,equalizer=f=180:t=q:w=1.2:g=2.2,equalizer=f=420:t=q:w=1.4:g=-1.8,equalizer=f=3200:t=q:w=1.1:g=2.4,equalizer=f=7500:t=q:w=1.5:g=-1.2,acompressor=threshold=-18dB:ratio=2.8:attack=10:release=120:makeup=2',
   podcast:
-    'highpass=f=75,equalizer=f=150:t=q:w=1.1:g=3.0,equalizer=f=380:t=q:w=1.3:g=-2.2,equalizer=f=3000:t=q:w=1.1:g=2.0,acompressor=threshold=-16dB:ratio=3.2:attack=8:release=100:makeup=2.5,loudnorm=I=-16:TP=-1.5:LRA=7',
+    'highpass=f=75,equalizer=f=150:t=q:w=1.1:g=3.0,equalizer=f=380:t=q:w=1.3:g=-2.2,equalizer=f=3000:t=q:w=1.1:g=2.0,acompressor=threshold=-16dB:ratio=3.2:attack=8:release=100:makeup=2.5',
   raw: ''
 };
 
@@ -186,7 +188,7 @@ function parseArgs(argv) {
  * Parses script text into ordered timeline actions:
  *   { type: 'speak', speaker, preset, text } | { type: 'pause', durationSec }
  */
-function parseScriptBlocks(rawText, defaultPreset) {
+export function parseScriptBlocks(rawText, defaultPreset = 'doc-warm') {
   const normalized = rawText.replace(/\r\n/g, '\n').trim();
   const paragraphs = normalized.split(/\n{2,}/);
   const actions = [];
@@ -241,49 +243,6 @@ function parseScriptBlocks(rawText, defaultPreset) {
   return actions;
 }
 
-function getWavDurationSec(wavPath) {
-  try {
-    const buf = fs.readFileSync(wavPath);
-    if (buf.length < 44 || buf.toString('ascii', 0, 4) !== 'RIFF') return 0;
-    const sampleRate = buf.readUInt32LE(24);
-    const numChannels = buf.readUInt16LE(22);
-    const bitsPerSample = buf.readUInt16LE(34);
-    let offset = 12;
-    while (offset + 8 <= buf.length) {
-      const id = buf.toString('ascii', offset, offset + 4);
-      const sz = buf.readUInt32LE(offset + 4);
-      if (id === 'data') {
-        const bytesPerSec = sampleRate * numChannels * (bitsPerSample / 8);
-        return bytesPerSec > 0 ? sz / bytesPerSec : 0;
-      }
-      offset += 8 + sz + (sz % 2);
-    }
-  } catch {
-    // ignore
-  }
-  return 0;
-}
-
-function writeSilenceWav(outWav, durationSec, sampleRate = 44100) {
-  const numSamples = Math.max(1, Math.round(durationSec * sampleRate));
-  const dataBytes = numSamples * 4; // 16-bit stereo
-  const header = Buffer.alloc(44);
-  header.write('RIFF', 0);
-  header.writeUInt32LE(36 + dataBytes, 4);
-  header.write('WAVE', 8);
-  header.write('fmt ', 12);
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20);
-  header.writeUInt16LE(2, 22);
-  header.writeUInt32LE(sampleRate, 24);
-  header.writeUInt32LE(sampleRate * 4, 28);
-  header.writeUInt16LE(4, 32);
-  header.writeUInt16LE(16, 34);
-  header.write('data', 36);
-  header.writeUInt32LE(dataBytes, 40);
-  fs.writeFileSync(outWav, Buffer.concat([header, Buffer.alloc(dataBytes)]));
-}
-
 function convertToStandardWav(inputPath, outWav, rawPcmArgs = []) {
   const args = ['-y', ...rawPcmArgs, '-i', inputPath, '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', outWav];
   const ff = spawnSync('ffmpeg', args, { stdio: 'pipe' });
@@ -291,18 +250,40 @@ function convertToStandardWav(inputPath, outWav, rawPcmArgs = []) {
 }
 
 function applyBroadcastMastering(inWav, outWav, masterMode) {
-  const filter = MASTER_FILTERS[masterMode] || '';
-  if (!filter) {
+  const preFilter = MASTER_FILTERS[masterMode] || '';
+  if (!preFilter) {
     if (inWav !== outWav) fs.copyFileSync(inWav, outWav);
     return true;
   }
+
+  const lra = masterMode === 'podcast' ? '7' : '9';
+  const pass1Filter = `${preFilter},loudnorm=I=-16:TP=-1.5:LRA=${lra}:print_format=json`;
+  const p1 = spawnSync('ffmpeg', ['-y', '-i', inWav, '-af', pass1Filter, '-f', 'null', '-'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+
+  let finalFilter = `${preFilter},loudnorm=I=-16:TP=-1.5:LRA=${lra}`;
+  if (p1.status === 0 && p1.stderr) {
+    const jsonMatch = p1.stderr.match(/\{[\s\S]*"input_i"[\s\S]*?\}/);
+    if (jsonMatch) {
+      try {
+        const m = JSON.parse(jsonMatch[0]);
+        if (m.input_i !== undefined && m.input_tp !== undefined && m.input_lra !== undefined && m.input_thresh !== undefined) {
+          finalFilter = `${preFilter},loudnorm=I=-16:TP=-1.5:LRA=${lra}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset || 0}:linear=true`;
+        }
+      } catch {
+        // fallback to 1-pass loudnorm
+      }
+    }
+  }
+
   const ff = spawnSync(
     'ffmpeg',
-    ['-y', '-i', inWav, '-af', filter, '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', outWav],
+    ['-y', '-i', inWav, '-af', finalFilter, '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', outWav],
     { stdio: 'pipe' }
   );
   if (ff.status === 0 && fs.existsSync(outWav)) return true;
-  // Fallback to unmastered copy if ffmpeg filter fails
   if (inWav !== outWav) fs.copyFileSync(inWav, outWav);
   return false;
 }
@@ -331,7 +312,7 @@ function concatWavs(wavPaths, outWav) {
 /**
  * Parses SRT/VTT into raw word objects { word, start, end } relative to segment start.
  */
-function parseSrtWordsRelative(srtContent, fallbackDuration, fallbackText, speaker) {
+export function parseSrtWordsRelative(srtContent, fallbackDuration, fallbackText, speaker) {
   const lines = srtContent.replace(/\r\n/g, '\n').split('\n');
   const words = [];
   const parseTs = (ts) => {
@@ -404,6 +385,7 @@ async function tryElevenLabs(text, outWav, presetCfg, opts, speaker) {
 
   const res = await fetch(url, {
     method: 'POST',
+    signal: AbortSignal.timeout(30000),
     headers: {
       'xi-api-key': apiKey,
       'Content-Type': 'application/json'
@@ -419,7 +401,10 @@ async function tryElevenLabs(text, outWav, presetCfg, opts, speaker) {
       }
     })
   });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    console.warn(`[CME VO] ElevenLabs HTTP ${res.status}; falling back...`);
+    return null;
+  }
   const data = await res.json();
   if (!data.audio_base64) return null;
 
@@ -471,6 +456,7 @@ async function tryGeminiTts(text, outWav, presetCfg, opts, speaker) {
   const promptText = `${presetCfg.stylePrompt}\n\nRead the following script naturally:\n${text}`;
   const res = await fetch(url, {
     method: 'POST',
+    signal: AbortSignal.timeout(30000),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       contents: [{ parts: [{ text: promptText }] }],
@@ -484,7 +470,10 @@ async function tryGeminiTts(text, outWav, presetCfg, opts, speaker) {
       }
     })
   });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    console.warn(`[CME VO] Gemini TTS HTTP ${res.status}; falling back...`);
+    return null;
+  }
   const data = await res.json();
   const inlineData = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
   if (!inlineData?.data) return null;
@@ -515,6 +504,7 @@ async function tryOpenAiTts(text, outWav, presetCfg, opts, speaker) {
 
   const res = await fetch('https://api.openai.com/v1/audio/speech', {
     method: 'POST',
+    signal: AbortSignal.timeout(30000),
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json'
@@ -527,7 +517,10 @@ async function tryOpenAiTts(text, outWav, presetCfg, opts, speaker) {
       response_format: 'wav'
     })
   });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    console.warn(`[CME VO] OpenAI TTS HTTP ${res.status}; falling back...`);
+    return null;
+  }
   const wavTmp = outWav.replace(/\.wav$/i, '.oai.wav');
   fs.writeFileSync(wavTmp, Buffer.from(await res.arrayBuffer()));
   const ok = convertToStandardWav(wavTmp, outWav);
@@ -707,16 +700,24 @@ function tryPiperTts(text, outWav, opts, speaker) {
 function tryWindowsSapi(text, outWav, speaker) {
   if (os.platform() !== 'win32') return null;
   const rawWav = outWav.replace(/\.wav$/i, '.sapi.wav');
-  const escapedText = text.replace(/'/g, "''");
+  const txtTmp = outWav.replace(/\.wav$/i, '.sapi.txt');
+  fs.writeFileSync(txtTmp, text, 'utf8');
+  const escapedTxt = txtTmp.replace(/'/g, "''");
   const escapedOut = rawWav.replace(/'/g, "''");
   const psScript = [
     'Add-Type -AssemblyName System.Speech;',
     '$s = New-Object System.Speech.Synthesis.SpeechSynthesizer;',
+    `$t = Get-Content -LiteralPath '${escapedTxt}' -Raw -Encoding UTF8;`,
     `$s.SetOutputToWaveFile('${escapedOut}');`,
-    `$s.Speak('${escapedText}');`,
+    '$s.Speak($t);',
     '$s.Dispose();'
   ].join(' ');
   const res = spawnSync('powershell', ['-NoProfile', '-Command', psScript], { stdio: 'pipe' });
+  try {
+    fs.unlinkSync(txtTmp);
+  } catch {
+    // ignore
+  }
   if (res.status !== 0 || !fs.existsSync(rawWav)) return null;
   const ok = convertToStandardWav(rawWav, outWav);
   try {
@@ -771,7 +772,8 @@ async function synthesizeSegment(action, outWav, opts) {
       else if (name === 'piper') result = tryPiperTts(action.text, outWav, opts, action.speaker);
       else if (name === 'sapi') result = tryWindowsSapi(action.text, outWav, action.speaker);
       else if (name === 'say') result = tryMacSay(action.text, outWav, action.speaker);
-    } catch {
+    } catch (err) {
+      console.warn(`[CME VO] Provider "${name}" threw error: ${err?.message || err}`);
       result = null;
     }
     if (result) return result;
@@ -865,7 +867,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error('[CME v6.0 VO] Fatal error:', err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((err) => {
+    console.error(`[CME v${CME_VERSION} VO] Fatal error:`, err);
+    process.exit(1);
+  });
+}

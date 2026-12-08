@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v4.0 — Headless CLI Voiceover Silence (SEG/PARA) & 60fps FFT Compiler
+ * Cinematic Motion Engine — Headless CLI Voiceover Silence (SEG/PARA) & Radix-2 FFT Compiler
  * Author: Roedy Rustam
  *
  * Replaces manual browser uploads in vo-fft-analyzer.html for autonomous AI agent workflows.
- * Decodes .wav natively in pure Node.js or uses FFmpeg for .mp3/.m4a/.ogg/.flac.
+ * Decodes .wav natively via lib/wav.mjs or uses FFmpeg for .mp3/.m4a/.ogg/.flac,
+ * and computes true Cooley-Tukey Radix-2 FFT 3-band energy (Bass, Mid, High, Onset).
  *
  * Usage:
  *   node scripts/analyze-audio.mjs <input-audio.mp3|wav> [--out=vo-data.js] [--json=vo-data.json] [--fps=60] [--db=-38] [--min-silence=180]
@@ -12,6 +13,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { readWavMono, computeRadix2FftBands } from './lib/wav.mjs';
+import { CME_VERSION } from './lib/meta.mjs';
 
 function parseArgs(argv) {
   const opts = {
@@ -33,73 +37,6 @@ function parseArgs(argv) {
   return opts;
 }
 
-/**
- * Pure Node.js RIFF WAV parser (supports 16-bit PCM & 32-bit float WAV without FFmpeg).
- */
-function decodeWavNative(filePath) {
-  const buf = fs.readFileSync(filePath);
-  if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WAVE') {
-    throw new Error('Not a standard RIFF WAVE file');
-  }
-
-  let offset = 12;
-  let audioFormat = 1;
-  let numChannels = 1;
-  let sampleRate = 44100;
-  let bitsPerSample = 16;
-  let dataOffset = -1;
-  let dataSize = 0;
-
-  while (offset + 8 <= buf.length) {
-    const chunkId = buf.toString('ascii', offset, offset + 4);
-    const chunkSize = buf.readUInt32LE(offset + 4);
-    if (chunkId === 'fmt ') {
-      audioFormat = buf.readUInt16LE(offset + 8);
-      numChannels = buf.readUInt16LE(offset + 10);
-      sampleRate = buf.readUInt32LE(offset + 12);
-      bitsPerSample = buf.readUInt16LE(offset + 22);
-    } else if (chunkId === 'data') {
-      dataOffset = offset + 8;
-      dataSize = chunkSize;
-      break;
-    }
-    offset += 8 + chunkSize + (chunkSize % 2);
-  }
-
-  if (dataOffset < 0) throw new Error('WAV data chunk not found');
-
-  const bytesPerSample = bitsPerSample / 8;
-  const frameSize = bytesPerSample * numChannels;
-  const totalFrames = Math.floor(Math.min(dataSize, buf.length - dataOffset) / frameSize);
-  const mono = new Float32Array(totalFrames);
-
-  for (let i = 0; i < totalFrames; i++) {
-    let sum = 0;
-    for (let ch = 0; ch < numChannels; ch++) {
-      const pos = dataOffset + i * frameSize + ch * bytesPerSample;
-      if (audioFormat === 3 && bitsPerSample === 32) {
-        sum += buf.readFloatLE(pos);
-      } else if (bitsPerSample === 16) {
-        sum += buf.readInt16LE(pos) / 32768;
-      } else if (bitsPerSample === 24) {
-        const b0 = buf[pos];
-        const b1 = buf[pos + 1];
-        const b2 = buf.readInt8(pos + 2);
-        const val = (b2 << 16) | (b1 << 8) | b0;
-        sum += val / 8388608;
-      } else if (bitsPerSample === 8) {
-        sum += (buf.readUInt8(pos) - 128) / 128;
-      }
-    }
-    mono[i] = sum / numChannels;
-  }
-
-  return { samples: mono, sampleRate };
-}
-
-/**
- * Decodes any audio file (.mp3, .m4a, .ogg, .wav) via FFmpeg into 44.1kHz mono Float32 PCM.
- */
 function decodeWithFfmpeg(filePath, targetSr = 44100) {
   const res = spawnSync(
     'ffmpeg',
@@ -118,7 +55,7 @@ function loadMonoSamples(filePath) {
   const ext = path.extname(filePath).toLowerCase();
   if (ext === '.wav') {
     try {
-      return decodeWavNative(filePath);
+      return readWavMono(filePath);
     } catch {
       return decodeWithFfmpeg(filePath);
     }
@@ -126,14 +63,16 @@ function loadMonoSamples(filePath) {
   return decodeWithFfmpeg(filePath);
 }
 
-function analyzeSamples(samples, sr, opts) {
+export function analyzeSamples(samples, sr, opts = {}) {
   const duration = samples.length / sr;
-  const fps = opts.fps;
-  const ampThresh = Math.pow(10, opts.dbThresh / 20);
-  const minSilenceSec = opts.minSilenceMs / 1000;
+  const fps = opts.fps || 60;
+  const dbThresh = opts.dbThresh ?? -38;
+  const minSilenceMs = opts.minSilenceMs ?? 180;
+  const ampThresh = Math.pow(10, dbThresh / 20);
+  const minSilenceSec = minSilenceMs / 1000;
 
   // 1. Speech Segments (SEG) & Paragraph Windows (PARA)
-  const winSamples = Math.floor(sr * 0.02);
+  const winSamples = Math.max(1, Math.floor(sr * 0.02));
   const SEG = [];
   let inSpeech = false;
   let segStart = 0;
@@ -183,7 +122,7 @@ function analyzeSamples(samples, sr, opts) {
     }
   }
 
-  // 2. Deterministic 60fps Multi-Band Energy & Onset Table (AUDIO_FRAMES)
+  // 2. Deterministic 60fps True Radix-2 FFT Multi-Band Energy & Onset Table (AUDIO_FRAMES)
   const totalFrames = Math.ceil(duration * fps);
   const samplesPerFrame = Math.floor(sr / fps);
   const AUDIO_FRAMES = [];
@@ -191,29 +130,10 @@ function analyzeSamples(samples, sr, opts) {
 
   for (let f = 0; f < totalFrames; f++) {
     const s0 = f * samplesPerFrame;
-    const s1 = Math.min(samples.length, s0 + samplesPerFrame);
-    let low = 0;
-    let mid = 0;
-    let high = 0;
-    let lp = 0;
-    let bp = 0;
-
-    for (let i = s0; i < s1; i++) {
-      const x = samples[i];
-      lp = lp * 0.92 + x * 0.08;
-      bp = bp * 0.75 + (x - lp) * 0.25;
-      const hp = x - lp - bp;
-      low += lp * lp;
-      mid += bp * bp;
-      high += hp * hp;
-    }
-    const n = Math.max(1, s1 - s0);
-    const bassNorm = Math.min(100, Math.round(Math.sqrt(low / n) * 420));
-    const midNorm = Math.min(100, Math.round(Math.sqrt(mid / n) * 380));
-    const highNorm = Math.min(100, Math.round(Math.sqrt(high / n) * 460));
-    const onset = bassNorm - prevBass > 22 && bassNorm > 45 ? 1 : 0;
-    prevBass = bassNorm;
-    AUDIO_FRAMES.push([bassNorm, midNorm, highNorm, onset]);
+    const { bass, mid, high } = computeRadix2FftBands(samples, s0, 1024, sr);
+    const onset = bass - prevBass > 22 && bass > 40 ? 1 : 0;
+    prevBass = bass;
+    AUDIO_FRAMES.push([bass, mid, high, onset]);
   }
 
   return {
@@ -244,7 +164,7 @@ function main() {
   const result = analyzeSamples(samples, sampleRate, opts);
 
   const jsSnippet = [
-    `// Generated by Cinematic Motion Engine v2.1 — Source: ${path.basename(inputPath)} (${result.duration}s @ ${result.fps}fps)`,
+    `// Generated by Cinematic Motion Engine v${CME_VERSION} (Radix-2 FFT) — Source: ${path.basename(inputPath)} (${result.duration}s @ ${result.fps}fps)`,
     `const DURATION = ${result.duration};`,
     `const PARA = ${JSON.stringify(result.PARA, null, 2)};`,
     `const SEG = ${JSON.stringify(result.SEG, null, 2)};`,
@@ -274,4 +194,6 @@ function main() {
   }
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main();
+}

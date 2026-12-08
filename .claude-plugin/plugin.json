@@ -1,8 +1,8 @@
 {
   "name": "cinematic-motion-engine",
   "displayName": "Cinematic Motion Engine",
-  "version": "6.0.0",
-  "description": "Pro Broadcast Motion Graphics & Animated Short Studio Suite v6.0 — Natural Voice Studio (ElevenLabs/Gemini 2.5/OpenAI/Edge-TTS Multilingual + -16 LUFS mastering + multi-speaker visemes), 16 Broadcast Material Styles, 2-Bone IK & 2.5D parallax characters, camera-synced 3D, 9:16 viral shorts, 180° shutter-angle motion blur, and 60fps/4K GPU rendering.",
+  "version": "7.0.0",
+  "description": "Pro Broadcast Motion Graphics & Animated Short Studio Suite v7.0 — Declarative Storyboard IR & Compiler, Live Studio HTTP Server, Native Stdio MCP Server, Natural Voice Studio (2-pass -16 LUFS + multi-speaker co-articulated visemes), 16 Broadcast Material Styles, 2-Bone IK & 2.5D parallax characters, camera-synced 3D, Multi-Ratio Batch & AE Export, 9:16 viral shorts, 180° shutter-angle motion blur, and 60fps/4K GPU rendering.",
   "author": {
     "name": "Roedy Rustam",
     "url": "https://github.com/roedyrustam"

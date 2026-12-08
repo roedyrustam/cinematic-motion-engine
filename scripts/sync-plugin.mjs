@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v4.0 — Deterministic Root-to-Skill & Global Multi-Platform Plugin Synchronizer
+ * Cinematic Motion Engine — Deterministic Root-to-Skill & Global Multi-Platform Plugin Synchronizer
  * Author: Roedy Rustam
  *
- * Ensures 100% SHA-256 byte parity between the repository root (`SKILL.md`, `assets/`,
- * `references/`, `scripts/`) and:
+ * Ensures 100% SHA-256 byte parity, zero orphan files, and unified version parity across:
  *   1. `skills/cinematic-motion-engine/` (in-repo plugin skill mirror)
  *   2. Global standalone plugin installation when `--global` is passed (safely skips self-copy if CWD === global dir)
  *
@@ -15,12 +14,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { CME_VERSION, ROOT_DIR } from './lib/meta.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT_DIR = path.resolve(__dirname, '..');
 const PLUGIN_SKILL_DIR = path.join(ROOT_DIR, 'skills', 'cinematic-motion-engine');
-
 const SYNC_TARGETS = ['SKILL.md', 'assets', 'references', 'scripts'];
 
 function sha256(filePath) {
@@ -48,15 +44,19 @@ function collectFiles(baseDir, relPath) {
 
 function syncDirectoryTree(srcBase, dstBase, targets, label, checkOnly = false) {
   if (path.resolve(srcBase).toLowerCase() === path.resolve(dstBase).toLowerCase()) {
-    return { syncedCount: 0, driftCount: 0 };
+    return { syncedCount: 0, driftCount: 0, removedCount: 0 };
   }
 
   let syncedCount = 0;
   let driftCount = 0;
+  let removedCount = 0;
+
+  const expectedDstSet = new Set();
 
   for (const target of targets) {
     const relFiles = collectFiles(srcBase, target);
     for (const rel of relFiles) {
+      expectedDstSet.add(rel.replace(/\\/g, '/'));
       const srcFile = path.join(srcBase, rel);
       const dstFile = path.join(dstBase, rel);
 
@@ -67,7 +67,7 @@ function syncDirectoryTree(srcBase, dstBase, targets, label, checkOnly = false) 
       if (srcHash !== dstHash) {
         driftCount++;
         if (checkOnly) {
-          console.error(`[DRIFT:${label}] ${rel} differs`);
+          console.error(`[DRIFT:${label}] ${rel.replace(/\\/g, '/')} differs`);
         } else {
           fs.mkdirSync(path.dirname(dstFile), { recursive: true });
           fs.copyFileSync(srcFile, dstFile);
@@ -76,8 +76,75 @@ function syncDirectoryTree(srcBase, dstBase, targets, label, checkOnly = false) 
         }
       }
     }
+
+    // Orphan cleanup / detection in dstBase
+    const dstRelFiles = collectFiles(dstBase, target);
+    for (const dstRel of dstRelFiles) {
+      const normalized = dstRel.replace(/\\/g, '/');
+      if (!expectedDstSet.has(normalized)) {
+        driftCount++;
+        const orphanPath = path.join(dstBase, dstRel);
+        if (checkOnly) {
+          console.error(`[ORPHAN:${label}] ${normalized} exists in mirror but not in source`);
+        } else {
+          fs.unlinkSync(orphanPath);
+          removedCount++;
+          console.log(`[CLEAN:${label}] Removed orphan ${normalized}`);
+        }
+      }
+    }
   }
-  return { syncedCount, driftCount };
+
+  return { syncedCount, driftCount, removedCount };
+}
+
+function checkVersionParity() {
+  let versionDrift = 0;
+  const jsonManifests = [
+    'package.json',
+    'plugin.json',
+    '.claude-plugin/plugin.json',
+    '.codex-plugin/plugin.json',
+    'gemini-extension.json'
+  ];
+
+  for (const rel of jsonManifests) {
+    const full = path.join(ROOT_DIR, rel);
+    if (!fs.existsSync(full)) continue;
+    try {
+      const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+      if (parsed.version !== CME_VERSION) {
+        versionDrift++;
+        console.error(`[VERSION DRIFT] ${rel} has version "${parsed.version}" (expected "${CME_VERSION}")`);
+      }
+    } catch (err) {
+      versionDrift++;
+      console.error(`[VERSION DRIFT] Failed to parse ${rel}: ${err.message}`);
+    }
+  }
+
+  const skillFiles = [
+    'SKILL.md',
+    'skills/cme-kinetic-typography/SKILL.md',
+    'skills/cme-camera-rigs-3d/SKILL.md',
+    'skills/cme-cartoon-puppet-rig/SKILL.md',
+    'skills/cme-audio-reactive-foley/SKILL.md',
+    'skills/cme-broadcast-renderer/SKILL.md'
+  ];
+
+  for (const rel of skillFiles) {
+    const full = path.join(ROOT_DIR, rel);
+    if (!fs.existsSync(full)) continue;
+    const content = fs.readFileSync(full, 'utf8');
+    const m = content.match(/^version:\s*["']?([^"'\r\n]+)["']?/m);
+    const foundVer = m ? m[1].trim() : null;
+    if (foundVer !== CME_VERSION) {
+      versionDrift++;
+      console.error(`[VERSION DRIFT] ${rel} frontmatter version is "${foundVer}" (expected "${CME_VERSION}")`);
+    }
+  }
+
+  return versionDrift;
 }
 
 function main() {
@@ -94,6 +161,7 @@ function main() {
 
   let globalSynced = 0;
   let globalDrift = 0;
+  let globalRemoved = 0;
 
   // 2. Global standalone plugin directory sync (if running from an external clone)
   if (syncGlobal) {
@@ -130,20 +198,25 @@ function main() {
       );
       globalSynced += r1.syncedCount + r2.syncedCount;
       globalDrift += r1.driftCount + r2.driftCount;
+      globalRemoved += r1.removedCount + r2.removedCount;
     }
   }
 
-  const totalDrift = localRes.driftCount + globalDrift;
+  const versionDrift = checkOnly ? checkVersionParity() : 0;
+  const totalDrift = localRes.driftCount + globalDrift + versionDrift;
   const totalSynced = localRes.syncedCount + globalSynced;
+  const totalRemoved = localRes.removedCount + globalRemoved;
 
   if (checkOnly) {
     if (totalDrift > 0) {
-      console.error(`[CME v4.0 SYNC CHECK FAILED] ${totalDrift} file(s) out of sync. Run: npm run sync`);
+      console.error(`[CME v${CME_VERSION} SYNC CHECK FAILED] ${totalDrift} drift/version issue(s) found. Run: npm run sync`);
       process.exit(1);
     }
-    console.log('[CME v4.0 SYNC CHECK PASSED] 100% SHA-256 parity verified.');
+    console.log(`[CME v${CME_VERSION} SYNC CHECK PASSED] 100% SHA-256 & version parity verified.`);
   } else {
-    console.log(`[CME v4.0 SYNC COMPLETE] Updated ${totalSynced} file(s). 100% SHA-256 parity verified.`);
+    console.log(
+      `[CME v${CME_VERSION} SYNC COMPLETE] Updated ${totalSynced} file(s), removed ${totalRemoved} orphan(s). 100% SHA-256 parity verified.`
+    );
   }
 }
 

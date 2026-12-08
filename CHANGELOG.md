@@ -2,6 +2,30 @@
 
 All notable changes to `cinematic-motion-engine` by **Roedy Rustam** are documented in this file.
 
+## [7.0.0] - 2026-12-08
+
+### Added
+- **Declarative Storyboard IR & Compiler (`references/storyboard.schema.json` & `scripts/compile-storyboard.mjs`)**:
+  - Formal JSON Schema for declarative motion compositions (`beats[]`, `metric`, `card`, `transition`, `shake`, `brand`) and `cme compile <storyboard.json> [--validate] [--audit]`.
+- **Live Broadcast Studio HTTP Server (`scripts/studio-server.mjs` / `cme studio`)**:
+  - Serves projects over localhost HTTP with HTTP Range audio/video seeking, automatic `./audio.wav` HUD wiring, and SSE live-reload (`/__cme_reload`).
+  - Upgraded `CME.mountStudioHUD` in `assets/cme-core.js` v7.0 with synchronized `<audio>` playback and `M` mute toggle.
+- **Native Zero-Dependency Stdio MCP Server (`scripts/cme-mcp.mjs` / `cme mcp`)**:
+  - Exposes 11 typed JSON-RPC 2.0 tools (`cme_doctor`, `cme_list_styles`, `cme_list_presets`, `cme_init`, `cme_compile`, `cme_vo_generate`, `cme_audit`, `cme_snap`, `cme_export`, `cme_batch`, `cme_export_ae`) supporting both newline-delimited and `Content-Length` framing.
+- **Shared Core Infrastructure (`scripts/lib/`)**:
+  - `meta.mjs` (single-source `CME_VERSION` from `package.json`), `browser.mjs` (dynamic `ms-playwright/chromium-*` scanning), and `wav.mjs` (unified WAV I/O + in-place Cooley-Tukey Radix-2 FFT).
+- **Enterprise Distribution & Brand Workflows**:
+  - Multi-Ratio Batch Exporter (`scripts/batch-export.mjs` / `cme batch`), Adobe After Effects ExtendScript Bridge (`scripts/export-ae.mjs` / `cme export-ae`), Offline Vendor Cache (`scripts/vendor-sync.mjs` / `cme vendor` + `init --offline`), `CME.applyBrandKit()`, `CME.quantizeTime()`, custom `--bgm` loop + 25ms lookahead auto-ducking in `generate-foley.mjs`, and `.github/workflows/ci.yml`.
+- **Automated Test Suite (`tests/*.test.mjs`)**:
+  - 16 zero-dependency `node --test` tests covering `cme-core.js`, WAV/Radix-2 FFT DSP, Whisper/VO parsers, foley mixer, comment-aware AST auditor, storyboard compiler, After Effects export, and the stdio MCP server.
+
+### Fixed & Hardened
+- **Deterministic Motion Blur in `CME.createCameraRig` (`assets/cme-core.js`)**: Replaced `tl.call()` blur triggers and build-time `cam.x` delta math with `lastTarget` tracking and GSAP-tweened `blurState` across `into`, `settle`, `home`, and `camThrough`.
+- **Co-Articulated Multi-Speaker Lip-Sync (`assets/cme-core.js`)**: Added `{ speaker, leadInMs }` filtering to `compileVisemeFrames` and smooth triangular pose interpolation (`CME.rig.sampleVisemePose`) with RMS boost.
+- **HTML & SVG `<text>` WCAG Contrast + Effective Scale Telemetry (`scripts/snap-contact-sheet.mjs`)**: Fixed false-positive SVG contrast warnings (`1.44:1`) by inspecting SVG `fill` and containing shapes/gradients, and added ancestor-transform effective font-size verification.
+- **Single-Browser Multi-Tab Exporter & GIF Shutter Fix (`scripts/export-video.mjs`)**: Pooled worker pages in one Chromium instance, combined `tmix` with GIF `palettegen/paletteuse`, defaulted to lossless PNG frames (`--frame-format=png|jpeg`), added `--from`/`--to` and `--burn-srt`, added `stdin` `EPIPE` guards, and added automatic runtime GPU-to-CPU `libx264` fallback.
+- **Hardened `generate-vo.mjs` & `audit-anti-ppt.mjs`**: Added 30s `AbortSignal.timeout`, fallback error logging, file-based Windows SAPI input, 2-pass FFmpeg `loudnorm`, comment-stripping in `audit-anti-ppt.mjs`, inline/SVG font checks, orphan cleanup & version parity checks in `sync-plugin.mjs`, and cleaned tracked `output/` artifacts from git.
+
 ## [6.0.0] - 2026-12-02
 
 ### Added

@@ -1,7 +1,7 @@
 {
   "name": "cinematic-motion-engine",
-  "version": "6.0.0",
-  "description": "Pro Broadcast Motion Graphics & Animated Short Studio Suite v6.0 — Natural Voice Studio (ElevenLabs/Gemini/OpenAI/Edge-TTS Multilingual + -16 LUFS Mastering + Multi-Speaker Visemes), 16 Broadcast Visual Material Styles, 2-Bone IK & 2.5D Parallax, Camera-Synced 3D/WebGPU, 180-deg Shutter Motion Blur, 9:16 Viral Shorts, and 60fps/4K GPU Rendering for AI Agents",
+  "version": "7.0.0",
+  "description": "Pro Broadcast Motion Graphics & Animated Short Studio Suite v7.0 — Declarative Storyboard IR & Compiler, Live Studio HTTP Server, Native Stdio MCP Server, Natural Voice Studio (2-pass -16 LUFS + Multi-Speaker Co-Articulated Visemes), 16 Broadcast Material Styles, 2-Bone IK & 2.5D Parallax, Camera-Synced 3D/WebGPU, Multi-Ratio Batch & After Effects Export, and 60fps/4K GPU Rendering for AI Agents",
   "type": "module",
   "author": {
     "name": "Roedy Rustam",
@@ -23,6 +23,8 @@
     "motion-graphics",
     "programmatic-video",
     "kinetic-typography",
+    "storyboard-ir",
+    "mcp-server",
     "whisper-ai-sync",
     "viseme-lipsync",
     "procedural-foley",
@@ -52,8 +54,14 @@
     "cme": "node scripts/cme.mjs",
     "doctor": "node scripts/cme.mjs doctor",
     "scaffold": "node scripts/scaffold-video.mjs",
+    "compile": "node scripts/compile-storyboard.mjs",
+    "studio": "node scripts/studio-server.mjs",
+    "mcp": "node scripts/cme-mcp.mjs",
     "snap": "node scripts/snap-contact-sheet.mjs",
     "export": "node scripts/export-video.mjs",
+    "batch": "node scripts/batch-export.mjs",
+    "export-ae": "node scripts/export-ae.mjs",
+    "vendor": "node scripts/vendor-sync.mjs",
     "audio": "node scripts/generate-audio.mjs",
     "analyze": "node scripts/analyze-audio.mjs",
     "foley": "node scripts/generate-foley.mjs",
@@ -63,7 +71,8 @@
     "gallery": "node scripts/generate-gallery.mjs",
     "sync": "node scripts/sync-plugin.mjs",
     "sync:global": "node scripts/sync-plugin.mjs --global",
-    "test": "node scripts/audit-anti-ppt.mjs assets --strict && node scripts/sync-plugin.mjs --check"
+    "test:unit": "node --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs && node scripts/audit-anti-ppt.mjs assets --strict && node scripts/sync-plugin.mjs --check"
   },
   "optionalDependencies": {
     "puppeteer-core": "^24.43.1"

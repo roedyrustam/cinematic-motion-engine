@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cinematic Motion Engine v4.0 — Kartun Kolase &amp; Jurnalisme Visual Starter</title>
+  <title>Cinematic Motion Engine v7.0 — Kartun Kolase &amp; Jurnalisme Visual Starter</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -190,6 +190,14 @@
     const { W, H, ratio, isClean } = CME.initStage({ defaultRatio: '16x9', defaultTheme: null });
     const camera = CME.createCameraRig({ refW: 1920, refH: 1080 });
     const tl = gsap.timeline({ paused: isClean, repeat: isClean ? 0 : -1 });
+    tl.eventCallback('onUpdate', () => {
+      const themeCfg = CME.getActiveTheme();
+      const steppedFps = themeCfg?.motion?.steppedFps || 0;
+      const qt = CME.quantizeTime(tl.time(), steppedFps);
+      const jitter = Math.sin(qt * 18) * 0.4;
+      const c1 = document.getElementById('cutout-1');
+      if (c1 && steppedFps > 0) c1.style.marginTop = `${jitter.toFixed(1)}px`;
+    });
 
     // Clue 1 Stop-Motion Pop + Marker Highlighter
     tl.fromTo(

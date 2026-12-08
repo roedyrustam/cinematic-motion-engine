@@ -1,7 +1,7 @@
-# Cinematic Motion Engine v4.0 — Architecture Blueprint & MADR Log (`BLUEPRINT.md`)
+# Cinematic Motion Engine v7.0 — Architecture Blueprint & MADR Log (`BLUEPRINT.md`)
 
 > **Author**: Roedy Rustam  
-> **Version**: `4.0.0`  
+> **Version**: `7.0.0`  
 > **Status**: Accepted & Verified
 
 ---
@@ -10,28 +10,30 @@
 
 ```mermaid
 flowchart TD
-    subgraph Gate0_1["Gates 0–1: Direction & Blueprint (cinematic-motion-engine / cme-motion-director)"]
-        DOC["cme.mjs doctor\n(Browser, FFmpeg GPU, Parity)"]
-        SBF["Style Brief + 5-Part Fingerprint\n(24 Concepts × 12 Palettes × 4 Ratios)"]
-        SCF["cme.mjs init\n(storyboard.json + Starter Wiring)"]
+    subgraph Gate0_1["Gates 0–1: Direction, Storyboard IR & MCP (cinematic-motion-engine / cme-mcp.mjs)"]
+        DOC["cme.mjs doctor\n(Browser, FFmpeg GPU, TTS, Parity)"]
+        SBF["Style Brief + 5-Part Fingerprint\n(24 Concepts × 16 Styles × 4 Ratios)"]
+        SCF["cme.mjs init / cme.mjs compile\n(storyboard.json <-> index.html)"]
     end
 
-    subgraph Gate2["Gate 2: Audio & Speech Intelligence (cme-audio-reactive-foley)"]
-        ANA["analyze-audio.mjs\n(VO PARA/SEG + 60fps FFT)"]
-        WHS["sync-whisper.mjs\n(JSON/SRT/VTT -> 10-Viseme Syllables)"]
-        MIX["generate-audio + generate-foley --mix\n(Auto-Ducked -1.0 dBTP Master WAV)"]
+    subgraph Gate2["Gate 2: Natural Voice Studio & Radix-2 Audio DSP (cme-audio-reactive-foley)"]
+        VO["generate-vo.mjs\n(ElevenLabs/Gemini/OpenAI/Edge-TTS + 2-Pass -16 LUFS)"]
+        ANA["analyze-audio.mjs\n(VO PARA/SEG + Radix-2 FFT)"]
+        WHS["sync-whisper.mjs\n(JSON/SRT/VTT -> Co-Articulated 10-Viseme)"]
+        MIX["generate-audio + generate-foley --mix\n(Custom BGM + 25ms Lookahead Auto-Ducking)"]
     end
 
-    subgraph Gate3["Gate 3: Continuous #world Choreography (assets/cme-core.js v4.0)"]
-        TYP["cme-kinetic-typography\n(8 Entrances, 5 Exits, CounterRoll)"]
-        CAM["cme-camera-rigs-3d\n(#world Flight, camThrough, Shake, D(t))"]
-        PUP["cme-cartoon-puppet-rig\n(SVG J() Proxies + 60fps Visemes)"]
+    subgraph Gate3["Gate 3: Continuous #world Choreography (assets/cme-core.js v7.0)"]
+        TYP["cme-kinetic-typography\n(8 Entrances, 5 Exits, CounterRoll, ViralCaptions)"]
+        CAM["cme-camera-rigs-3d\n(#world Flight, Deterministic Blur, Shake, D(t))"]
+        PUP["cme-cartoon-puppet-rig\n(2-Bone IK, J() Proxies, sampleVisemePose)"]
+        SRV["studio-server.mjs\n(HTTP Range Audio Sync + SSE Live-Reload)"]
     end
 
-    subgraph Gate4["Gate 4: Zero-Tolerance QA & GPU Export (cme-broadcast-renderer)"]
-        AUD["audit-anti-ppt.mjs --strict\n(8-Law Static AST Verifier)"]
-        SNP["snap-contact-sheet.mjs --strict\n(12-Beat WCAG Contrast & Blur Gate)"]
-        EXP["export-video.mjs\n(NVENC / VideoToolbox / QSV / AMF / 4K / ProRes)"]
+    subgraph Gate4["Gate 4: Zero-Tolerance QA, Batch & GPU Export (cme-broadcast-renderer)"]
+        AUD["audit-anti-ppt.mjs --strict\n(Comment-Aware 8-Law AST Verifier)"]
+        SNP["snap-contact-sheet.mjs --strict\n(12-Beat HTML/SVG WCAG, Scale & Overlap Gate)"]
+        EXP["export-video.mjs / batch-export.mjs / export-ae.mjs\n(Multi-Tab GPU + Fallback / 4-Ratio Batch / AE .jsx)"]
     end
 
     Gate0_1 --> Gate2
@@ -45,18 +47,18 @@ flowchart TD
 
 | # | Decision | Status | Context & Problem | Solution & Engineering Rationale |
 | :- | :--- | :--- | :--- | :--- |
-| **01** | **6-Skill + Specialist Subagent Topology** | Accepted | Monolithic motion prompts overload LLM context windows when only one sub-domain (e.g., cartoon rigging or GPU export) is needed. | Decompose into 1 Master Orchestrator, 5 focused sub-skills, and `agents/cme-motion-director.md`, all backed by `assets/cme-core.js`. |
-| **02** | **Unified CSS Token Bridge (`--cme-*`) & `CME.initStage`** | Accepted | Earlier starters hardcoded hex colors and `1920x1080` dimensions, causing `--style` and `--ratio` flags to be ignored on 4 of 6 starters. | Standardize `--cme-bg`, `--cme-surface`, `--cme-ink`, `--cme-accent`, `--cme-secondary`, `--cme-highlight`, `--cme-grid` + `CME.initStage()` across all 6 starters. |
-| **03** | **Multi-Format Whisper + 10-Viseme Syllable Compiler** | Accepted | Users supply `.srt` and `.vtt` subtitles as often as Whisper `.json`, and 1-viseme-per-word mouth movement looks robotic on multi-syllable words. | Add native SRT/VTT/TXT parsers in `sync-whisper.mjs` and phonetic syllable splitting across 10 mouth visemes at 60fps. |
-| **04** | **Pure Node.js Auto-Ducking Broadcast Stem Mixer** | Accepted | Combining voiceover, music bed, and procedural foley previously required manual DAW or complex FFmpeg filtergraphs. | Implement envelope-following `-11 dB` music ducking + `-1.0 dBTP` soft-clipping stereo mixer directly in `generate-foley.mjs --mix`. |
-| **05** | **WCAG Contrast & Lingering Motion-Blur Telemetry** | Accepted | Static regex checks cannot catch low-contrast text over dynamic surfaces or SVG `<feGaussianBlur>` left active after a camera whip-pan. | Execute in-browser luminance contrast math and blurred-beat ratio checks inside `snap-contact-sheet.mjs`. |
+| **01** | **6-Skill + Director + Native Stdio MCP Topology** | Accepted | Monolithic prompts bloat context and shell-only orchestration lacks typed schemas. | Decompose into 1 Master Orchestrator, 5 sub-skills, `cme-motion-director`, and zero-dep `scripts/cme-mcp.mjs` (11 JSON-RPC 2.0 tools). |
+| **02** | **Shared `scripts/lib/` (`meta`, `browser`, `wav`)** | Accepted | 4 scripts duplicated Chromium discovery (with hardcoded `chromium-1248`) and RIFF WAV parsers. | Centralize dynamic Playwright scanning, single-source `CME_VERSION`, WAV I/O, and Cooley-Tukey Radix-2 FFT in `scripts/lib/`. |
+| **03** | **Deterministic Tweened Blur in `createCameraRig`** | Accepted | `tl.call()` blur attachment broke on random `seek(t)` or multi-tab jumps, and `cam.x` at build time skewed vectors. | Track `lastTarget` and tween `blurState` via GSAP `into`/`settle`/`camThrough` so blur state is 100% pure at any `t`. |
+| **04** | **Declarative Storyboard IR + Live Studio Server** | Accepted | Editing raw 400-line HTML files is error-prone; `file:///` breaks audio seeking & WebGPU modules. | Introduce `storyboard.schema.json` + `compile-storyboard.mjs` and `studio-server.mjs` with HTTP Range audio sync & SSE reload. |
+| **05** | **HTML+SVG WCAG Telemetry & Single-Browser Multi-Tab Export** | Accepted | SVG `<text>` contrast produced false-positives (`1.44:1`); spawning N Chromium processes wasted RAM and lacked GPU fallback. | Inspect SVG `fill` + bounding shapes, compute effective transform scale, pool pages in 1 Chromium instance, and fall back to `libx264` on runtime GPU errors. |
 
 ---
 
-## 3. `window.OPENER` v4.0 Automation Contract
+## 3. `window.OPENER` v7.0 Automation Contract
 
 ```ts
-interface OpenerContractV4 {
+interface OpenerContractV7 {
   W: number;                        // Active stage width (1920, 1080)
   H: number;                        // Active stage height (1080, 1920, 1350)
   DURATION: number;                 // Total timeline duration in seconds
@@ -64,6 +66,7 @@ interface OpenerContractV4 {
   RATIO: '16x9' | '9x16' | '1x1' | '4x5';
   BEATS: number[];                  // Canonical inspection timestamps for snap-contact-sheet.mjs
   STRUCTURAL_FINGERPRINT: string;   // 5-part concept signature
+  AUDIO_URL?: string | null;        // Optional synced audio file for Studio HUD
   tl: GSAPTimeline;                 // Deterministic master GSAP timeline
   ready: boolean;                   // True when fonts, DOM, and 3D scene are initialized
   clipsReady(): Promise<boolean>;   // Resolves when all timeline <video> plates finish preloading

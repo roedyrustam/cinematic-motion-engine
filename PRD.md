@@ -1,10 +1,10 @@
-# Product Requirements Document (PRD) — Cinematic Motion Engine v4.0
+# Product Requirements Document (PRD) — Cinematic Motion Engine v7.0
 
 | Metadata | Detail |
 | :--- | :--- |
-| **Product Name** | Cinematic Motion Engine (Modular Broadcast Motion Studio v4.0) |
+| **Product Name** | Cinematic Motion Engine (Declarative Broadcast Motion & Studio Suite v7.0) |
 | **Author** | Roedy Rustam (`https://github.com/roedyrustam`) |
-| **Version** | `4.0.0` |
+| **Version** | `7.0.0` |
 | **License** | MIT |
 | **Status** | Production Ready & Verified |
 | **Target Platforms** | Antigravity (AGY), Claude Code, Cursor IDE, OpenAI Codex, Gemini CLI, Windsurf |
@@ -12,14 +12,14 @@
 ---
 
 ## 1. Executive Summary & Vision
-**Cinematic Motion Engine v4.0** transforms AI coding agents into a zero-compromise broadcast motion graphics studio. Traditional LLM-generated HTML animations suffer from five slide-deck defects: isolated `<section class="scene">` opacity fades, wall-clock non-determinism, tiny unreadable `< 20px` SaaS text, unmixed silent timelines, and broken aspect-ratio scaling.
+**Cinematic Motion Engine v7.0** transforms AI coding agents into an autonomous, deterministic broadcast motion graphics and animated short film studio. Traditional LLM-generated HTML animations suffer from five slide-deck defects: isolated `<section class="scene">` opacity fades, wall-clock non-determinism, tiny unreadable `< 20px` SaaS text, unmixed silent timelines, and broken aspect-ratio scaling.
 
-Version `4.0.0` solves all five layers through an end-to-end **5-Gate Broadcast Studio Architecture**:
-1. **6-Skill + Specialist Director Topology**: 1 Master Orchestrator (`cinematic-motion-engine`), 1 Native Subagent (`cme-motion-director`), and 5 Domain Sub-Skills (`cme-kinetic-typography`, `cme-camera-rigs-3d`, `cme-cartoon-puppet-rig`, `cme-audio-reactive-foley`, `cme-broadcast-renderer`).
-2. **Universal Deterministic Studio SDK (`assets/cme-core.js` v4.0)**: 8 canonical entrances, 5 canonical exits, 3 phrase accretions, localized tabular rolling counters, SVG `getTotalLength()` stroke drawing, `initStage` 4-ratio reflow, interactive `?studio=1` HUD, 10-viseme syllable lip-sync, damped camera trauma shake, and timeline `<video>` clip synchronization.
-3. **Multi-Format Whisper & Auto-Ducking Audio Suite**: Native `.json`, `.srt`, `.vtt`, and `.txt` transcript compilation, 6 procedural stereo foley generators, and an automatic `-11 dB` voiceover-ducking stem mixer (`-1.0 dBTP` true-peak ceiling) in pure Node.js.
-4. **Two-Stage Mechanical QA Gate**: Static 8-Law AST linter (`audit-anti-ppt.mjs --strict --json`) + 12-beat headless Contact Sheet with live WCAG luminance contrast (`>= 3.0:1`) and lingering motion-blur defect detection (`snap-contact-sheet.mjs --strict`).
-5. **Multi-Vendor Hardware GPU 60fps & 4K Export**: Auto-detected NVIDIA `NVENC` (H.264/HEVC), Apple `VideoToolbox`, Intel `QuickSync`, AMD `AMF`, `ProRes 4444` 10-bit Alpha, `WebM VP9` Alpha, and 2-pass Lanczos `GIF`.
+Version `7.0.0` delivers an end-to-end **5-Gate Broadcast Studio Architecture**:
+1. **6-Skill + Specialist Director + Native Stdio MCP Topology**: 1 Master Orchestrator (`cinematic-motion-engine`), 1 Native Subagent (`cme-motion-director`), 5 Domain Sub-Skills, and `cme-mcp.mjs` (11 JSON-RPC 2.0 MCP tools).
+2. **Declarative Storyboard IR & Compiler (`storyboard.json` + `compile-storyboard.mjs`)**: Validates and compiles compact JSON storyboards (`references/storyboard.schema.json`) into 8-Law-compliant HTML compositions.
+3. **Universal Deterministic Studio SDK (`assets/cme-core.js` v7.0)**: 16 curated Material Styles + `Brand Kit` overrides, 8 entrances, 5 exits, 3 phrase accretions, rolling tabular counters, `viralCaptions`, deterministic tweened SVG motion blur (`createCameraRig`), 2-Bone Analytical IK (`solveIK`), co-articulated multi-speaker 10-viseme lip-sync (`sampleVisemePose`), `quantizeTime`, and synced-audio Studio HUD (`?studio=1` + `studio-server.mjs`).
+4. **Natural Voice Studio & Audio DSP (`generate-vo.mjs`, `generate-audio.mjs`, `generate-foley.mjs`, `analyze-audio.mjs`)**: Multi-provider neural TTS with 2-pass `-16 LUFS` FFmpeg mastering, 7-mood music, 12 procedural foley SFX, custom `--bgm` loop + 25ms lookahead auto-ducking mixer (`-1.0 dBTP`), and Cooley-Tukey Radix-2 FFT analysis.
+5. **Two-Stage Mechanical QA Gate & Multi-GPU Exporter**: Comment-aware 8-Law AST linter (`audit-anti-ppt.mjs`) + 12-beat headless Contact Sheet with HTML/SVG WCAG luminance contrast, effective scaled font floor, bounding-box overlap & blur detection (`snap-contact-sheet.mjs`), single-browser multi-tab / `--pipe` GPU rendering (`export-video.mjs` with runtime CPU fallback, 180° shutter motion blur, `--burn-srt`, partial `--from`/`--to`), Multi-Ratio Batch Export (`batch-export.mjs`), and Adobe After Effects ExtendScript export (`export-ae.mjs`).
 
 ---
 
@@ -27,16 +27,16 @@ Version `4.0.0` solves all five layers through an end-to-end **5-Gate Broadcast 
 
 | ID | Module | Requirement Specification |
 | :--- | :--- | :--- |
-| **FR-01** | **Unified Studio CLI (`cme.mjs`)** | Single-entry dispatcher supporting `doctor`, `init`, `audit`, `snap`, `export`, `audio`, `foley`, `whisper`, `analyze`, `gallery`, and `sync`. |
-| **FR-02** | **6 Official Starters & 12 Themes** | All 6 `assets/starter-*.html` templates bind CSS variables (`--cme-bg`, `--cme-ink`, `--cme-accent`, `--cme-secondary`, `--cme-grid`) and adapt seamlessly across `16:9`, `9:16`, `1:1`, and `4:5`. |
-| **FR-03** | **Whisper Multi-Format & 10-Viseme Sync** | `sync-whisper.mjs` parses JSON, SRT, WebVTT, and TXT into word karaoke spans + Indonesian/English syllable visemes (`A, E, I, O, U, MBP, FV, LN, WQ, REST`). |
-| **FR-04** | **Procedural Foley & Auto-Ducking Mixer** | `generate-foley.mjs` synthesizes `whoosh`, `impact`, `click`, `riser`, `shutter`, `typewriter` stems and mixes music + foley + auto-ducked VO at 44.1kHz 16-bit Stereo PCM. |
-| **FR-05** | **8-Law Anti-PPT & WCAG Gate** | `audit-anti-ppt.mjs` enforces all 8 structural laws statically; `snap-contact-sheet.mjs` verifies runtime font sizes (`>= 30px`), WCAG contrast (`>= 3.0:1`), safe zones, and blur detachment. |
-| **FR-06** | **60fps / 4K Multi-GPU Video Export** | `export-video.mjs` supports multi-worker chunk capture and zero-disk `--pipe` streaming across `1080p`, `1440p`, and `4k` (`deviceScaleFactor: 2`). |
+| **FR-01** | **Unified Studio CLI (`cme.mjs`) & MCP (`cme-mcp.mjs`)** | Single CLI & zero-dependency stdio MCP server exposing `doctor`, `init`, `compile`, `studio`, `mcp`, `audit`, `snap`, `export`, `batch`, `export-ae`, `audio`, `foley`, `vo`, `whisper`, `analyze`, `gallery`, `vendor`, `sync`. |
+| **FR-02** | **7 Official Starters, 16 Styles & Brand Kits** | All 7 `assets/starter-*.html` templates bind `--cme-*` tokens across 16 styles (`cme:themechange` synced with Three.js), 4 ratios (`16x9`, `9x16`, `1x1`, `4x5`), and optional `brand.json`. |
+| **FR-03** | **Natural Voice Studio & Co-Articulated 10-Viseme Sync** | `generate-vo.mjs` & `sync-whisper.mjs` support multi-speaker `[SPEAKER:preset]`, `[pause:...]`, `[breath]`, 2-pass `-16 LUFS` mastering, JSON/SRT/VTT/TXT parsing, speaker-filtered visemes with 35ms lead-in & co-articulation blending. |
+| **FR-04** | **Procedural Foley, Custom BGM & Lookahead Mixer** | `generate-foley.mjs` synthesizes 12 SFX types and mixes music/custom `--bgm` + foley + 25ms lookahead auto-ducked VO at 44.1kHz 16-bit Stereo PCM. |
+| **FR-05** | **8-Law Anti-PPT & HTML/SVG WCAG Telemetry Gate** | `audit-anti-ppt.mjs` strips comments and validates CSS/inline/SVG font floors; `snap-contact-sheet.mjs` checks HTML + SVG `<text>` contrast, effective transform scale, text overlaps, and lingering blur. |
+| **FR-06** | **60fps / 4K Multi-GPU, Batch & AE Export** | `export-video.mjs`, `batch-export.mjs`, and `export-ae.mjs` support single-browser multi-tab capture, `--pipe`, 180° shutter blur (including GIF), runtime GPU-to-CPU fallback, 4-ratio batch packs, and AE `.jsx` export. |
 
 ---
 
 ## 3. Non-Functional Budgets (NFR)
-- **Frame Determinism**: `100%` reproducible frame output at any arbitrary `t = frame / 60` across independent Chromium workers (`0` tolerance for wall-clock or unseeded PRNG functions).
-- **Zero Native Build Dependencies**: Core audio synthesis, WAV decoding, SRT/VTT parsing, stem ducking, and static AST auditing execute on standard Node.js `>= 18.0.0` with zero native C++ addons.
-- **Repository-to-Skill Parity**: `100%` SHA-256 byte identity between root `SKILL.md`/`assets/`/`references/`/`scripts/` and `skills/cinematic-motion-engine/`, verified via `npm test`.
+- **Frame Determinism**: `100%` reproducible frame output (including `#mb-world` motion blur state) at any arbitrary `t` across parallel tabs and random `seek(t)`.
+- **Zero Native Build Dependencies**: Core audio synthesis, WAV I/O, Radix-2 FFT, SRT/VTT parsing, lookahead stem ducking, MCP server, HTTP Studio server, and AST auditing execute on standard Node.js `>= 18.0.0`.
+- **Repository-to-Skill Parity & Automated Verification**: `100%` SHA-256 identity, orphan-free mirrors, unified `7.0.0` version parity, and `node --test tests/*.test.mjs` verified via `npm test`.

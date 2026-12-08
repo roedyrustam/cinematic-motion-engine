@@ -1,23 +1,98 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v4.0 — Comprehensive 8-Law Mechanical Anti-PPT Static & Structural Auditor
+ * Cinematic Motion Engine — Comprehensive 8-Law Mechanical Anti-PPT Static & Structural Auditor
  * Author: Roedy Rustam
  *
  * Audits motion HTML files or directories against ALL 8 Mechanical Anti-PPT Structural Laws:
  *   1. Zero <section class="scene"> / slide-deck opacity toggling
- *   2. 100% Frame-Deterministic Math (bans Math.random(), Date.now(), performance.now(), setInterval(), CSS @keyframes)
- *   3. 1080p Legibility Floor (>= 30px minimum font size outside debug HUD)
+ *   2. 100% Frame-Deterministic Math (bans Math.random(), Date.now(), performance.now(), new Date(), setInterval(), CSS @keyframes / animation)
+ *   3. 1080p Legibility Floor (>= 30px minimum font size outside debug HUD, CSS + inline styles + SVG attrs)
  *   4. Kinetic Choreography & Phrase Accretion (verifies GSAP timeline / CME primitives)
  *   5. Living Background Surface Layers (>= 2 distinct background/grid/canvas/SVG layers)
  *   6. Unified #world or #camera-rig Spatial Container wrapping visual layers
- *   7. Cartoon Stage Discipline (for #camera-rig stages: J() joint helper & zoom bounds [1.08, 1.95])
- *   8. Clean Player-Free Delivery & window.OPENER v4.0 Automation Contract (seek + async seekFrame)
+ *   7. Cartoon Stage Discipline (for #camera-rig stages: J() joint helper & zoom bounds)
+ *   8. Clean Player-Free Delivery & window.OPENER Automation Contract (seek + async seekFrame)
  *
  * Usage:
  *   node scripts/audit-anti-ppt.mjs <index.html | directory> [--strict] [--json]
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { CME_VERSION } from './lib/meta.mjs';
+
+export function stripJsComments(code) {
+  let out = '';
+  let i = 0;
+  let state = 'code'; // code | single | double | template | lineComment | blockComment
+  while (i < code.length) {
+    const ch = code[i];
+    const next = code[i + 1];
+    if (state === 'code') {
+      if (ch === '/' && next === '/') {
+        state = 'lineComment';
+        i += 2;
+        continue;
+      }
+      if (ch === '/' && next === '*') {
+        state = 'blockComment';
+        i += 2;
+        continue;
+      }
+      if (ch === "'") state = 'single';
+      else if (ch === '"') state = 'double';
+      else if (ch === '`') state = 'template';
+      out += ch;
+      i++;
+    } else if (state === 'single') {
+      out += ch;
+      if (ch === '\\' && next) {
+        out += next;
+        i += 2;
+      } else {
+        if (ch === "'") state = 'code';
+        i++;
+      }
+    } else if (state === 'double') {
+      out += ch;
+      if (ch === '\\' && next) {
+        out += next;
+        i += 2;
+      } else {
+        if (ch === '"') state = 'code';
+        i++;
+      }
+    } else if (state === 'template') {
+      out += ch;
+      if (ch === '\\' && next) {
+        out += next;
+        i += 2;
+      } else {
+        if (ch === '`') state = 'code';
+        i++;
+      }
+    } else if (state === 'lineComment') {
+      if (ch === '\n') {
+        out += '\n';
+        state = 'code';
+      }
+      i++;
+    } else if (state === 'blockComment') {
+      if (ch === '*' && next === '/') {
+        state = 'code';
+        i += 2;
+      } else {
+        if (ch === '\n') out += '\n';
+        i++;
+      }
+    }
+  }
+  return out;
+}
+
+export function stripCssComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '');
+}
 
 export function auditSourceFile(filePath) {
   const html = fs.readFileSync(filePath, 'utf8');
@@ -25,8 +100,11 @@ export function auditSourceFile(filePath) {
   const warnings = [];
   const checks = [];
 
-  const scriptBlocks = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join('\n');
-  const styleBlocks = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
+  const rawScriptBlocks = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join('\n');
+  const rawStyleBlocks = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
+
+  const scriptBlocks = stripJsComments(rawScriptBlocks);
+  const styleBlocks = stripCssComments(rawStyleBlocks);
 
   // Law 1: Ban <section class="scene"> slide decks
   const sceneMatches = html.match(/<(?:section|div)[^>]*class=["'][^"']*\b(?:scene|ppt-slide|slide-deck)\b[^"']*["']/gi) || [];
@@ -36,32 +114,49 @@ export function auditSourceFile(filePath) {
     checks.push('Law 1 (Zero Slide Decks): PASS');
   }
 
-  // Law 2: 100% Frame-Deterministic Math
+  // Law 2: 100% Frame-Deterministic Math (comment-free JS & CSS)
   if (/\bMath\.random\s*\(/.test(scriptBlocks)) {
     violations.push('Law 2 (Determinism): Found forbidden Math.random(). Use CME.mulberry32() seeded PRNG.');
   }
-  if (/\bDate\.now\s*\(/.test(scriptBlocks) || /\bperformance\.now\s*\(/.test(scriptBlocks)) {
-    violations.push('Law 2 (Determinism): Found forbidden wall-clock Date.now()/performance.now(). Use tl.time() and D(t).');
+  if (/\bDate\.now\s*\(/.test(scriptBlocks) || /\bperformance\.now\s*\(/.test(scriptBlocks) || /\bnew\s+Date\s*\(/.test(scriptBlocks)) {
+    violations.push('Law 2 (Determinism): Found forbidden wall-clock Date.now()/performance.now()/new Date(). Use tl.time() and D(t).');
   }
   if (/\bsetInterval\s*\(/.test(scriptBlocks)) {
     violations.push('Law 2 (Determinism): Found forbidden setInterval() timer. Drive all motion from GSAP timeline.');
   }
-  if (/@keyframes\s+[a-zA-Z0-9_-]+/i.test(styleBlocks)) {
-    violations.push('Law 2 (Determinism): Found CSS @keyframes rule. CSS keyframes do not pause/seek deterministically during headless capture.');
+  const cssWithoutDebug = styleBlocks
+    .replace(/#debug-[^{]*\{[^}]*\}/g, '')
+    .replace(/\.debug-[^{]*\{[^}]*\}/g, '');
+  if (/@keyframes\s+[a-zA-Z0-9_-]+/i.test(cssWithoutDebug) || /\banimation(?:-name)?\s*:\s*(?!none\b)[a-zA-Z0-9_-]+/i.test(cssWithoutDebug)) {
+    violations.push('Law 2 (Determinism): Found CSS @keyframes or CSS animation property. CSS animations do not pause/seek deterministically during headless capture.');
   }
   if (!violations.some((v) => v.startsWith('Law 2'))) {
     checks.push('Law 2 (100% Frame-Deterministic Math): PASS');
   }
 
-  // Law 3: Static CSS 1080p Legibility Floor (>= 30px outside debug HUD)
-  const cssWithoutDebug = styleBlocks
-    .replace(/#debug-[^{]*\{[^}]*\}/g, '')
-    .replace(/\.debug-[^{]*\{[^}]*\}/g, '');
-  const fontMatches = [...cssWithoutDebug.matchAll(/font-size\s*:\s*(\d+(?:\.\d+)?)px/gi)];
-  const smallFonts = fontMatches.map((m) => parseFloat(m[1])).filter((px) => px > 0 && px < 30);
+  // Law 3: Static CSS, Inline Style & SVG Font-Size 1080p Legibility Floor (>= 30px outside debug HUD)
+  const smallFonts = [];
+  for (const m of cssWithoutDebug.matchAll(/font-size\s*:\s*(\d+(?:\.\d+)?)px/gi)) {
+    const px = parseFloat(m[1]);
+    if (px > 0 && px < 30) smallFonts.push(`${px}px (css)`);
+  }
+
+  const htmlWithoutDebugAndDefs = html
+    .replace(/<defs\b[\s\S]*?<\/defs>/gi, '')
+    .replace(/<[^>]*\b(?:id|class)=["'][^"']*\bdebug-[^"']*["'][^>]*>/gi, '');
+
+  for (const m of htmlWithoutDebugAndDefs.matchAll(/\bstyle=["'][^"']*font-size\s*:\s*(\d+(?:\.\d+)?)px/gi)) {
+    const px = parseFloat(m[1]);
+    if (px > 0 && px < 30) smallFonts.push(`${px}px (inline)`);
+  }
+  for (const m of htmlWithoutDebugAndDefs.matchAll(/<(?:text|tspan)\b[^>]*\bfont-size=["'](\d+(?:\.\d+)?)(?:px)?["']/gi)) {
+    const px = parseFloat(m[1]);
+    if (px > 0 && px < 30) smallFonts.push(`${px}px (svg)`);
+  }
+
   if (smallFonts.length > 0) {
     violations.push(
-      `Law 3 (1080p Legibility Floor): Found CSS font-size < 30px (${smallFonts.join('px, ')}px) outside debug HUD.`
+      `Law 3 (1080p Legibility Floor): Found font-size < 30px (${smallFonts.join(', ')}) outside debug HUD.`
     );
   } else {
     checks.push('Law 3 (1080p Legibility Floor >= 30px): PASS');
@@ -111,7 +206,7 @@ export function auditSourceFile(filePath) {
     checks.push('Law 7 (Spatial / Joint Rig Discipline): PASS');
   }
 
-  // Law 8: Clean Player-Free Delivery & window.OPENER v4.0 Contract
+  // Law 8: Clean Player-Free Delivery & window.OPENER Contract
   const hasVisibleControls = /<video\b[^>]*\bcontrols\b/i.test(html) || /<audio\b[^>]*\bcontrols\b/i.test(html);
   if (hasVisibleControls) {
     violations.push('Law 8 (Player-Free Stage): Forbidden native <video controls> or <audio controls> on stage.');
@@ -167,10 +262,10 @@ function main() {
   const hasFailures = results.some((r) => r.violations.length > 0);
 
   if (jsonOutput) {
-    console.log(JSON.stringify({ version: '4.0.0', overallPass: !hasFailures, results }, null, 2));
+    console.log(JSON.stringify({ version: CME_VERSION, overallPass: !hasFailures, results }, null, 2));
   } else {
     for (const res of results) {
-      console.log(`\n=== [CME v4.0 ANTI-PPT AUDIT] ${res.file} -> ${res.status} ===`);
+      console.log(`\n=== [CME v${CME_VERSION} ANTI-PPT AUDIT] ${res.file} -> ${res.status} ===`);
       for (const c of res.checks) console.log(`  ✓ ${c}`);
       for (const w of res.warnings) console.log(`  ⚠ ${w}`);
       for (const v of res.violations) console.error(`  ✗ ${v}`);
@@ -182,6 +277,6 @@ function main() {
   }
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('audit-anti-ppt.mjs')) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   main();
 }

@@ -1,59 +1,64 @@
-# 🎬 Cinematic Motion Engine v6.0
+# 🎬 Cinematic Motion Engine v7.0
 
-> **Natural Voice Studio & 16-Style Broadcast Programmatic Motion Graphics Suite — Multi-Provider Ultra-Natural TTS (ElevenLabs / Gemini 2.5 / OpenAI / Edge-TTS Multilingual + `-16 LUFS` Mastering), 16 Material Styles, 2-Bone IK & 2.5D Parallax Cartoon Stage, 9:16 Viral Shorts, 180° Shutter Motion Blur & 60fps/4K GPU Video Engine for AI Agents**  
+> **Declarative Storyboard IR, Live Studio Server, Native MCP Server, Natural Voice Studio (2-Pass `-16 LUFS` + Co-Articulated Multi-Speaker Visemes), 16 Broadcast Material Styles, 2-Bone IK & 2.5D Parallax Cartoon Stage, 9:16 Viral Shorts, Multi-Ratio Batch & After Effects Export, 180° Shutter Motion Blur & 60fps/4K GPU Video Engine for AI Agents**  
 > *(Antigravity · Claude Code · Cursor · OpenAI Codex · Gemini CLI · Windsurf)*
 
-[![Version](https://img.shields.io/badge/version-6.0.0-FF3B1D)](https://github.com/roedyrustam/cinematic-motion-engine)
+[![Version](https://img.shields.io/badge/version-7.0.0-FF3B1D)](https://github.com/roedyrustam/cinematic-motion-engine)
 [![Author](https://img.shields.io/badge/Author-Roedy_Rustam-2563EB)](https://github.com/roedyrustam)
-[![Engine](https://img.shields.io/badge/Runtime-cme--core_v6.0_%2B_GSAP_%2B_Three.js_%2B_WebGPU-34D399)](https://github.com/roedyrustam/cinematic-motion-engine)
+[![Engine](https://img.shields.io/badge/Runtime-cme--core_v7.0_%2B_GSAP_%2B_Three.js_%2B_WebGPU-34D399)](https://github.com/roedyrustam/cinematic-motion-engine)
 [![Output](https://img.shields.io/badge/Render-1080p_%2F_4K_%40_60fps_NVENC_QSV_AMF_VideoToolbox_ProRes-D4FF33)](https://github.com/roedyrustam/cinematic-motion-engine)
 
 ![Cinematic Motion Engine — 16 Broadcast Style Directions](./docs/gallery/style-gallery-overview.png)
 
-[English](#english) | [Modular Suite (v6.0)](#-modular-6-skill--director-suite-v60) | [Style Gallery](#-visual-style-gallery--7-official-starters) | [Unified CLI](#-unified-studio-cli-cmemjs) | [Bahasa Indonesia](#bahasa-indonesia) | [Panduan Prompting (ID)](#-panduan-prompting-ai--resep-produksi)
+[English](#english) | [Modular Suite (v7.0)](#-modular-6-skill--director-suite-v70) | [Style Gallery](#-visual-style-gallery--7-official-starters) | [Unified CLI](#-unified-studio-cli-cmemjs) | [Bahasa Indonesia](#bahasa-indonesia) | [Panduan Prompting (ID)](#-panduan-prompting-ai--resep-produksi)
 
 ---
 
 <a name="english"></a>
 ## English
 
-**Cinematic Motion Engine v6.0** by **Roedy Rustam** turns AI coding agents into an end-to-end broadcast motion graphics & animated short studio. It combines a **Natural Voice Studio** (ElevenLabs, Gemini 2.5 TTS, OpenAI `gpt-4o-mini-tts`, Edge-TTS Multilingual, Piper + `-16 LUFS` FFmpeg Broadcast Vocal Chain + multi-speaker `[SPEAKER:preset]` & `[pause:450ms]` markup), **16 Material Style Directions** with live Studio HUD switching, **8 Mechanical Anti-PPT Laws**, a unified `#world` spatial camera rig, **2-Bone Analytical IK & 2.5D Parallax** cartoon rigging, **180° shutter-angle motion blur**, **True 3-Band FFT audio + 12 procedural foley SFX + auto-ducking mixer**, and **60fps / 4K GPU-accelerated video export**.
+**Cinematic Motion Engine v7.0** by **Roedy Rustam** turns AI coding agents into an end-to-end broadcast motion graphics & animated short studio. It combines a **Declarative Storyboard IR & Compiler (`cme compile`)**, a **Live Studio HTTP Server (`cme studio`)** with synced audio playback & SSE live-reload, a **Native Stdio MCP Server (`cme mcp`)**, **Natural Voice Studio (`cme vo`)** with 2-pass `-16 LUFS` FFmpeg mastering and multi-speaker co-articulated 10-viseme lip-sync, **16 Material Style Directions + Brand Kit support**, **8 Mechanical Anti-PPT Laws**, deterministic tweened SVG motion blur, **2-Bone Analytical IK & 2.5D Parallax**, **180° shutter-angle motion blur**, **Radix-2 FFT audio + 12 procedural foley SFX + custom `--bgm` lookahead auto-ducking**, **Multi-Ratio Batch & After Effects `.jsx` Export**, and **60fps / 4K GPU-accelerated rendering**.
 
 ---
 
-## 🧩 Modular 6-Skill + Director Suite (v6.0)
+## 🧩 Modular 6-Skill + Director Suite (v7.0)
 
 | Component | Role & Core Capabilities | Primary Assets & Scripts |
 | :--- | :--- | :--- |
-| **`cinematic-motion-engine`** *(Master)* | 5-Gate workflow governance, 24 Opener Concepts, **16 Material Style Directions**, 5-Part Structural Fingerprint, unified `cme.mjs` CLI. | `SKILL.md`, `scripts/cme.mjs`, `scripts/scaffold-video.mjs` |
+| **`cinematic-motion-engine`** *(Master)* | 5-Gate workflow, 24 Opener Concepts, **16 Material Style Directions**, Declarative Storyboard IR, Live Studio Server, Native Stdio MCP Server, unified `cme.mjs` CLI. | `SKILL.md`, `scripts/cme.mjs`, `scripts/compile-storyboard.mjs`, `scripts/studio-server.mjs`, `scripts/cme-mcp.mjs` |
 | **`cme-motion-director`** *(Agent)* | Specialist autonomous Motion Director subagent (`agents/cme-motion-director.md`) for multi-step production & QA. | `agents/cme-motion-director.md` |
-| **`cme-kinetic-typography`** | **8 entrances**, **5 exits**, **3 phrase accretions** (`slam`, `block`, `multiply`), localized `counterRoll`, `CME.ui.viralCaptions`, Whisper karaoke, 1080p legibility floor (`>= 30px`). | `cme-core.js` (`CME.text.*`), `scripts/sync-whisper.mjs` |
-| **`cme-camera-rigs-3d`** | Continuous `#world` (`4720x3880`), `CME.mountAtmosphere`, `CME.syncThreeCamera`, `CME.createParallaxRig`, 4-phase flight, `camThrough`, trauma `shake`, SVG directional blur, $D(t)$ shaders. | `cme-core.js` (`CME.createCameraRig`), `starter-opener.html` |
-| **`cme-cartoon-puppet-rig`** | Articulated SVG joint proxies `J(el, tx, ty)`, **2-Bone Analytical IK (`solveIK`)**, follow-through physics, golden-hour rim light, Anti-Miniature zoom `[1.08, 1.95]`, **10-viseme layered mouth lip-sync**. | `scripts/kepala-ekspresi.py`, `starter-explainer-panggung.html` |
-| **`cme-audio-reactive-foley`** | **Natural Voice Studio (`cme.mjs vo`)** with ElevenLabs/Gemini/OpenAI/Edge-TTS + `-16 LUFS` mastering, 7-mood True 3-Band FFT soundtrack, **12 procedural foley SFX**, **auto-ducking VO/music/foley mixer**, `PARA`/`SEG` analyzer. | `generate-vo.mjs`, `generate-audio.mjs`, `generate-foley.mjs`, `analyze-audio.mjs` |
-| **`cme-broadcast-renderer`** | Parallel worker & zero-disk `--pipe` **60fps / 4K UHD** exporter with **180° shutter motion blur**, GPU codecs (`NVENC`, `VideoToolbox`, `QSV`, `AMF`, `ProRes 4444`, `WebM Alpha`, `GIF`), 8-Law AST & WCAG/overlap contact sheet. | `export-video.mjs`, `audit-anti-ppt.mjs`, `snap-contact-sheet.mjs` |
+| **`cme-kinetic-typography`** | **8 entrances**, **5 exits**, **3 phrase accretions**, localized `counterRoll`, `CME.ui.viralCaptions`, Whisper karaoke, 1080p legibility floor (`>= 30px`). | `cme-core.js` (`CME.text.*`), `scripts/sync-whisper.mjs` |
+| **`cme-camera-rigs-3d`** | Continuous `#world`, `CME.mountAtmosphere`, `CME.applyBrandKit`, deterministic tweened blur, `CME.syncThreeCamera`, `CME.createParallaxRig`, `camThrough`, trauma `shake`, $D(t)$ shaders. | `cme-core.js` (`CME.createCameraRig`), `starter-opener.html` |
+| **`cme-cartoon-puppet-rig`** | Articulated SVG joints `J(el, tx, ty)`, **2-Bone Analytical IK (`solveIK`)**, follow-through physics, Anti-Miniature zoom `[1.08, 1.95]`, **co-articulated multi-speaker 10-viseme lip-sync (`sampleVisemePose`)**. | `scripts/kepala-ekspresi.py`, `starter-explainer-panggung.html` |
+| **`cme-audio-reactive-foley`** | **Natural Voice Studio (`cme.mjs vo`)** with 2-pass `-16 LUFS` mastering, 7-mood music, **12 procedural foley SFX**, custom `--bgm` + 25ms lookahead auto-ducking mixer, Radix-2 FFT `PARA`/`SEG` analyzer. | `generate-vo.mjs`, `generate-audio.mjs`, `generate-foley.mjs`, `analyze-audio.mjs` |
+| **`cme-broadcast-renderer`** | Single-browser multi-tab & `--pipe` **60fps / 4K UHD** exporter with runtime CPU fallback, **180° shutter motion blur**, `--burn-srt`, `batch` & `export-ae`, comment-aware 8-Law AST & HTML/SVG WCAG contact sheet. | `export-video.mjs`, `batch-export.mjs`, `export-ae.mjs`, `audit-anti-ppt.mjs`, `snap-contact-sheet.mjs` |
 
 ---
 
 ## 🎨 Visual Style Gallery & 7 Official Starters
 
 ### 1. The 7 Official Production Starters (`assets/starter-*.html`)
-Every starter natively supports all **16 `--cme-*` Material Style Themes**, all **4 Aspect Ratios (`16:9`, `9:16`, `1:1`, `4:5`)**, interactive **Studio HUD (`?studio=1`)** with Live Theme Switcher, and headless `?clean=1` capture:
+Every starter natively supports all **16 `--cme-*` Material Style Themes**, all **4 Aspect Ratios (`16:9`, `9:16`, `1:1`, `4:5`)**, interactive **Studio HUD (`?studio=1`)** with synced audio & Live Theme Switcher, and headless `?clean=1` capture:
 
 | 1. Launch Opener & 3D Shader Rig (`starter-opener.html`) | 2. Aksi Kontinu & Phrase Accretion (`starter-explainer.html`) |
 | :---: | :---: |
 | ![Starter Opener](./docs/gallery/starter-opener.png) | ![Starter Explainer](./docs/gallery/starter-explainer.png) |
-| **Camera-synced `D(t)` 3D lattice + rolling counter + trauma shake** | **VO `SEG`/`PARA` sync + `slam` / `block` / `multiply` accretion** |
+| **Theme-synced `D(t)` 3D lattice + rolling counter + trauma shake** | **VO `SEG`/`PARA` sync + `slam` / `block` / `multiply` accretion** |
 
 | 3. Living Cartoon Stage (`starter-explainer-panggung.html`) | 4. Paper Collage & Visual Journalism (`starter-explainer-kolase.html`) |
 | :---: | :---: |
 | ![Starter Panggung](./docs/gallery/starter-explainer-panggung.png) | ![Starter Kolase](./docs/gallery/starter-explainer-kolase.png) |
-| **2-Bone IK + Golden-Hour Sun Shafts + Rim Light + 10-viseme lip-sync** | **Tactile paper cutout rims + `steps(5)` stop-motion + red yarn map** |
+| **2-Bone IK + Golden-Hour Sun Shafts + Co-Articulated Visemes** | **Tactile paper cutout rims + `quantizeTime` stepped motion + red yarn** |
 
 | 5. Clean White Studio Catalog (`starter-explainer-katalog.html`) | 6. Vintage Blueprint & Sketch (`starter-explainer-sketsa.html`) |
 | :---: | :---: |
 | ![Starter Katalog](./docs/gallery/starter-explainer-katalog.png) | ![Starter Sketsa](./docs/gallery/starter-explainer-sketsa.png) |
 | **Pure cyclorama + 3D Isometric Exploded-View stack + RPS counter** | **Cyanotype `#091D34` grid + exact `drawStroke` patent schematics** |
+
+| 7. Viral 9:16 Shorts (`starter-shorts-viral.html`) |
+| :---: |
+| ![Starter Shorts Viral](./docs/gallery/starter-shorts-viral.png) |
+| **Native 1080x1920 + 3D particles + 3-word `viralCaptions` + Platform Safe Zones** |
 
 ### 2. The 16 Curated Broadcast Material Style Directions (`assets/style-gallery.html`)
 
@@ -78,74 +83,84 @@ Every starter natively supports all **16 `--cme-*` Material Style Themes**, all 
 ## ⚡ Unified Studio CLI (`cme.mjs`)
 
 ```bash
-# 0. Verify Chrome/Edge, FFmpeg GPU encoders, Natural Voice TTS providers, Python Pillow & SHA-256 parity
+# 0. Verify Chrome/Edge, FFmpeg GPU encoders, Natural Voice TTS providers, Python Pillow & parity
 node scripts/cme.mjs doctor
 
-# 1. Synthesize ultra-natural multi-speaker voiceover with -16 LUFS Broadcast Vocal Mastering + 10-viseme sync
+# 1. Synthesize multi-speaker VO with 2-pass -16 LUFS Broadcast Vocal Mastering + 10-viseme sync
 node scripts/cme.mjs vo "[NARATOR:doc-warm] Every frame matters. [pause:400ms] [HOST:shorts-punchy] Rendered at 60fps." --master=broadcast --out=./vo.wav --whisper=./whisper-words.js
 
-# 2. One-command scaffold with auto-VO, auto-duration, auto-ducking (-12dB), foley & 16-style theme
+# 2. One-command scaffold with auto-VO, custom BGM, Brand Kit, foley & 16-style theme
 node scripts/cme.mjs init ./my-reel --mode=shorts --style=bento-saas-pro --ratio=9x16 --vo="Selamat datang di era video terprogram." --vo-preset=id-narrator --foley
 
-# 2. Run 8-Law Mechanical Anti-PPT static linter + 12-beat WCAG contrast & blur contact-sheet telemetry
+# 3. Or compile declarative Storyboard IR -> index.html & launch Live Studio Server
+node scripts/cme.mjs compile ./my-reel/storyboard.json --audit
+node scripts/cme.mjs studio ./my-reel
+
+# 4. Run 8-Law Mechanical Anti-PPT static linter + 12-beat WCAG contrast & blur telemetry
 node scripts/cme.mjs audit ./my-reel/index.html --strict
 node scripts/cme.mjs snap ./my-reel/index.html ./my-reel/snaps --ratio=9x16 --strict
 
-# 3. Export 60fps MP4 (or --scale=4k / --codec=prores / --codec=webm-alpha / --codec=gif)
-node scripts/cme.mjs export ./my-reel/index.html ./my-reel/reel.mp4 --ratio=9x16 --fps=60 --gpu=auto --audio=./my-reel/audio.wav
+# 5. Export 60fps MP4 (or batch all 4 ratios / export After Effects .jsx)
+node scripts/cme.mjs export ./my-reel/index.html ./my-reel/reel.mp4 --ratio=9x16 --fps=60 --shutter=180 --gpu=auto --audio=./my-reel/audio.wav
+node scripts/cme.mjs batch ./my-reel/index.html ./my-reel/dist --ratios=16x9,9x16,1x1,4x5 --audio=./my-reel/audio.wav
+node scripts/cme.mjs export-ae ./my-reel/storyboard.json --out=./my-reel/comp.jsx
 ```
 
-### Interactive Broadcast Studio HUD (`?studio=1`)
-Open any project or starter with `?studio=1` (e.g. `my-reel/index.html?studio=1&ratio=9x16`) to inspect frame-by-frame with:
-- **`Space`**: Play / Pause master timeline
+### Interactive Broadcast Studio HUD (`?studio=1`) & `cme studio`
+Open any project via `node scripts/cme.mjs studio ./my-reel` (or `index.html?studio=1&audio=./audio.wav`):
+- **`Space`**: Play / Pause master timeline + synced audio track
 - **`←` / `→`** (`Shift` for `±10` frames): Exact 1/60s frame-stepping
+- **`M` / `VOL`**: Mute / unmute synced audio playback
 - **`B1..B8`**: Instant jump to canonical beat markers
-- **`G` / `SAFE`**: Toggle broadcast Safe-Zone action boundary overlay
+- **Live 16-Style Switcher**: Preview all 16 material styles & 3D theme colors in real time
+- **`G` / `SAFE`**: Cycle Broadcast, TikTok, and YouTube Shorts safe-zone overlays
 
 ---
 
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 
-**Cinematic Motion Engine v4.0** adalah suite studio motion graphics broadcast modular karya **Roedy Rustam** untuk berbagai platform AI coding agent (*Antigravity, Claude Code, Cursor, OpenAI Codex, Gemini CLI*). Versi 4.0 menghadirkan arsitektur **5-Gerbang Produksi**, agen spesialis **`cme-motion-director`**, CLI tunggal **`scripts/cme.mjs`**, runtime deterministik **`assets/cme-core.js` v4.0**, kompilator subtitle Whisper multi-format (`.json`, `.srt`, `.vtt`, `.txt`) + **lip-sync 10-viseme per suku kata**, **6 generator foley prosedural + mixer auto-ducking `-1.0 dBTP`**, serta perender **60fps / 4K UHD multi-GPU**.
+**Cinematic Motion Engine v7.0** adalah suite studio motion graphics broadcast modular karya **Roedy Rustam** untuk platform AI coding agent (*Antigravity, Claude Code, Cursor, OpenAI Codex, Gemini CLI*). Versi 7.0 menghadirkan **Storyboard IR deklaratif (`storyboard.json` + `cme compile`)**, **Live Studio HTTP Server (`cme studio`)**, **Native Stdio MCP Server (`cme mcp`)**, **Natural Voice Studio** dengan **2-pass `-16 LUFS` mastering** & **lip-sync 10-viseme ko-artikulasi multi-pembicara**, **16 gaya visual material + Brand Kit**, **12 foley SFX + custom `--bgm` lookahead auto-ducking**, **Multi-Ratio Batch Export**, **After Effects `.jsx` bridge**, serta perender **60fps / 4K UHD** terakselerasi GPU dengan fallback CPU otomatis.
 
-### Struktur Direktori Plugin Multi-Platform (v4.0)
+### Struktur Direktori Plugin Multi-Platform (v7.0)
 
 ```text
 cinematic-motion-engine/
-├── plugin.json                               # Manifest Plugin Antigravity v4.0
+├── plugin.json                               # Manifest Plugin Antigravity v7.0
 ├── .claude-plugin/plugin.json                # Manifest Plugin Claude Code
 ├── .codex-plugin/plugin.json                 # Manifest Plugin OpenAI Codex (+ CODEX.md)
 ├── gemini-extension.json                     # Manifest Ekstensi Gemini CLI
-├── agents/
-│   └── cme-motion-director.md                # Subagent Spesialis Sutradara Motion Broadcast
-├── rules/
-│   └── AGENTS.md                             # Aturan Aktif 8 Hukum Anti-PPT & 5 Gerbang
-├── SKILL.md                                  # Master Orchestrator Skill v4.0
-├── skills/
-│   ├── cinematic-motion-engine/              # Mirror Master Skill (100% SHA-256 Parity)
-│   ├── cme-kinetic-typography/SKILL.md       # Sub-Skill: 8 Entrance, 5 Exit, Counter & Whisper
-│   ├── cme-camera-rigs-3d/SKILL.md           # Sub-Skill: Kamera #world, Portal, Shake & Shader D(t)
-│   ├── cme-cartoon-puppet-rig/SKILL.md       # Sub-Skill: Rigging J() & Lip-Sync 10-Viseme
-│   ├── cme-audio-reactive-foley/SKILL.md     # Sub-Skill: Musik, 6 Foley & Auto-Ducking Mixer
-│   └── cme-broadcast-renderer/SKILL.md       # Sub-Skill: Render 60fps/4K GPU & Gerbang WCAG QA
+├── agents/cme-motion-director.md             # Subagent Spesialis Sutradara Motion Broadcast
+├── rules/AGENTS.md                           # Aturan Aktif 8 Hukum Anti-PPT & 5 Gerbang
+├── SKILL.md                                  # Master Orchestrator Skill v7.0
+├── references/storyboard.schema.json         # Skema Storyboard IR Deklaratif v7.0
+├── skills/                                   # Mirror Master + 5 Domain Sub-Skills
 ├── assets/
-│   ├── logo.svg                              # Emblem Vektor Resmi CME v4.0
-│   ├── cme-core.js                           # Universal Deterministic Studio Runtime v4.0
-│   ├── starter-*.html                        # 6 Starter Resmi (4-Rasio & 12-Tema Siap Pakai)
-│   └── style-gallery.html                    # Galeri Referensi 12 Arah Gaya Visual
+│   ├── logo.svg                              # Emblem Vektor Resmi CME
+│   ├── cme-core.js                           # Universal Deterministic Studio Runtime v7.0
+│   ├── starter-*.html                        # 7 Starter Resmi (4-Rasio & 16-Tema Siap Pakai)
+│   └── style-gallery.html                    # Galeri Referensi 16 Arah Gaya Visual
+├── tests/                                    # Suite Automated Unit & Integration Tests
 └── scripts/
-    ├── cme.mjs                               # Unified Broadcast Studio CLI (NEW v4.0)
-    ├── scaffold-video.mjs                    # Perancah Proyek + Storyboard + Auto-Mix Foley
-    ├── generate-foley.mjs                    # 6 Foley SFX + Auto-Ducking Stem Mixer (-1.0 dBTP)
+    ├── lib/                                  # Shared meta.mjs, browser.mjs, wav.mjs (Radix-2 FFT)
+    ├── cme.mjs                               # Unified Broadcast Studio CLI v7.0
+    ├── cme-mcp.mjs                           # Native Zero-Dependency Stdio MCP Server
+    ├── compile-storyboard.mjs                # Validator & Compiler Storyboard IR -> HTML
+    ├── studio-server.mjs                     # Localhost Live Studio Server (Audio Sync + SSE)
+    ├── batch-export.mjs                      # Multi-Ratio Batch Exporter (16x9/9x16/1x1/4x5)
+    ├── export-ae.mjs                         # Adobe After Effects ExtendScript (.jsx) Bridge
+    ├── vendor-sync.mjs                       # Offline Vendor Cache (GSAP / Three.js)
+    ├── scaffold-video.mjs                    # Perancah Proyek + BGM/Brand/VO/Foley
+    ├── generate-vo.mjs                       # Natural Voice Studio (2-Pass -16 LUFS + Viseme)
+    ├── generate-foley.mjs                    # 12 Foley SFX + Custom BGM Lookahead Mixer
     ├── sync-whisper.mjs                      # Parser JSON/SRT/VTT/TXT & Suku Kata 10-Viseme
-    ├── export-video.mjs                      # Perender 60fps/4K (NVENC/VideoToolbox/QSV/AMF/ProRes/GIF)
-    ├── audit-anti-ppt.mjs                    # Linter Statis Lengkap 8 Hukum Anti-PPT (--json)
-    ├── snap-contact-sheet.mjs                # Contact Sheet 12-Beat + Telemetri Kontras WCAG & Blur
-    ├── generate-audio.mjs                    # Sintesis Soundtrack WAV Stereo & AUDIO_FRAMES
-    ├── analyze-audio.mjs                     # Ekstraktor Jeda VO (PARA/SEG) & FFT 60fps
+    ├── export-video.mjs                      # Perender 60fps/4K (Multi-Tab GPU + Fallback + SRT)
+    ├── audit-anti-ppt.mjs                    # Linter Statis Comment-Aware 8 Hukum Anti-PPT
+    ├── snap-contact-sheet.mjs                # Contact Sheet 12-Beat + Telemetri WCAG HTML/SVG
+    ├── generate-audio.mjs                    # Sintesis Soundtrack WAV Stereo (7 Mood)
+    ├── analyze-audio.mjs                     # Ekstraktor Jeda VO (PARA/SEG) & Radix-2 FFT
     ├── kepala-ekspresi.py                    # Generator 8 Sprite Kepala + Viseme SVG
-    └── sync-plugin.mjs                       # Verifikator & Sinkronisator SHA-256
+    └── sync-plugin.mjs                       # Verifikator SHA-256, Orphan & Version Parity
 ```
 
 ---
@@ -153,21 +168,22 @@ cinematic-motion-engine/
 <a name="panduan-prompting-ai--resep-produksi"></a>
 ## 💬 Panduan Prompting AI & Resep Produksi
 
-> **📐 Formula Prompt Broadcast v4.0:**  
-> `[Mode Starter (opener | explainer | panggung | kolase | katalog | sketsa)]` + `[Gaya Visual (01–12)]` + `[Rasio (16x9 | 9x16 | 1x1 | 4x5)]` + `[Alur Beat & Klaim Utama]` + `[Audio / Whisper SRT / Foley Mix]`
+> **📐 Formula Prompt Broadcast v7.0:**  
+> `[Mode Starter (opener | shorts | explainer | panggung | kolase | katalog | sketsa)]` + `[Gaya Visual (01–16)]` + `[Rasio (16x9 | 9x16 | 1x1 | 4x5)]` + `[Alur Beat & Klaim Utama]` + `[Natural VO / Custom BGM / Whisper / Foley]`
 
-### 1. Reels / TikTok Vertikal `9:16` dengan Karaoke Whisper & Auto-Ducking Foley
+### 1. Reels / TikTok Vertikal `9:16` dengan Natural VO & Viral Captions
 ```text
 Gunakan cinematic-motion-engine untuk membuat video Reels 9:16 berdurasi 12 detik tentang "Arsitektur Edge Zero-Latency".
-- Mode=katalog, style=brutalist-telemetry, ratio=9x16, foley aktif, mood=cyber.
-- Gunakan counterRoll untuk menggulir angka dari 0 ke 480,000 RPS dan syncWhisperTimeline untuk teks narasi.
-- Jalankan cme.mjs audit --strict dan cme.mjs snap --ratio=9x16 --strict, lalu ekspor MP4 60fps dengan akselerasi GPU.
+- Mode=shorts, style=bento-saas-pro, ratio=9x16, foley aktif, mood=cyber, vo-preset=id-narrator.
+- Gunakan counterRoll untuk menggulir angka dari 0 ke 480,000 RPS dan CME.ui.viralCaptions untuk subtitle 3 kata.
+- Jalankan cme.mjs audit --strict dan cme.mjs snap --ratio=9x16 --strict, lalu ekspor MP4 60fps dengan --shutter=180.
 ```
 
-### 2. Opener Peluncuran Produk `16:9` 4K UHD
+### 2. Produksi Deklaratif via `storyboard.json` + Multi-Ratio Batch
 ```text
-Buat opener peluncuran produk "ANTIGRAVITY ENGINE 4.0" berdurasi 10 detik menggunakan cinematic-motion-engine (mode=opener, style=swiss-grid, scale=4k).
-- Deklarasikan 5-Part Structural Fingerprint, gunakan whip-pan camera.into + settle dengan trauma shake pada klaim metrik utama, lalu ekspor ke master-4k.mp4.
+Susun storyboard.json (mengikuti references/storyboard.schema.json) untuk peluncuran produk "ANTIGRAVITY ENGINE 7.0",
+kompilasi dengan `cme compile storyboard.json --audit`, uji lewat `cme snap --strict`,
+lalu ekspor paket 16x9, 9x16, 1x1, dan 4x5 sekaligus menggunakan `cme batch`.
 ```
 
 ---

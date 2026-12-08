@@ -1,20 +1,20 @@
 /**
- * Cinematic Motion Engine v5.0 (Pro Broadcast Motion Graphics & Animated Short Studio) — Universal Deterministic Runtime SDK (cme-core.js)
+ * Cinematic Motion Engine v7.0 (Pro Broadcast Motion Graphics, Storyboard IR & Studio Suite) — Universal Deterministic Runtime SDK (cme-core.js)
  * Author: Roedy Rustam
  * License: MIT
  *
  * Provides:
- *   1. 100% frame-deterministic math primitives: Mulberry32 PRNG, monotonic Speed-Ramp integral D(t), damped trauma shake
- *   2. 12 Curated Broadcast Style Direction palettes + CSS custom property bridge (--cme-bg, --cme-ink, --cme-accent, etc.)
- *   3. Multi-Aspect Ratio Stage & Studio HUD controller (16:9, 9:16, 1:1, 4:5, ?clean=1, ?studio=1, Broadcast/TikTok/Reels/Shorts safe-zones)
- *   4. Physical #world Camera Rig (into, settle, look, home, camTo, camThrough), 2.5D Multi-Plane Parallax & Three.js Camera Sync
+ *   1. 100% frame-deterministic math primitives: Mulberry32 PRNG, monotonic Speed-Ramp integral D(t), damped trauma shake, quantizeTime
+ *   2. 16 Curated Broadcast Style Direction palettes + Brand Kit override + CSS custom property bridge (--cme-bg, --cme-ink, etc.)
+ *   3. Multi-Aspect Ratio Stage & Studio HUD controller (16:9, 9:16, 1:1, 4:5, ?clean=1, ?studio=1, synced audio playback, safe-zones)
+ *   4. Deterministic #world Camera Rig (into, settle, look, home, camTo, camThrough), 2.5D Multi-Plane Parallax & Three.js Camera Sync
  *   5. Complete 8 Canonical Text Entrances + 5 Canonical Exits + 3 Phrase Accretions + Tabular Counter Roll + SVG Stroke Draw
- *   6. Whisper AI word-level karaoke + Viral Short-Form Chunked Captions + 10-Viseme Layered Vector Mouth Sequencer
+ *   6. Whisper AI word-level karaoke + Viral Short-Form Chunked Captions + Multi-Speaker Co-Articulated 10-Viseme Sequencer
  *   7. Pro 2D Character Rigging: J(el, tx, ty), 2-Bone Analytical IK (solveIK), Eye Look-At, Squash & Stretch, Anticipation & Follow-Through
  *   8. Cinematic Scene Transitions (shapeWipe, irisWipe, flashCut, chromaticPulse)
  *   9. Broadcast Data & Motion Graphics Library (ringGauge, barFill, splineArea, nodeFlow, calloutLine, bentoCardTilt, stampPop)
  *  10. Timeline-locked <video> clip() synchronization & WebGPU / WebGL2 Shader Uniform Helpers
- *  11. Standardized window.OPENER v5.0 headless frame-capture contract
+ *  11. Standardized window.OPENER v7.0 headless frame-capture contract
  *
  * Non-Degradation Invariant: Zero Math.random(), Date.now(), performance.now(), or CSS @keyframes in render loops.
  */
@@ -514,6 +514,12 @@
     }
   };
 
+  function quantizeTime(t, steppedFps = 0) {
+    const safeT = Math.max(0, Number(t) || 0);
+    if (!steppedFps || steppedFps <= 0) return safeT;
+    return Math.floor(safeT * steppedFps) / steppedFps;
+  }
+
   function applyTheme(styleId) {
     const theme = THEMES[styleId];
     if (!theme || typeof document === 'undefined') return null;
@@ -537,7 +543,57 @@
     root.style.setProperty('--cme-font-display', theme.fontDisplay || "'Syne', sans-serif");
     root.style.setProperty('--cme-font-body', theme.fontBody || "'Plus Jakarta Sans', sans-serif");
     root.style.setProperty('--cme-font-mono', theme.fontMono || "'JetBrains Mono', monospace");
+    if (typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
+      global.dispatchEvent(new global.CustomEvent('cme:themechange', { detail: { styleId, theme } }));
+    }
     return theme;
+  }
+
+  function getActiveTheme() {
+    const id = (typeof document !== 'undefined' && document.documentElement?.dataset?.cmeTheme) || 'swiss-grid';
+    return { id, ...(THEMES[id] || THEMES['swiss-grid']) };
+  }
+
+  function applyBrandKit(brand = {}) {
+    if (!brand || typeof document === 'undefined') return null;
+    const root = document.documentElement;
+    const colors = brand.colors || {};
+    const colorMap = {
+      bg: '--cme-bg',
+      bgAlt: '--cme-bg-alt',
+      surface: '--cme-surface',
+      surfaceGlass: '--cme-surface-glass',
+      ink: '--cme-ink',
+      muted: '--cme-muted',
+      accent: '--cme-accent',
+      secondary: '--cme-secondary',
+      highlight: '--cme-highlight',
+      grid: '--cme-grid',
+      border: '--cme-border'
+    };
+    for (const [k, cssVar] of Object.entries(colorMap)) {
+      if (colors[k]) root.style.setProperty(cssVar, colors[k]);
+    }
+    const fonts = brand.fonts || {};
+    if (fonts.display) root.style.setProperty('--cme-font-display', fonts.display);
+    if (fonts.body) root.style.setProperty('--cme-font-body', fonts.body);
+    if (fonts.mono) root.style.setProperty('--cme-font-mono', fonts.mono);
+
+    if (brand.logoSvg) {
+      const stageEl = document.getElementById('stage');
+      if (stageEl) {
+        let wm = document.getElementById('cme-brand-watermark');
+        if (!wm) {
+          wm = document.createElement('div');
+          wm.id = 'cme-brand-watermark';
+          wm.style.cssText =
+            'position:absolute;top:44px;right:54px;z-index:920;pointer-events:none;opacity:0.9;display:flex;align-items:center;gap:12px;';
+          stageEl.appendChild(wm);
+        }
+        wm.innerHTML = brand.logoSvg;
+      }
+    }
+    return brand;
   }
 
   /**
@@ -679,7 +735,7 @@
     };
   }
 
-  function mountStudioHUD(opener, { beats = [] } = {}) {
+  function mountStudioHUD(opener, { beats = [], audioSrc = null } = {}) {
     if (typeof document === 'undefined' || !opener) return null;
     const params = new URLSearchParams(global.location ? global.location.search : '');
     if (params.get('clean') === '1') return null;
@@ -691,6 +747,19 @@
 
     const stageEl = document.getElementById('stage');
     const dims = calculateStageDimensions(opener.RATIO || '16x9');
+    const resolvedAudioSrc = audioSrc || opener.AUDIO_URL || params.get('audio') || null;
+    let audioEl = null;
+    if (resolvedAudioSrc) {
+      audioEl = document.getElementById('debug-hud-audio');
+      if (!audioEl) {
+        audioEl = document.createElement('audio');
+        audioEl.id = 'debug-hud-audio';
+        audioEl.preload = 'auto';
+        audioEl.src = resolvedAudioSrc;
+        audioEl.style.display = 'none';
+        document.body.appendChild(audioEl);
+      }
+    }
 
     // Safe-zone overlay inside #stage
     let guideOverlay = document.getElementById('debug-safe-guides');
@@ -752,6 +821,7 @@
     )}s</span>
       <div style="display:flex;gap:4px;">${beatButtons}</div>
       <select id="debug-hud-theme" title="Live Style Switcher (16 Styles)" style="background:#1A1F2B;border:1px solid rgba(244,239,230,0.25);color:#F4EFE6;padding:4px 6px;border-radius:4px;font-family:inherit;font-size:11px;cursor:pointer;">${themeOptions}</select>
+      ${audioEl ? '<button id="debug-hud-mute" title="Mute/Unmute Audio (M)" style="background:none;border:1px solid rgba(56,189,248,0.45);color:#38BDF8;padding:4px 8px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:11px;">VOL</button>' : ''}
       <button id="debug-hud-guides" title="Toggle Safe Zone (G)" style="background:none;border:1px solid rgba(212,255,51,0.45);color:#D4FF33;padding:4px 8px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:11px;">SAFE</button>
     `;
     document.body.appendChild(hud);
@@ -760,11 +830,30 @@
     const scrub = hud.querySelector('#debug-hud-scrub');
     const timeLabel = hud.querySelector('#debug-hud-time');
     const guidesBtn = hud.querySelector('#debug-hud-guides');
+    const muteBtn = hud.querySelector('#debug-hud-mute');
     const themeSelect = hud.querySelector('#debug-hud-theme');
     if (themeSelect) {
       themeSelect.addEventListener('change', (e) => {
         applyTheme(e.target.value);
         mountAtmosphere(e.target.value, stageEl);
+      });
+    }
+
+    const syncAudioTime = (t) => {
+      if (!audioEl) return;
+      if (Math.abs((audioEl.currentTime || 0) - t) > 0.08) {
+        try {
+          audioEl.currentTime = Math.max(0, Math.min(opener.DURATION, t));
+        } catch {
+          // ignore unbuffered audio seek
+        }
+      }
+    };
+
+    if (muteBtn && audioEl) {
+      muteBtn.addEventListener('click', () => {
+        audioEl.muted = !audioEl.muted;
+        muteBtn.textContent = audioEl.muted ? 'MUTE' : 'VOL';
       });
     }
 
@@ -786,15 +875,28 @@
 
     playBtn.addEventListener('click', () => {
       if (!opener.tl) return;
-      if (opener.tl.paused()) opener.tl.play();
-      else opener.tl.pause();
+      if (opener.tl.paused()) {
+        opener.tl.play();
+        if (audioEl) {
+          syncAudioTime(opener.tl.time());
+          audioEl.play().catch(() => {});
+        }
+      } else {
+        opener.tl.pause();
+        if (audioEl) audioEl.pause();
+      }
       syncUi();
     });
 
     const stepFrame = (deltaFrames) => {
       if (!opener.tl) return;
       const dt = deltaFrames / (opener.FPS || 60);
-      opener.seek(Math.max(0, Math.min(opener.DURATION, opener.tl.time() + dt)));
+      const nextT = Math.max(0, Math.min(opener.DURATION, opener.tl.time() + dt));
+      opener.seek(nextT);
+      if (audioEl) {
+        audioEl.pause();
+        syncAudioTime(nextT);
+      }
       syncUi();
     };
 
@@ -802,13 +904,20 @@
     hud.querySelector('#debug-hud-next').addEventListener('click', () => stepFrame(1));
 
     scrub.addEventListener('input', (e) => {
-      opener.seek(parseFloat(e.target.value));
+      const nextT = parseFloat(e.target.value);
+      opener.seek(nextT);
+      if (audioEl) {
+        audioEl.pause();
+        syncAudioTime(nextT);
+      }
       syncUi();
     });
 
     hud.querySelectorAll('[data-beat]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        opener.seek(parseFloat(btn.dataset.beat));
+        const nextT = parseFloat(btn.dataset.beat);
+        opener.seek(nextT);
+        if (audioEl) syncAudioTime(nextT);
         syncUi();
       });
     });
@@ -863,6 +972,8 @@
         stepFrame(e.shiftKey ? 10 : 1);
       } else if (e.code === 'KeyG') {
         toggleGuides();
+      } else if (e.code === 'KeyM' && muteBtn) {
+        muteBtn.click();
       }
     });
 
@@ -883,6 +994,8 @@
     const worldEl = typeof worldSelector === 'string' ? document.querySelector(worldSelector) : worldSelector;
     const blurNode = typeof blurNodeSelector === 'string' ? document.querySelector(blurNodeSelector) : blurNodeSelector;
     const cam = { x: 0, y: 0, z: 1, rot: 0, shakeX: 0, shakeY: 0, shakeRot: 0 };
+    let lastTarget = { x: 0, y: 0, z: 1, rot: 0 };
+    const blurState = { dx: 0, dy: 0 };
 
     function applyCam() {
       if (!worldEl) return;
@@ -905,6 +1018,10 @@
       }
     }
 
+    function applyBlurState() {
+      setWorldBlur(blurState.dx, blurState.dy);
+    }
+
     function calcShot(wx, wy, z = 1, objectWidth = null, targetFraction = 0.55) {
       const scale = objectWidth ? (refW * targetFraction) / objectWidth : z;
       return {
@@ -916,14 +1033,28 @@
 
     function into(tl, at, wx, wy, z = 1.15, rot = 0, dur = 0.26) {
       const target = calcShot(wx, wy, z);
-      const dx = Math.min(40, Math.abs(target.x - cam.x) * 0.022);
-      const dy = Math.min(28, Math.abs(target.y - cam.y) * 0.022);
-      tl.call(() => setWorldBlur(dx, dy), null, at);
+      const dx = Math.min(40, Math.abs(target.x - lastTarget.x) * 0.022);
+      const dy = Math.min(28, Math.abs(target.y - lastTarget.y) * 0.022);
+      lastTarget = { x: target.x, y: target.y, z: target.z, rot };
+      tl.fromTo(blurState, { dx: 0, dy: 0 }, { dx, dy, duration: dur, ease: 'expo.in', onUpdate: applyBlurState }, at);
       tl.to(cam, { x: target.x, y: target.y, z: target.z, rot, duration: dur, ease: 'expo.in', onUpdate: applyCam }, at);
     }
 
     function settle(tl, at, wx, wy, z = 1.0, rot = 0, dur = 0.28) {
       const target = calcShot(wx, wy, z);
+      lastTarget = { x: target.x, y: target.y, z: target.z, rot };
+      tl.to(
+        blurState,
+        {
+          dx: 0,
+          dy: 0,
+          duration: Math.min(dur * 0.65, 0.18),
+          ease: 'expo.out',
+          onUpdate: applyBlurState,
+          onComplete: () => setWorldBlur(0, 0)
+        },
+        at
+      );
       tl.to(
         cam,
         {
@@ -938,15 +1069,17 @@
         },
         at
       );
-      tl.call(() => setWorldBlur(0, 0), null, at + dur);
     }
 
     function look(tl, at, wx, wy, z = 1.06, dur = 1.8, rot = 0) {
       const target = calcShot(wx, wy, z);
+      lastTarget = { x: target.x, y: target.y, z: target.z, rot };
       tl.to(cam, { x: target.x, y: target.y, z: target.z, rot, duration: dur, ease: 'sine.inOut', onUpdate: applyCam }, at);
     }
 
     function home(tl, at, dur = 0.55) {
+      lastTarget = { x: 0, y: 0, z: 1, rot: 0 };
+      tl.to(blurState, { dx: 0, dy: 0, duration: Math.min(dur * 0.5, 0.2), ease: 'expo.out', onUpdate: applyBlurState }, at);
       tl.to(
         cam,
         {
@@ -974,7 +1107,13 @@
 
     function camThrough(tl, at, apertureWx, apertureWy, nextWx, nextWy, { peakZoom = 11.0, dur = 0.58 } = {}) {
       const portal = calcShot(apertureWx, apertureWy, peakZoom);
-      tl.call(() => setWorldBlur(18, 18), null, at);
+      lastTarget = { x: portal.x, y: portal.y, z: portal.z, rot: 0 };
+      tl.fromTo(
+        blurState,
+        { dx: 0, dy: 0 },
+        { dx: 18, dy: 18, duration: dur * 0.48, ease: 'expo.in', onUpdate: applyBlurState },
+        at
+      );
       tl.to(cam, { x: portal.x, y: portal.y, z: portal.z, duration: dur * 0.48, ease: 'expo.in', onUpdate: applyCam }, at);
       settle(tl, at + dur * 0.48, nextWx, nextWy, 1.0, 0, dur * 0.52);
     }
@@ -1200,15 +1339,20 @@
     return 'REST';
   }
 
-  function compileVisemeFrames(wordsData = [], duration = 10, fps = 60) {
-    const totalFrames = Math.ceil(duration * fps);
+  function compileVisemeFrames(wordsData = [], duration = 10, fps = 60, { speaker = null, leadInMs = 35 } = {}) {
+    const totalFrames = Math.max(1, Math.ceil(duration * fps));
     const frames = new Array(totalFrames).fill('REST');
+    const speakerFilter = speaker ? String(speaker).trim().toUpperCase() : null;
+    const leadSec = Math.max(0, Number(leadInMs) || 0) / 1000;
 
     for (const item of wordsData) {
+      if (speakerFilter && String(item.speaker || '').trim().toUpperCase() !== speakerFilter) {
+        continue;
+      }
       const word = String(item.word || '').trim();
       if (!word) continue;
-      const start = Math.max(0, Number(item.start) || 0);
-      const end = Math.max(start + 0.06, Number(item.end) || start + 0.28);
+      const start = Math.max(0, (Number(item.start) || 0) - leadSec);
+      const end = Math.max(start + 0.06, (Number(item.end) || start + 0.28) - leadSec * 0.5);
 
       // Split word into natural phonetic syllable chunks (Indonesian + English)
       const syllables = word.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy](?![aeiouy]))?|[^aeiouy]+/gi) || [word];
@@ -1419,15 +1563,60 @@
       els.forEach((el) => el.setAttribute('transform', `translate(${ox}, ${oy})`));
     },
 
-    renderVisemeMouth(mouthSelectorOrEl, visemeKey = 'REST', { baseWidth = 28, baseOpen = 30 } = {}) {
+    sampleVisemePose(visemeFrames = [], t = 0, { fps = 60, blendFrames = 2, rmsBoost = 0 } = {}) {
+      if (!Array.isArray(visemeFrames) || visemeFrames.length === 0) {
+        return { ...VISEME_MAP.REST };
+      }
+      const exactIdx = Math.max(0, Math.min(visemeFrames.length - 1, Math.floor(t * fps)));
+      const radius = Math.max(0, Math.min(4, blendFrames));
+      let wSum = 0;
+      let open = 0;
+      let width = 0;
+      let curve = 0;
+
+      for (let d = -radius; d <= radius; d++) {
+        const idx = Math.max(0, Math.min(visemeFrames.length - 1, exactIdx + d));
+        const key = visemeFrames[idx];
+        const shape = VISEME_MAP[key] || VISEME_MAP.REST;
+        const w = radius + 1 - Math.abs(d);
+        open += shape.open * w;
+        width += shape.width * w;
+        curve += shape.curve * w;
+        wSum += w;
+      }
+
+      const boost = Math.max(0, Math.min(1, Number(rmsBoost) || 0)) * 0.18;
+      return {
+        open: Math.max(0.02, Math.min(1.15, open / wSum + boost)),
+        width: width / wSum,
+        curve: curve / wSum
+      };
+    },
+
+    renderVisemeMouth(mouthSelectorOrEl, visemeKeyOrPose = 'REST', { baseWidth = 28, baseOpen = 30 } = {}) {
       const container = typeof mouthSelectorOrEl === 'string' ? document.querySelector(mouthSelectorOrEl) : mouthSelectorOrEl;
       if (!container) return;
+      const shape =
+        visemeKeyOrPose && typeof visemeKeyOrPose === 'object'
+          ? {
+              open: Number(visemeKeyOrPose.open ?? VISEME_MAP.REST.open),
+              width: Number(visemeKeyOrPose.width ?? VISEME_MAP.REST.width),
+              curve: Number(visemeKeyOrPose.curve ?? VISEME_MAP.REST.curve)
+            }
+          : VISEME_MAP[visemeKeyOrPose] || VISEME_MAP.REST;
+
       const tag = container.tagName ? container.tagName.toLowerCase() : '';
       if (tag === 'path' || tag === 'ellipse') {
-        applyVisemeAt(container, visemeKey, { baseWidth, baseOpen });
+        const hw = (baseWidth * shape.width).toFixed(1);
+        const openY = (baseOpen * shape.open).toFixed(1);
+        if (tag === 'path') {
+          container.setAttribute('d', `M -${hw} 0 Q 0 ${openY} ${hw} 0`);
+        } else {
+          container.setAttribute('rx', (baseWidth * 0.5 * shape.width).toFixed(1));
+          container.setAttribute('ry', Math.max(2, baseOpen * 0.45 * shape.open).toFixed(1));
+        }
         return;
       }
-      const shape = VISEME_MAP[visemeKey] || VISEME_MAP.REST;
       const hw = +(baseWidth * shape.width).toFixed(1);
       const openY = +(baseOpen * shape.open).toFixed(1);
       const cavity = container.querySelector('.viseme-cavity');
@@ -1732,17 +1921,20 @@
   };
 
   global.CME = {
-    version: '6.0.0',
+    version: '7.0.0',
     author: 'Roedy Rustam',
     mulberry32,
     createSpeedRampTable,
     sampleAudio,
     createSpring,
     sampleTraumaShake,
+    quantizeTime,
     calculateStageDimensions,
     THEMES,
     THEME_IDS: Object.keys(THEMES),
     applyTheme,
+    getActiveTheme,
+    applyBrandKit,
     mountAtmosphere,
     planBeatsFromVO,
     initStage,

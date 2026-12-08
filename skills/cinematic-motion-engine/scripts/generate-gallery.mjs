@@ -1,54 +1,23 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v4.0 — Automated Broadcast Style Gallery & Starter Preview Generator
+ * Cinematic Motion Engine — Automated Broadcast Style Gallery & Starter Preview Generator
  * Author: Roedy Rustam
  *
  * Automatically captures high-resolution visual previews into `docs/gallery/`:
- *   1. `style-gallery-overview.png` (1920x1160 master 12-style grid showcase)
- *   2. 6 Official Starter Previews (`starter-opener.png`, `starter-explainer.png`, etc.)
- *   3. 12 Individual Broadcast Style Cards (`style-01-swiss-grid.png` .. `style-12-data-sculpture.png`)
+ *   1. `style-gallery-overview.png` (1920x1320 master 16-style grid showcase)
+ *   2. 7 Official Starter Previews (`starter-opener.png`, `starter-shorts-viral.png`, etc.)
+ *   3. 16 Individual Broadcast Style Cards (`style-01-swiss-grid.png` .. `style-16-anime-cel-cinema.png`)
  *
  * Usage:
  *   node scripts/generate-gallery.mjs
  */
 import fs from 'node:fs/promises';
-import fsSync from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
-import { pathToFileURL, fileURLToPath } from 'node:url';
+import { pathToFileURL } from 'node:url';
+import { launchBrowser } from './lib/browser.mjs';
+import { ROOT_DIR } from './lib/meta.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT_DIR = path.resolve(__dirname, '..');
 const OUT_DIR = path.join(ROOT_DIR, 'docs', 'gallery');
-
-function findLocalChrome() {
-  const candidates = [
-    process.env.CHROME_PATH,
-    path.join(os.homedir(), 'AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe'),
-    'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium-browser'
-  ].filter(Boolean);
-  return candidates.find((p) => fsSync.existsSync(p)) || null;
-}
-
-async function launchBrowser() {
-  const args = ['--allow-file-access-from-files', '--enable-webgl', '--ignore-gpu-blocklist'];
-  try {
-    const puppeteer = await import('puppeteer');
-    return await puppeteer.default.launch({ headless: 'new', protocolTimeout: 120000, args });
-  } catch {
-    const puppeteerCore = await import('puppeteer-core');
-    const executablePath = findLocalChrome();
-    if (!executablePath) {
-      throw new Error('No local Chrome/Edge/Playwright Chromium found.');
-    }
-    return await puppeteerCore.default.launch({ executablePath, headless: 'new', protocolTimeout: 120000, args });
-  }
-}
 
 async function waitForFonts(page) {
   await Promise.race([
@@ -88,13 +57,12 @@ const STYLE_IDS = [
 
 async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true });
-  const browser = await launchBrowser();
+  const browser = await launchBrowser({ protocolTimeout: 120000 });
 
   try {
     const page = await browser.newPage();
     const galleryHtml = path.join(ROOT_DIR, 'assets', 'style-gallery.html');
 
-    // 1. Capture Master 16-Style Overview Banner (1920x1320)
     await page.setViewport({ width: 1920, height: 1320, deviceScaleFactor: 1 });
     await page.goto(pathToFileURL(galleryHtml).href, { waitUntil: 'domcontentloaded' });
     await waitForFonts(page);
@@ -102,7 +70,6 @@ async function main() {
     await page.screenshot({ path: overviewPath, type: 'png' });
     console.log(`[GALLERY] Captured Master 16-Style Overview -> ${overviewPath}`);
 
-    // 2. Capture 16 Individual Style Direction Cards (960x540)
     await page.setViewport({ width: 960, height: 540, deviceScaleFactor: 1 });
     for (const styleId of STYLE_IDS) {
       const url = `${pathToFileURL(galleryHtml).href}?card=${styleId}`;
@@ -113,7 +80,6 @@ async function main() {
       console.log(`[GALLERY] Captured Style Card -> ${styleId}.png`);
     }
 
-    // 3. Capture 7 Official Starter Templates at Hero Beats
     for (const item of STARTERS) {
       await page.setViewport({ width: item.width, height: item.height, deviceScaleFactor: 1 });
       const starterPath = path.join(ROOT_DIR, 'assets', item.file);
@@ -139,7 +105,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

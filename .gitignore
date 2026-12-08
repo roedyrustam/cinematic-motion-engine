@@ -6,10 +6,16 @@ yarn-error.log*
 Thumbs.db
 *.tmp
 tmp/
+output/
 output.mp4
 output.mov
 output.webm
+*.mp4
+*.mov
+*.webm
 *.wav
 !assets/**/*.wav
+audio-frames.json
+.agents/memory/
 __pycache__/
 *.pyc

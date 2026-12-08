@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cinematic Motion Engine v5.0 — Pro 2.5D Living Cartoon Stage</title>
+  <title>Cinematic Motion Engine v7.0 — Pro 2.5D Living Cartoon Stage</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="./cme-core.js"></script>
   <style>
@@ -462,11 +462,12 @@
       eyesOpen.style.display = isBlinking ? 'none' : 'block';
       eyesBlink.style.display = isBlinking ? 'block' : 'none';
 
-      // Layered 10-Viseme Vector Mouth (Cavity + Teeth + Tongue)
+      // Layered 10-Viseme Vector Mouth (Cavity + Teeth + Tongue) with Co-Articulation Blending
       const demoVisemes = ['A', 'O', 'E', 'MBP', 'I', 'LN', 'A', 'U', 'FV', 'REST'];
+      const audio = CME.sampleAudio ? CME.sampleAudio(t) : { mid: 0 };
       if (visemeFrames) {
-        const fIdx = Math.min(visemeFrames.length - 1, Math.floor(t * FPS));
-        CME.rig.renderVisemeMouth(mouthEl, visemeFrames[fIdx], { baseWidth: 20, baseOpen: 22 });
+        const pose = CME.rig.sampleVisemePose(visemeFrames, t, { fps: FPS, blendFrames: 2, rmsBoost: audio.mid || 0 });
+        CME.rig.renderVisemeMouth(mouthEl, pose, { baseWidth: 20, baseOpen: 22 });
       } else if (t > 1.0 && t < 7.2) {
         const vKey = demoVisemes[Math.floor(t * 7.5) % demoVisemes.length];
         CME.rig.renderVisemeMouth(mouthEl, vKey, { baseWidth: 20, baseOpen: 22 });
