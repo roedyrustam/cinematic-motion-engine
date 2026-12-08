@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budaya Sulawesi Selatan — 9:16 Cel-Shaded 2.5D Cartoon Story</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="./audio-frames.js"></script>
+  <script src="./whisper-words.js"></script>
+  <script src="./cme-core.js"></script>
+  <style>
+    :root {
+      --cme-bg: #1B2845;
+      --cme-surface: #FFF9EC;
+      --cme-ink: #162C46;
+      --cme-accent: #E63946;
+      --cme-secondary: #FFB703;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #07090F;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #1B2845;
+      transform-origin: 50% 50%;
+    }
+
+    #camera-rig {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: 50% 50%;
+      will-change: transform;
+    }
+
+    .parallax-layer {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: 50% 50%;
+      pointer-events: none;
+    }
+
+    svg {
+      width: 1080px;
+      height: 1920px;
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="stage">
+    <div id="camera-rig">
+      <!-- DEPTH 0.25x: Pantai Losari Golden-Hour Sunset Sky, Sun Shafts, Clouds & Seabirds -->
+      <div id="layer-sky" class="parallax-layer">
+        <svg viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="losariSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E3A5F" />
+              <stop offset="32%" stop-color="#4A5578" />
+              <stop offset="60%" stop-color="#E76F51" />
+              <stop offset="82%" stop-color="#F4A261" />
+              <stop offset="100%" stop-color="#FFE5B4" />
+            </linearGradient>
+            <radialGradient id="losariSun" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFF7D6" stop-opacity="1" />
+              <stop offset="40%" stop-color="#FFD166" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#FF6B4A" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="sunShaft" x1="0.5" y1="0" x2="0.5" y2="1">
+              <stop offset="0%" stop-color="#FFF3B0" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#FFF3B0" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="1080" height="1920" fill="url(#losariSky)" />
+          <!-- Volumetric Sun Shafts -->
+          <polygon points="540,470 110,1650 380,1650" fill="url(#sunShaft)" />
+          <polygon points="540,470 700,1650 990,1650" fill="url(#sunShaft)" opacity="0.75" />
+
+          <!-- Prop 1: Glowing Losari Sunset Sun -->
+          <g transform="translate(540, 470)">
+            <g id="prop-sun">
+              <circle cx="0" cy="0" r="260" fill="url(#losariSun)" />
+              <circle cx="0" cy="0" r="96" fill="#FFD166" />
+              <circle cx="-18" cy="-18" r="34" fill="#FFFDF2" opacity="0.7" />
+            </g>
+          </g>
+
+          <!-- Prop 2 & 3: Drifting Golden Clouds -->
+          <g transform="translate(240, 290)">
+            <g id="prop-cloud-1">
+              <ellipse cx="0" cy="0" rx="135" ry="38" fill="#FFF3E0" opacity="0.86" />
+              <ellipse cx="58" cy="-16" rx="84" ry="32" fill="#FFFDF7" opacity="0.9" />
+              <ellipse cx="-62" cy="10" rx="70" ry="22" fill="#F4A261" opacity="0.45" />
+            </g>
+          </g>
+          <g transform="translate(830, 390)">
+            <g id="prop-cloud-2">
+              <ellipse cx="0" cy="0" rx="145" ry="36" fill="#FFF3E0" opacity="0.8" />
+              <ellipse cx="-52" cy="-14" rx="78" ry="28" fill="#FFFDF7" opacity="0.85" />
+            </g>
+          </g>
+
+          <!-- Prop 4 & 5: Soaring Coastal Seabirds -->
+          <g transform="translate(270, 560)">
+            <g id="prop-bird-1">
+              <path d="M-24 6 Q-10 -12 0 0 Q10 -12 24 6" fill="none" stroke="#162C46" stroke-width="4.5" stroke-linecap="round" />
+            </g>
+          </g>
+          <g transform="translate(760, 510)">
+            <g id="prop-bird-2">
+              <path d="M-18 5 Q-8 -10 0 0 Q8 -10 18 5" fill="none" stroke="#162C46" stroke-width="4" stroke-linecap="round" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- DEPTH 0.55x: Sulawesi Highlands, Rumah Adat Tongkonan & Swaying Coconut Palms -->
+      <div id="layer-mid" class="parallax-layer">
+        <svg viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#355070" />
+              <stop offset="100%" stop-color="#1D3557" />
+            </linearGradient>
+          </defs>
+          <!-- Distant Toraja / Maros Karst Hills -->
+          <path d="M-100 1050 Q160 850 420 980 T880 880 T1220 980 L1220 1350 L-100 1350 Z" fill="url(#hillGrad)" opacity="0.88" />
+          <path d="M-100 1080 Q280 950 560 1040 T1220 960 L1220 1350 L-100 1350 Z" fill="#2A6F68" />
+
+          <!-- Prop 6: Rumah Adat Tongkonan (Right Highland Landmark) -->
+          <g transform="translate(805, 965)">
+            <g id="prop-tongkonan">
+              <!-- Stilts / Tiang Penyangga -->
+              <rect x="-110" y="34" width="16" height="92" fill="#4A2C1D" stroke="#162C46" stroke-width="3.5" />
+              <rect x="-40" y="34" width="16" height="92" fill="#4A2C1D" stroke="#162C46" stroke-width="3.5" />
+              <rect x="34" y="34" width="16" height="92" fill="#4A2C1D" stroke="#162C46" stroke-width="3.5" />
+              <rect x="94" y="34" width="16" height="92" fill="#4A2C1D" stroke="#162C46" stroke-width="3.5" />
+              <!-- Carved Pa'ssura Wooden Body (Red / Gold / Black) -->
+              <rect x="-118" y="-36" width="236" height="74" rx="6" fill="#7F1D1D" stroke="#162C46" stroke-width="4.5" />
+              <rect x="-104" y="-22" width="208" height="16" fill="#FFB703" opacity="0.9" />
+              <rect x="-104" y="6" width="208" height="14" fill="#162C46" opacity="0.85" />
+              <!-- Traditional Center Pillar (Tulak Somba) -->
+              <rect x="-10" y="-120" width="20" height="155" fill="#5C3A21" stroke="#162C46" stroke-width="4" />
+              <!-- Iconic Sweeping Boat-Shaped Tongkonan Roof -->
+              <path d="M -210 -158 Q -85 -44 0 -46 Q 85 -44 210 -158 Q 145 -24 128 -18 L -128 -18 Q -145 -24 -210 -158 Z"
+                fill="#1D2D44" stroke="#0B132B" stroke-width="5" />
+              <!-- Golden Roof Rim Highlight -->
+              <path d="M -198 -144 Q -80 -54 0 -56 Q 80 -54 198 -144" fill="none" stroke="#FFD166" stroke-width="4.5"
+                stroke-linecap="round" opacity="0.9" />
+              <!-- Decorative Horn Emblem -->
+              <path d="M -24 -52 Q 0 -30 24 -52" fill="none" stroke="#FFF8E7" stroke-width="5" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <!-- Prop 7: Swaying Coconut Palm (Left Coastline) -->
+          <g transform="translate(150, 1085)">
+            <g id="prop-palm-l">
+              <path d="M 0 0 Q -26 -130 -8 -250" fill="none" stroke="#5C3A21" stroke-width="20" stroke-linecap="round" />
+              <path d="M -8 -250 Q -95 -285 -135 -230 Q -70 -245 -8 -250 Z" fill="#2D6A4F" stroke="#162C46" stroke-width="3.5" />
+              <path d="M -8 -250 Q 75 -295 125 -240 Q 55 -252 -8 -250 Z" fill="#40916C" stroke="#162C46" stroke-width="3.5" />
+              <path d="M -8 -250 Q -55 -330 20 -345 Q 0 -295 -8 -250 Z" fill="#52B788" stroke="#162C46" stroke-width="3.5" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- DEPTH 1.0x: Losari Sea Waves, Kapal Pinisi, Wooden Pier & 2-Bone IK Character in Songkok Recca -->
+      <div id="layer-stage" class="parallax-layer">
+        <svg viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1D6F8A" />
+              <stop offset="55%" stop-color="#134B63" />
+              <stop offset="100%" stop-color="#0B2938" />
+            </linearGradient>
+          </defs>
+
+          <!-- Sea Base & Golden Sunset Reflection -->
+          <rect x="-100" y="1090" width="1280" height="860" fill="url(#seaGrad)" />
+          <ellipse cx="540" cy="1165" rx="220" ry="34" fill="#FFD166" opacity="0.34" />
+          <ellipse cx="540" cy="1235" rx="150" ry="18" fill="#FFB703" opacity="0.24" />
+
+          <!-- Prop 8: Kapal Pinisi (Traditional Bugis-Makassar Two-Masted Ship) -->
+          <g transform="translate(305, 1135)">
+            <g id="prop-pinisi">
+              <!-- Water Wake Reflection -->
+              <ellipse cx="0" cy="52" rx="165" ry="18" fill="#081C26" opacity="0.4" />
+              <!-- Two Tall Masts & Bowsprit -->
+              <line x1="-42" y1="10" x2="-42" y2="-235" stroke="#5C3A21" stroke-width="7" stroke-linecap="round" />
+              <line x1="56" y1="12" x2="56" y2="-190" stroke="#5C3A21" stroke-width="6.5" stroke-linecap="round" />
+              <line x1="-130" y1="6" x2="-210" y2="-45" stroke="#5C3A21" stroke-width="6" stroke-linecap="round" />
+              <!-- Billowing Cream Pinisi Sails (7-Sail Silhouette) -->
+              <path d="M -42 -225 Q -115 -140 -42 -28 Z" fill="#FFF8E7" stroke="#162C46" stroke-width="4" />
+              <path d="M -38 -215 Q 35 -135 -38 -32 Z" fill="#FFE5B4" stroke="#162C46" stroke-width="4" />
+              <path d="M 56 -180 Q 126 -110 56 -22 Z" fill="#FFF8E7" stroke="#162C46" stroke-width="4" />
+              <path d="M -195 -36 Q -120 -115 -56 -175 Q -88 -82 -125 -8 Z" fill="#FFFDF7" stroke="#162C46" stroke-width="3.5" />
+              <!-- Pinisi Wooden Hull with Red-Gold Makassar Trim -->
+              <path d="M -155 -2 Q -125 48 0 48 Q 128 48 156 -8 L 130 10 L -132 10 Z" fill="#7F4F24" stroke="#162C46" stroke-width="4.5" />
+              <path d="M -132 12 L 130 12 L 118 28 L -118 28 Z" fill="#E63946" />
+              <line x1="-116" y1="20" x2="116" y2="20" stroke="#FFD166" stroke-width="4" />
+              <!-- Red-White Flag at Main Mast -->
+              <rect x="-42" y="-235" width="30" height="10" fill="#E63946" />
+              <rect x="-42" y="-225" width="30" height="10" fill="#FFFFFF" />
+            </g>
+          </g>
+
+          <!-- Prop 9 & 10: Animated Layered Sea Waves -->
+          <g transform="translate(0, 1210)">
+            <g id="prop-wave-1">
+              <path d="M-160 0 Q-40 -26 80 0 T320 0 T560 0 T800 0 T1040 0 T1280 0 L1280 120 L-160 120 Z"
+                fill="#1D6F8A" opacity="0.72" />
+            </g>
+          </g>
+          <g transform="translate(0, 1275)">
+            <g id="prop-wave-2">
+              <path d="M-160 0 Q-40 -22 80 0 T320 0 T560 0 T800 0 T1040 0 T1280 0 L1280 220 L-160 220 Z"
+                fill="#124559" opacity="0.88" />
+            </g>
+          </g>
+
+          <!-- Wooden Makassar Harbor Pier Floor -->
+          <rect x="-60" y="1435" width="1200" height="520" fill="#8C5327" stroke="#162C46" stroke-width="6" />
+          <rect x="-60" y="1435" width="1200" height="32" fill="#C68B59" />
+          <!-- Pier Railings & Diegetic Wooden Sign -->
+          <rect x="64" y="1350" width="22" height="105" rx="4" fill="#6F3E19" stroke="#162C46" stroke-width="4" />
+          <rect x="994" y="1350" width="22" height="105" rx="4" fill="#6F3E19" stroke="#162C46" stroke-width="4" />
+          <rect x="44" y="1372" width="992" height="18" rx="6" fill="#A46434" stroke="#162C46" stroke-width="4" />
+
+          <!-- Diegetic Pier Signboard (Zero Floating Captions — Law 7 Compliant!) -->
+          <g transform="translate(790, 1340)">
+            <rect x="-215" y="-66" width="430" height="106" rx="12" fill="#0B132B" stroke="#FFD166" stroke-width="5" />
+            <text class="diegetic" x="0" y="-22" text-anchor="middle" font-family="sans-serif" font-weight="800"
+              font-size="34" fill="#FFD166" letter-spacing="2">SULAWESI SELATAN</text>
+            <text class="diegetic" x="0" y="20" text-anchor="middle" font-family="sans-serif" font-weight="700"
+              font-size="32" fill="#FFFFFF" letter-spacing="2">SIRI' NA PACCE</text>
+          </g>
+
+          <!-- Prop 11: Cel-Shaded 2-Bone IK Character in Songkok Recca & Sarung Sutera Sengkang -->
+          <g transform="translate(380, 1665)">
+            <g id="char-root">
+              <ellipse id="char-shadow" cx="0" cy="14" rx="92" ry="20" fill="#2A1608" opacity="0.38" />
+
+              <!-- Back Arm (2-Bone IK) -->
+              <g transform="translate(-62, -312)">
+                <g id="char-arm-l">
+                  <rect x="-18" y="0" width="36" height="86" rx="18" fill="#9B2226" stroke="#162C46" stroke-width="5" />
+                  <g transform="translate(0, 74)">
+                    <g id="char-forearm-l">
+                      <rect x="-15" y="0" width="30" height="78" rx="15" fill="#E09F67" stroke="#162C46" stroke-width="5" />
+                      <circle cx="0" cy="78" r="15" fill="#E09F67" stroke="#162C46" stroke-width="4.5" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+
+              <!-- Left & Right Legs -->
+              <g transform="translate(-32, -162)">
+                <g id="char-leg-l">
+                  <rect x="-20" y="0" width="40" height="86" rx="18" fill="#162C46" stroke="#0B132B" stroke-width="5" />
+                  <g transform="translate(0, 76)">
+                    <g id="char-knee-l">
+                      <rect x="-18" y="0" width="36" height="82" rx="16" fill="#1D3557" stroke="#0B132B" stroke-width="5" />
+                      <path d="M -20 74 L 30 74 Q 40 74 40 90 L -20 90 Z" fill="#4A2C1D" stroke="#162C46" stroke-width="4.5" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g transform="translate(32, -162)">
+                <g id="char-leg-r">
+                  <rect x="-20" y="0" width="40" height="86" rx="18" fill="#162C46" stroke="#0B132B" stroke-width="5" />
+                  <g transform="translate(0, 76)">
+                    <g id="char-knee-r">
+                      <rect x="-18" y="0" width="36" height="82" rx="16" fill="#1D3557" stroke="#0B132B" stroke-width="5" />
+                      <path d="M -20 74 L 30 74 Q 40 74 40 90 L -20 90 Z" fill="#4A2C1D" stroke="#162C46" stroke-width="4.5" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+
+              <!-- Torso: Jas Tutup Bugis (Crimson/Gold) + Sarung Sutera Sengkang + Follow-Through Selendang -->
+              <g transform="translate(0, -158)">
+                <g id="char-torso">
+                  <!-- Prop 12: Physics Follow-Through Golden Selendang -->
+                  <g transform="translate(-48, -186)">
+                    <g id="char-scarf">
+                      <path d="M 0 0 Q -58 26 -88 78 Q -60 94 -32 60 Q -10 34 10 14 Z" fill="#FFD166" stroke="#162C46" stroke-width="4.5" />
+                    </g>
+                  </g>
+                  <!-- Jas Tutup Body -->
+                  <rect x="-68" y="-204" width="136" height="210" rx="34" fill="#AE2012" stroke="#162C46" stroke-width="5.5" />
+                  <!-- Warm Sun Rim Light -->
+                  <path d="M 56 -186 Q 64 -100 56 -12" fill="none" stroke="#FFE5B4" stroke-width="5" stroke-linecap="round" opacity="0.85" />
+                  <!-- Golden Traditional Buttons & Collar Trim -->
+                  <line x1="0" y1="-194" x2="0" y2="-44" stroke="#FFD166" stroke-width="5" />
+                  <circle cx="0" cy="-160" r="6" fill="#FFD166" />
+                  <circle cx="0" cy="-126" r="6" fill="#FFD166" />
+                  <circle cx="0" cy="-92" r="6" fill="#FFD166" />
+                  <!-- Sarung Sutera Sengkang Wrap (Gold & Emerald Plaid Band) -->
+                  <rect x="-70" y="-56" width="140" height="72" rx="14" fill="#0A9396" stroke="#162C46" stroke-width="5" />
+                  <line x1="-66" y1="-32" x2="66" y2="-32" stroke="#FFD166" stroke-width="5" />
+                  <line x1="-66" y1="-10" x2="66" y2="-10" stroke="#FFD166" stroke-width="4" />
+                  <line x1="-26" y1="-54" x2="-26" y2="14" stroke="#E9D8A6" stroke-width="4" opacity="0.7" />
+                  <line x1="26" y1="-54" x2="26" y2="14" stroke="#E9D8A6" stroke-width="4" opacity="0.7" />
+
+                  <!-- Front Arm (2-Bone IK Gesture Arm) -->
+                  <g transform="translate(64, -170)">
+                    <g id="char-arm-r">
+                      <rect x="-18" y="0" width="36" height="86" rx="18" fill="#AE2012" stroke="#162C46" stroke-width="5" />
+                      <g transform="translate(0, 74)">
+                        <g id="char-forearm-r">
+                          <rect x="-15" y="0" width="30" height="78" rx="15" fill="#E09F67" stroke="#162C46" stroke-width="5" />
+                          <circle cx="0" cy="78" r="15" fill="#E09F67" stroke="#162C46" stroke-width="4.5" />
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- Expressive Head + Songkok Recca (Peci To Bone) + Layered 10-Viseme Mouth -->
+                  <g transform="translate(0, -258)">
+                    <g id="char-head">
+                      <!-- Ears -->
+                      <circle cx="-68" cy="4" r="14" fill="#E09F67" stroke="#162C46" stroke-width="4.5" />
+                      <circle cx="68" cy="4" r="14" fill="#E09F67" stroke="#162C46" stroke-width="4.5" />
+                      <!-- Face Base -->
+                      <circle cx="0" cy="0" r="68" fill="#F0B67F" stroke="#162C46" stroke-width="5.5" />
+                      <!-- Warm Rim Light on Cheek -->
+                      <path d="M 46 -44 A 62 62 0 0 1 54 36" fill="none" stroke="#FFF3B0" stroke-width="4.5" stroke-linecap="round" opacity="0.8" />
+                      <!-- Songkok Recca (Black & Gold Woven Bugis Crown) -->
+                      <path d="M -68 -24 Q -62 -86 0 -86 Q 62 -86 68 -24 Z" fill="#18181B" stroke="#162C46" stroke-width="5" />
+                      <path d="M -66 -32 Q 0 -46 66 -32 L 68 -20 Q 0 -34 -68 -20 Z" fill="#FFD166" />
+                      <path d="M -52 -56 Q 0 -66 52 -56" fill="none" stroke="#FFD166" stroke-width="3.5" stroke-dasharray="8 6" />
+                      <!-- Expressive Eyebrows -->
+                      <path d="M -38 -24 Q -24 -32 -12 -24" fill="none" stroke="#162C46" stroke-width="4.5" stroke-linecap="round" />
+                      <path d="M 12 -24 Q 24 -32 38 -24" fill="none" stroke="#162C46" stroke-width="4.5" stroke-linecap="round" />
+                      <!-- Look-At Eyes -->
+                      <g transform="translate(-24, -6)">
+                        <circle cx="0" cy="0" r="13" fill="#FFFFFF" stroke="#162C46" stroke-width="3.5" />
+                        <g id="char-pupil-l">
+                          <circle cx="0" cy="0" r="6.5" fill="#162C46" />
+                          <circle cx="3" cy="-3" r="2.5" fill="#FFFFFF" />
+                        </g>
+                      </g>
+                      <g transform="translate(24, -6)">
+                        <circle cx="0" cy="0" r="13" fill="#FFFFFF" stroke="#162C46" stroke-width="3.5" />
+                        <g id="char-pupil-r">
+                          <circle cx="0" cy="0" r="6.5" fill="#162C46" />
+                          <circle cx="3" cy="-3" r="2.5" fill="#FFFFFF" />
+                        </g>
+                      </g>
+                      <!-- Rosy Cheeks -->
+                      <ellipse cx="-40" cy="14" rx="11" ry="6" fill="#E63946" opacity="0.28" />
+                      <ellipse cx="40" cy="14" rx="11" ry="6" fill="#E63946" opacity="0.28" />
+                      <!-- Layered 10-Viseme Mouth (Cavity + Upper Teeth + Tongue) -->
+                      <g id="char-mouth" transform="translate(0, 28)">
+                        <path class="viseme-cavity" d="M -14 0 Q 0 3 14 0 Q 0 1 -14 0 Z" fill="#590D22" stroke="#162C46" stroke-width="3.5" stroke-linejoin="round" />
+                        <rect class="viseme-teeth" x="-10" y="-1" width="20" height="5" rx="2" fill="#FFFFFF" style="display:none;" />
+                        <ellipse class="viseme-tongue" cx="0" cy="10" rx="8" ry="5" fill="#FF758F" style="display:none;" />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- DEPTH 1.28x: Foreground Tropical Frond Silhouettes for 2.5D Cinematic Depth -->
+      <div id="layer-fg" class="parallax-layer">
+        <svg viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(-30, 1920)">
+            <g id="prop-fg-l">
+              <path d="M 0 0 Q 85 -190 220 -165 Q 125 -95 95 0 Z" fill="#0B132B" opacity="0.86" />
+            </g>
+          </g>
+          <g transform="translate(1110, 1920)">
+            <g id="prop-fg-r">
+              <path d="M 0 0 Q -95 -205 -240 -175 Q -130 -100 -100 0 Z" fill="#0B132B" opacity="0.86" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stage = CME.initStage({ defaultRatio: '9x16', nativeRatio: '9x16', defaultTheme: 'anime-cel-cinema' });
+    const DURATION = 25.4;
+    const FPS = 60;
+
+    // 2.5D Multi-Plane Parallax Rig (zoom strictly locked within [1.08, 1.95] per Anti-Miniature Law 7)
+    const parallax = CME.createParallaxRig([
+      { el: document.getElementById('layer-sky'), depth: 0.25 },
+      { el: document.getElementById('layer-mid'), depth: 0.55 },
+      { el: document.getElementById('layer-stage'), depth: 1.0 },
+      { el: document.getElementById('layer-fg'), depth: 1.28 }
+    ]);
+
+    // Articulated SVG Joint Proxies (Law 7)
+    const J = CME.J;
+    const jSun = J('#prop-sun', 0, 0);
+    const jCloud1 = J('#prop-cloud-1', 0, 0);
+    const jCloud2 = J('#prop-cloud-2', 0, 0);
+    const jBird1 = J('#prop-bird-1', 0, 0);
+    const jBird2 = J('#prop-bird-2', 0, 0);
+    const jPalmL = J('#prop-palm-l', 0, 0);
+    const jPinisi = J('#prop-pinisi', 0, 0);
+    const jWave1 = J('#prop-wave-1', 0, 0);
+    const jWave2 = J('#prop-wave-2', 0, 0);
+    const jFgL = J('#prop-fg-l', 0, 0);
+    const jFgR = J('#prop-fg-r', 0, 0);
+
+    const jCharRoot = J('#char-root', 0, 0);
+    const jCharTorso = J('#char-torso', 0, 0);
+    const jCharHead = J('#char-head', 0, 0);
+    const jCharScarf = J('#char-scarf', 0, 0);
+    const jArmL = J('#char-arm-l', 0, 0);
+    const jForeL = J('#char-forearm-l', 0, 0);
+    const jArmR = J('#char-arm-r', 0, 0);
+    const jForeR = J('#char-forearm-r', 0, 0);
+    const jLegL = J('#char-leg-l', 0, 0);
+    const jKneeL = J('#char-knee-l', 0, 0);
+    const jLegR = J('#char-leg-r', 0, 0);
+    const jKneeR = J('#char-knee-r', 0, 0);
+
+    const eyeLEl = document.getElementById('char-pupil-l');
+    const eyeREl = document.getElementById('char-pupil-r');
+    const mouthEl = document.getElementById('char-mouth');
+
+    // Exact WordBoundary 10-Viseme Timeline compiled from id-ID-ArdiNeural VO
+    const visemeFrames = CME.compileVisemeFrames(window.WHISPER_WORDS || [], DURATION, FPS);
+
+    // Master 4-Beat Camera Choreography locked to VO PARA breath windows (0s, 5.1s, 10.4s, 16.2s)
+    const camState = { x: 0, y: 0, z: 1.12 };
+    const tl = gsap.timeline({ paused: true });
+
+    // Beat 1 (0.0s - 5.1s): Establishing Losari Sunset & Narrator Walk-In
+    tl.to(camState, { x: 18, y: -32, z: 1.16, duration: 4.8, ease: 'sine.inOut' }, 0.1)
+      // Beat 2 (5.1s - 10.4s): Focus on Kapal Pinisi sailing on Losari Sea
+      .to(camState, { x: 118, y: 55, z: 1.32, duration: 1.35, ease: 'power3.inOut' }, 5.1)
+      .to(camState, { x: 102, y: 45, z: 1.28, duration: 3.7, ease: 'sine.inOut' }, 6.45)
+      // Beat 3 (10.4s - 16.2s): Pan across to Rumah Adat Tongkonan on the highlands
+      .to(camState, { x: -125, y: 95, z: 1.34, duration: 1.4, ease: 'power3.inOut' }, 10.4)
+      .to(camState, { x: -108, y: 82, z: 1.28, duration: 4.1, ease: 'sine.inOut' }, 11.8)
+      // Beat 4 (16.2s - 25.4s): Warm Siri' na Pacce Panorama Pull-Back (Character + Pinisi + Tongkonan)
+      .to(camState, { x: 10, y: -18, z: 1.1, duration: 1.6, ease: 'power3.inOut' }, 16.2)
+      .to(camState, { x: 0, y: -12, z: 1.08, duration: 7.4, ease: 'sine.inOut' }, 17.8);
+
+    tl.to({}, { duration: DURATION }, 0);
+
+    function updateStage(t) {
+      const { bass, mid } = CME.sampleAudio(t);
+      parallax.update(camState);
+
+      // 10+ Simultaneously Animated Living Props (100% deterministic functions of t)
+      const sunScale = 1 + Math.sin(t * 1.4) * 0.03 + bass * 0.04;
+      jSun.r = t * 4; jSun.sx = sunScale; jSun.sy = sunScale;
+      jCloud1.tx = Math.sin(t * 0.25) * 44; jCloud1.ty = Math.cos(t * 0.4) * 8;
+      jCloud2.tx = -Math.sin(t * 0.22) * 52; jCloud2.ty = Math.sin(t * 0.35) * 7;
+      jBird1.tx = t * 28 - 120; jBird1.ty = Math.sin(t * 4.5) * 14; jBird1.r = Math.sin(t * 4.5) * 8;
+      jBird2.tx = 140 - t * 22; jBird2.ty = Math.cos(t * 4.0) * 12; jBird2.r = -Math.cos(t * 4.0) * 7;
+      jPalmL.r = Math.sin(t * 1.35) * 3.8;
+      jPinisi.tx = Math.sin(t * 0.55) * 18; jPinisi.ty = Math.sin(t * 1.45) * 8; jPinisi.r = Math.sin(t * 1.1) * 3.2;
+      jWave1.tx = Math.sin(t * 1.25) * 42; jWave1.ty = Math.cos(t * 1.5) * 5;
+      jWave2.tx = -Math.sin(t * 1.1) * 48; jWave2.ty = Math.sin(t * 1.35) * 6;
+      jFgL.r = Math.sin(t * 1.2) * 3.2;
+      jFgR.r = -Math.sin(t * 1.15) * 3.2;
+
+      // Character Walk-In (0s..2.2s) -> Expressive Narrator Standing & Gesturing
+      const walkProgress = Math.min(1, t / 2.2);
+      const walkEase = 1 - Math.pow(1 - walkProgress, 3);
+      const charX = -150 + walkEase * 150;
+      const isWalking = t < 2.2;
+      const bobY = isWalking ? Math.abs(Math.sin(t * 7.5)) * -12 : Math.sin(t * 2.4) * -3.5;
+
+      jCharRoot.tx = charX; jCharRoot.ty = bobY;
+      jCharTorso.r = isWalking ? 3.5 : Math.sin(t * 1.8) * 1.8 + mid * 2.2;
+      jCharHead.r = Math.sin(t * 2.1) * 3.2;
+
+      // Physics Follow-Through Selendang
+      jCharScarf.r = CME.physics.followThrough(t, (tt) => (tt < 2.2 ? 18 : 5 + Math.sin(tt * 2.5) * 6), { lag: 0.12 });
+
+      // 2-Bone IK Legs
+      if (isWalking) {
+        const stride = Math.sin(t * 7.5) * 28;
+        jLegL.r = stride; jKneeL.r = Math.max(0, -stride * 0.9);
+        jLegR.r = -stride; jKneeR.r = Math.max(0, stride * 0.9);
+      } else {
+        jLegL.r = 0; jKneeL.r = 0;
+        jLegR.r = 0; jKneeR.r = 0;
+      }
+
+      // 2-Bone Analytical IK Right Arm (Gestures toward Pinisi -> Tongkonan -> Heart/Audience)
+      let targetHandX = 68;
+      let targetHandY = 90;
+      if (t >= 4.8 && t < 10.4) {
+        targetHandX = 88 + Math.sin(t * 3.0) * 12;
+        targetHandY = -48 + Math.cos(t * 2.8) * 10;
+      } else if (t >= 10.4 && t < 16.2) {
+        targetHandX = 112 + Math.sin(t * 2.8) * 14;
+        targetHandY = -62 + Math.sin(t * 3.2) * 10;
+      } else if (t >= 16.2) {
+        targetHandX = 52 + Math.sin(t * 4.5) * 22;
+        targetHandY = -58 + Math.cos(t * 3.5) * 12;
+      }
+
+      const ikR = CME.rig.solveIK(0, 0, targetHandX, targetHandY, 76, 76, 1);
+      jArmR.r = ikR.angle1;
+      jForeR.r = ikR.angle2;
+
+      // Left arm relaxed natural sway
+      jArmL.r = 10 + Math.sin(t * 2.2) * 6;
+      jForeL.r = -14 - Math.sin(t * 2.2) * 5;
+
+      // Eye Look-At (looks toward Pinisi -> Tongkonan -> Viewer)
+      const lookX = t >= 10.4 && t < 16.2 ? 4.5 : t >= 4.8 && t < 10.4 ? -2.5 : 0.8;
+      const lookY = t >= 10.4 && t < 16.2 ? -2.2 : -0.6;
+      CME.rig.lookAt(eyeLEl, lookX, lookY, 4.5);
+      CME.rig.lookAt(eyeREl, lookX, lookY, 4.5);
+
+      // Exact 10-Viseme Lip-Sync driven by id-ID-ArdiNeural WordBoundary timestamps!
+      const frameIdx = Math.min(visemeFrames.length - 1, Math.max(0, Math.floor(t * FPS)));
+      const activeViseme = visemeFrames[frameIdx] || 'REST';
+      CME.rig.renderVisemeMouth(mouthEl, activeViseme);
+    }
+
+    tl.eventCallback('onUpdate', () => updateStage(tl.time()));
+    updateStage(0);
+
+    window.OPENER = {
+      W: stage.W,
+      H: stage.H,
+      DURATION,
+      FPS,
+      RATIO: stage.ratio,
+      BEATS: [0.5, 6.6, 12.2, 18.5],
+      STRUCTURAL_FINGERPRINT:
+        "Living Sulawesi Selatan 2.5D Stage · 4 Beats · [Losari Sunset -> Kapal Pinisi -> Rumah Tongkonan -> Siri' na Pacce Panorama] · 2-Bone IK walk-in & Pinisi pan · Golden-hour panorama pull-back",
+      tl,
+      ready: true,
+      clipsReady: () => Promise.resolve(),
+      seek(t) {
+        tl.pause(t, false);
+        updateStage(t);
+      },
+      async seekFrame(t) {
+        tl.pause(t, false);
+        updateStage(t);
+      },
+      play() {
+        tl.play();
+      }
+    };
+
+    CME.mountStudioHUD(window.OPENER);
+    if (!stage.isClean) tl.play();
+  </script>
+</body>
+
+</html>

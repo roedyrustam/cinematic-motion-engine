@@ -1,12 +1,12 @@
 ---
 name: cme-audio-reactive-foley
-description: "Procedural broadcast sound design & audio intelligence v4.0 — deterministic stereo soundtrack synthesis (4 moods), 6 tactile motion foley generators (whoosh, impact, click, riser, shutter, typewriter), auto-ducking VO + music + foley stem mixer (-1.0 dBTP), VO silence (PARA/SEG) analyzer, and 60fps FFT envelopes / Desain suara broadcast prosedural v4.0, 6 foley gerakan, auto-ducking stem mixer, analisis jeda VO, dan amplop FFT 60fps."
+description: "Natural Voice Studio & Procedural broadcast sound design v6.0 — Multi-Provider Neural TTS (ElevenLabs, Gemini 2.5 TTS, OpenAI gpt-4o-mini-tts, Edge-TTS Multilingual, Piper) with -16 LUFS FFmpeg broadcast vocal mastering & multi-speaker 10-viseme sync, deterministic stereo soundtracks (7 moods), 12 tactile motion foley generators, auto-ducking VO + music + foley stem mixer (-1.0 dBTP), VO silence (PARA/SEG) analyzer, and True 3-Band 60fps FFT envelopes / Studio Suara Narasi Natural & Desain Suara Broadcast v6.0."
 author: "Roedy Rustam"
-version: "4.0.0"
+version: "6.0.0"
 license: MIT
 ---
 
-# CME Audio-Reactive & Procedural Foley Studio (v4.0)
+# CME Natural Voice Studio & Audio-Reactive Foley (v6.0)
 
 [English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
 

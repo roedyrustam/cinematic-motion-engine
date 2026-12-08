@@ -32,6 +32,7 @@ const SUBCOMMANDS = {
   audio: 'generate-audio.mjs',
   foley: 'generate-foley.mjs',
   mix: 'generate-foley.mjs',
+  vo: 'generate-vo.mjs',
   whisper: 'sync-whisper.mjs',
   analyze: 'analyze-audio.mjs',
   gallery: 'generate-gallery.mjs',
@@ -54,7 +55,7 @@ function findBrowserPath() {
 }
 
 function runDoctor() {
-  console.log('=== CINEMATIC MOTION ENGINE v4.0 — ENVIRONMENT & STUDIO DOCTOR ===\n');
+  console.log('=== CINEMATIC MOTION ENGINE v6.0 — ENVIRONMENT & STUDIO DOCTOR ===\n');
 
   // 1. Node.js
   console.log(`  ✓ Node.js Runtime       : ${process.version} (${os.platform()} ${os.arch()}, ${os.cpus().length} CPU threads)`);
@@ -75,10 +76,30 @@ function runDoctor() {
     );
     console.log(`  ✓ FFmpeg Pipeline       : Available (Codecs: ${hw.join(', ') || 'libx264'})`);
   } else {
-    console.log('  ⚠ FFmpeg Pipeline       : Not found in PATH (required for final MP4/MOV/WebM encoding)');
+    console.log('  ⚠ FFmpeg Pipeline       : Not found in PATH (required for final MP4/MOV/WebM encoding & VO mastering)');
   }
 
-  // 4. Python & Pillow (for kepala-ekspresi.py)
+  // 4. Natural Voice Studio (TTS Providers)
+  const ttsReady = [];
+  if (process.env.ELEVENLABS_API_KEY) ttsReady.push('ElevenLabs (API)');
+  if (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY) ttsReady.push('Gemini 2.5 TTS (API)');
+  if (process.env.OPENAI_API_KEY) ttsReady.push('OpenAI gpt-4o-mini-tts (API)');
+  const pyEdgeCheck = spawnSync('python', ['-m', 'edge_tts', '--version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  if (pyEdgeCheck.status === 0) {
+    ttsReady.push(`Edge Neural TTS (${pyEdgeCheck.stdout.trim() || 'Python'} + WordBoundary)`);
+  } else {
+    const edgeCheck = spawnSync('edge-tts', ['--version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    if (edgeCheck.status === 0) ttsReady.push(`edge-tts (${edgeCheck.stdout.trim() || 'Neural'})`);
+  }
+  const piperCheck = spawnSync('piper', ['--help'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  if (piperCheck.status === 0) ttsReady.push('Piper (Offline Neural)');
+  if (ttsReady.length > 0) {
+    console.log(`  ✓ Natural Voice TTS     : ${ttsReady.join(', ')}`);
+  } else {
+    console.log('  ⚠ Natural Voice TTS     : Fallback only (install `pip install edge-tts` or set ELEVENLABS_API_KEY / GEMINI_API_KEY)');
+  }
+
+  // 5. Python & Pillow (for kepala-ekspresi.py)
   const py = spawnSync('python', ['-c', 'import PIL; print(PIL.__version__)'], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore']
@@ -89,7 +110,7 @@ function runDoctor() {
     console.log('  ℹ Python + Pillow       : Optional (install pillow for raster head sprite generation)');
   }
 
-  // 5. Plugin SHA-256 Parity
+  // 6. Plugin SHA-256 Parity
   const syncRes = spawnSync(process.execPath, [path.join(__dirname, 'sync-plugin.mjs'), '--check'], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe']
@@ -104,23 +125,24 @@ function runDoctor() {
 }
 
 function printHelp() {
-  console.log(`Cinematic Motion Engine v4.0 — Unified Broadcast Motion Studio CLI
+  console.log(`Cinematic Motion Engine v6.0 — Natural Voice Studio & 16-Style Broadcast Motion CLI
 Author: Roedy Rustam
 
 Usage:
   node scripts/cme.mjs <command> [arguments]
 
 Commands:
-  doctor                        Verify Node, Chrome, FFmpeg GPU encoders, Python Pillow & skill parity
-  init <dir> [options]          Scaffold a new motion project (--mode, --style, --ratio, --foley, --whisper)
+  doctor                        Verify Node, Chrome, FFmpeg GPU encoders, TTS providers, Pillow & skill parity
+  init <dir> [options]          Scaffold a motion project (--mode=..., --style=01..16, --vo="script.txt", --foley)
   audit <html|dir> [--strict]   Run 8-Law Mechanical Anti-PPT static linter (--json supported)
-  snap <html> [outDir]          Capture 12-beat contact sheet + WCAG contrast & blur telemetry
-  export <html> <out> [options] Render 60fps MP4/MOV/WebM/GIF (--gpu=auto, --scale=4k, --ratio=9x16)
-  audio [options]               Synthesize deterministic WAV soundtrack + 60fps AUDIO_FRAMES
-  foley [options]               Synthesize whoosh/impact/click/riser/shutter SFX or mix stems (--mix)
+  snap <html> [outDir]          Capture 12-beat contact sheet + WCAG contrast, overlap & blur telemetry
+  export <html> <out> [options] Render 60fps MP4/MOV/WebM/GIF (--gpu=auto, --scale=4k, --shutter=180, --ratio=9x16)
+  audio [options]               Synthesize deterministic WAV (7 moods) + True 3-Band FFT AUDIO_FRAMES
+  foley [options]               Synthesize 12 foley SFX or auto-ducking stem mix (--mix=... --vo=...)
+  vo "<text|file>" [options]    Natural Voice Studio: ElevenLabs/Gemini/OpenAI/Edge-TTS + -16 LUFS mastering + visemes
   whisper <file|--demo>         Compile Whisper JSON/SRT/VTT/TXT into word karaoke + 10-viseme syllables
   analyze <audio.mp3|wav>       Extract speech segments (PARA/SEG) & 60fps multi-band FFT energy
-  gallery                       Regenerate all 19 style & starter PNG previews in docs/gallery/
+  gallery                       Regenerate all 16 style & 7 starter PNG previews in docs/gallery/
   sync [--check] [--global]     Synchronize root assets/scripts/references into skill mirrors
 `);
 }

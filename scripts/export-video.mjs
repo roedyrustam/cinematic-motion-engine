@@ -168,6 +168,9 @@ async function main() {
   const codec = getOpt('--codec=', inferredCodec).toLowerCase();
   const requestedGpu = getOpt('--gpu=', 'auto').toLowerCase();
   const usePipe = args.includes('--pipe');
+  const shutterAngle = Math.max(0, Math.min(360, parseFloat(getOpt('--shutter=', '0')) || 0));
+  const subframes = shutterAngle > 0 ? Math.max(2, Math.min(6, parseInt(getOpt('--subframes=', '3'), 10) || 3)) : 1;
+  const shutterFrac = shutterAngle / 360;
 
   const dpr = scalePreset === '4k' ? 2 : scalePreset === '1440p' ? 1.3333 : 1;
   const gpuMode = detectGpuEncoder(requestedGpu, codec);
@@ -201,21 +204,38 @@ async function main() {
   }
 
   const totalFrames = Math.ceil(meta.DURATION * fps);
+  const captureFrames = totalFrames * subframes;
   const outW = Math.round(meta.W * dpr);
   const outH = Math.round(meta.H * dpr);
+  const tmixFilter =
+    subframes > 1
+      ? `tmix=frames=${subframes}:weights="${Array.from({ length: subframes }, (_, i) => (i === Math.floor(subframes / 2) ? 2 : 1)).join(' ')}",select='not(mod(n\\,${subframes}))',setpts=N/(${fps}*TB)`
+      : null;
+
   console.log(
-    `[CME v4.0 EXPORT] Rendering ${totalFrames} frames (${outW}x${outH} @ ${fps}fps, ratio=${ratio}, codec=${codec}, gpu=${gpuMode}) ${
+    `[CME v5.0 EXPORT] Rendering ${totalFrames} frames${subframes > 1 ? ` (${captureFrames} subframes @ ${shutterAngle}° shutter motion blur)` : ''} (${outW}x${outH} @ ${fps}fps, ratio=${ratio}, codec=${codec}, gpu=${gpuMode}) ${
       usePipe ? 'via Zero-Disk FFmpeg stdin pipe' : `across ${workers} browser workers`
     }...`
   );
 
   await fs.mkdir(path.dirname(outputVideo), { recursive: true });
 
+  const sampleTimeForCaptureIndex = (idx) => {
+    if (subframes <= 1) return idx / fps;
+    const baseFrame = Math.floor(idx / subframes);
+    const sub = idx % subframes;
+    const offset = ((sub / (subframes - 1)) - 0.5) * shutterFrac;
+    return Math.max(0, Math.min(meta.DURATION, (baseFrame + offset) / fps));
+  };
+
   if (usePipe) {
     const imgCodec = needsAlpha ? 'png' : 'mjpeg';
-    const ffmpegArgs = ['-y', '-f', 'image2pipe', '-vcodec', imgCodec, '-framerate', String(fps), '-i', '-'];
+    const ffmpegArgs = ['-y', '-f', 'image2pipe', '-vcodec', imgCodec, '-framerate', String(fps * subframes), '-i', '-'];
     if (audioFile && codec !== 'gif') {
       ffmpegArgs.push('-i', audioFile, '-c:a', codec === 'prores' ? 'pcm_s16le' : 'aac', '-b:a', '192k', '-shortest');
+    }
+    if (tmixFilter && codec !== 'gif') {
+      ffmpegArgs.push('-vf', tmixFilter, '-r', String(fps));
     }
     ffmpegArgs.push(...buildCodecArgs(codec, outputVideo, gpuMode));
 
@@ -228,8 +248,8 @@ async function main() {
       await page.waitForFunction(() => window.OPENER && window.OPENER.ready === true, { timeout: 20000 });
       await page.evaluate(() => (window.OPENER.clipsReady ? window.OPENER.clipsReady() : Promise.resolve(true)));
 
-      for (let f = 0; f < totalFrames; f++) {
-        const t = f / fps;
+      for (let f = 0; f < captureFrames; f++) {
+        const t = sampleTimeForCaptureIndex(f);
         await page.evaluate(async (timeSec) => {
           if (typeof window.OPENER.seekFrame === 'function') await window.OPENER.seekFrame(timeSec);
           else window.OPENER.seek(timeSec);
@@ -246,22 +266,22 @@ async function main() {
       await new Promise((resolve, reject) => {
         ffmpegProc.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`FFmpeg exited ${code}`))));
       });
-      console.log(`[CME v4.0 DONE] Saved broadcast video -> ${outputVideo}`);
+      console.log(`[CME v5.0 DONE] Saved broadcast video -> ${outputVideo}`);
     } finally {
       await browser.close();
     }
     return;
   }
 
-  const tmpFramesDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cme-v4-frames-'));
+  const tmpFramesDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cme-v5-frames-'));
   const ext = needsAlpha ? 'png' : 'jpg';
-  const chunkSize = Math.ceil(totalFrames / workers);
+  const chunkSize = Math.ceil(captureFrames / workers);
   const workerPromises = [];
 
   try {
     for (let w = 0; w < workers; w++) {
       const startFrame = w * chunkSize;
-      const endFrame = Math.min(totalFrames, startFrame + chunkSize);
+      const endFrame = Math.min(captureFrames, startFrame + chunkSize);
       if (startFrame >= endFrame) continue;
 
       workerPromises.push(
@@ -275,7 +295,7 @@ async function main() {
             await page.evaluate(() => (window.OPENER.clipsReady ? window.OPENER.clipsReady() : Promise.resolve(true)));
 
             for (let f = startFrame; f < endFrame; f++) {
-              const t = f / fps;
+              const t = sampleTimeForCaptureIndex(f);
               await page.evaluate(async (timeSec) => {
                 if (typeof window.OPENER.seekFrame === 'function') await window.OPENER.seekFrame(timeSec);
                 else window.OPENER.seek(timeSec);
@@ -295,16 +315,19 @@ async function main() {
     }
 
     await Promise.all(workerPromises);
-    console.log(`[CME v4.0 EXPORT] Frame capture complete. Encoding ${codec.toUpperCase()} (${gpuMode})...`);
+    console.log(`[CME v5.0 EXPORT] Frame capture complete. Encoding ${codec.toUpperCase()} (${gpuMode})...`);
 
-    const ffmpegArgs = ['-y', '-framerate', String(fps), '-i', path.join(tmpFramesDir, `frame_%06d.${ext}`)];
+    const ffmpegArgs = ['-y', '-framerate', String(fps * subframes), '-i', path.join(tmpFramesDir, `frame_%06d.${ext}`)];
     if (audioFile && codec !== 'gif') {
       ffmpegArgs.push('-i', audioFile, '-c:a', codec === 'prores' ? 'pcm_s16le' : 'aac', '-b:a', '192k', '-shortest');
+    }
+    if (tmixFilter && codec !== 'gif') {
+      ffmpegArgs.push('-vf', tmixFilter, '-r', String(fps));
     }
     ffmpegArgs.push(...buildCodecArgs(codec, outputVideo, gpuMode));
 
     await runFfmpeg(ffmpegArgs);
-    console.log(`[CME v4.0 DONE] Saved broadcast video -> ${outputVideo}`);
+    console.log(`[CME v5.0 DONE] Saved broadcast video -> ${outputVideo}`);
   } finally {
     await fs.rm(tmpFramesDir, { recursive: true, force: true });
   }

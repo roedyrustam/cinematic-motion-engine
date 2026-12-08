@@ -136,7 +136,47 @@ const MOOD_PALETTES = {
     ],
     padGain: 0.044,
     kickGain: 0.25,
+    arpGain: 0.06,
     clickFreqs: [2100, 4200]
+  },
+  'story-lofi': {
+    // Warm storytelling lo-fi (F maj7 -> E min7 -> D min9 -> C maj9)
+    chords: [
+      [87.31, 174.61, 220.0, 261.63, 329.63],
+      [82.41, 164.81, 196.0, 246.94, 293.66],
+      [73.42, 146.83, 220.0, 261.63, 329.63],
+      [65.41, 130.81, 196.0, 246.94, 293.66]
+    ],
+    padGain: 0.055,
+    kickGain: 0.20,
+    arpGain: 0.045,
+    clickFreqs: [1200, 2400]
+  },
+  'cartoon-playful': {
+    // Bouncy major animated short (C maj -> G maj -> A min -> F maj)
+    chords: [
+      [130.81, 261.63, 329.63, 392.0, 523.25],
+      [98.0, 196.0, 246.94, 293.66, 392.0],
+      [110.0, 220.0, 261.63, 329.63, 440.0],
+      [87.31, 174.61, 220.0, 261.63, 349.23]
+    ],
+    padGain: 0.040,
+    kickGain: 0.22,
+    arpGain: 0.085,
+    clickFreqs: [1950, 3900]
+  },
+  'cinematic-epic': {
+    // Trailer / dramatic short film (C min -> Ab maj -> Eb maj -> Bb sus4)
+    chords: [
+      [65.41, 130.81, 196.0, 233.08, 311.13],
+      [51.91, 103.83, 155.56, 207.65, 261.63],
+      [77.78, 155.56, 233.08, 311.13, 392.0],
+      [58.27, 116.54, 174.61, 233.08, 311.13]
+    ],
+    padGain: 0.062,
+    kickGain: 0.36,
+    arpGain: 0.055,
+    clickFreqs: [1600, 3200]
   }
 };
 
@@ -183,23 +223,40 @@ function main() {
   const left = new Float32Array(TOTAL_SAMPLES);
   const right = new Float32Array(TOTAL_SAMPLES);
   const beatPeriod = 60.0 / opts.bpm;
+  const arpStep = beatPeriod * 0.25;
+  const arpGain = palette.arpGain ?? 0.05;
+
+  // Deterministic stereo Schroeder-style comb delay buffers for studio space
+  const delayL = new Float32Array(Math.floor(SAMPLE_RATE * 0.037));
+  const delayR = new Float32Array(Math.floor(SAMPLE_RATE * 0.043));
+  let dIdxL = 0, dIdxR = 0;
 
   for (let i = 0; i < TOTAL_SAMPLES; i++) {
     const t = i / SAMPLE_RATE;
     let sigL = 0;
     let sigR = 0;
 
-    // 1. Harmonic pad progression
+    // 1. Harmonic pad progression + BPM-synced melodic arpeggiator pluck
     for (const c of CHORDS) {
       if (t >= c.start && t < c.end) {
         const localT = t - c.start;
         const dur = c.end - c.start;
         const env = Math.sin(Math.min(1, localT / 0.15) * (Math.PI / 2)) * Math.pow(Math.max(0, 1 - localT / dur), 0.35);
         c.freqs.forEach((f, idx) => {
-          const detune = idx % 2 === 0 ? 1.0015 : 0.9985;
-          sigL += Math.sin(2 * Math.PI * f * t) * palette.padGain * env;
+          const detune = idx % 2 === 0 ? 1.0018 : 0.9982;
+          const harm = Math.sin(2 * Math.PI * f * t) + 0.18 * Math.sin(4 * Math.PI * f * t);
+          sigL += harm * palette.padGain * env;
           sigR += Math.sin(2 * Math.PI * f * detune * t + 0.4) * palette.padGain * env;
         });
+
+        // Subtle 16th-note arpeggiator pluck locked to chord notes
+        const stepNum = Math.floor(t / arpStep);
+        const stepLocal = t - stepNum * arpStep;
+        const arpFreq = c.freqs[stepNum % c.freqs.length] * 2;
+        const arpEnv = Math.exp(-stepLocal * 22);
+        const arpSig = Math.sin(2 * Math.PI * arpFreq * t) * arpEnv * arpGain;
+        sigL += arpSig * (stepNum % 2 === 0 ? 1.15 : 0.75);
+        sigR += arpSig * (stepNum % 2 === 0 ? 0.75 : 1.15);
       }
     }
 
@@ -242,10 +299,20 @@ function main() {
       }
     }
 
+    // 5. Stereo Studio Reverb Send (subtle spatial glue)
+    const wetL = delayL[dIdxL];
+    const wetR = delayR[dIdxR];
+    delayL[dIdxL] = sigL * 0.32 + wetL * 0.42;
+    delayR[dIdxR] = sigR * 0.32 + wetR * 0.42;
+    dIdxL = (dIdxL + 1) % delayL.length;
+    dIdxR = (dIdxR + 1) % delayR.length;
+    sigL += wetL * 0.22;
+    sigR += wetR * 0.22;
+
     // Master fade-out over final 0.25s for clean loop
     const masterEnv = t > DURATION - 0.25 ? Math.max(0, (DURATION - t) / 0.25) : 1.0;
-    left[i] = Math.max(-0.98, Math.min(0.98, Math.tanh(sigL * masterEnv * 1.2)));
-    right[i] = Math.max(-0.98, Math.min(0.98, Math.tanh(sigR * masterEnv * 1.2)));
+    left[i] = Math.max(-0.98, Math.min(0.98, Math.tanh(sigL * masterEnv * 1.15)));
+    right[i] = Math.max(-0.98, Math.min(0.98, Math.tanh(sigR * masterEnv * 1.15)));
   }
 
   // Write 16-bit Stereo PCM WAV
@@ -283,25 +350,41 @@ function main() {
   fs.mkdirSync(path.dirname(outWav), { recursive: true });
   fs.writeFileSync(outWav, buffer);
 
-  // Compute 60fps quantized AUDIO_FRAMES: [bass, mid, high, onset]
+  // Compute 60fps True 3-Band Separated AUDIO_FRAMES: [bass (<160Hz), mid (160-2400Hz), high (>2400Hz), onset]
   const totalFrames = Math.ceil(DURATION * FPS);
   const samplesPerFrame = Math.floor(SAMPLE_RATE / FPS);
   const audioFrames = [];
 
+  const aLow = 1 - Math.exp((-2 * Math.PI * 160) / SAMPLE_RATE);
+  const aMid = 1 - Math.exp((-2 * Math.PI * 2400) / SAMPLE_RATE);
+  let lpLow = 0;
+  let lpMid = 0;
+  let prevBass = 0;
+
   for (let f = 0; f < totalFrames; f++) {
     const t = f / FPS;
-    let rms = 0;
+    let sumLow = 0, sumMid = 0, sumHigh = 0;
     const startSample = f * samplesPerFrame;
     for (let s = 0; s < samplesPerFrame && startSample + s < TOTAL_SAMPLES; s++) {
-      const v = (left[startSample + s] + right[startSample + s]) * 0.5;
-      rms += v * v;
+      const mono = (left[startSample + s] + right[startSample + s]) * 0.5;
+      lpLow += aLow * (mono - lpLow);
+      lpMid += aMid * (mono - lpMid);
+      const lowBand = lpLow;
+      const midBand = lpMid - lpLow;
+      const highBand = mono - lpMid;
+      sumLow += lowBand * lowBand;
+      sumMid += midBand * midBand;
+      sumHigh += highBand * highBand;
     }
-    rms = Math.sqrt(rms / samplesPerFrame);
+    const rmsLow = Math.sqrt(sumLow / samplesPerFrame);
+    const rmsMid = Math.sqrt(sumMid / samplesPerFrame);
+    const rmsHigh = Math.sqrt(sumHigh / samplesPerFrame);
     const isDrop = SUB_DROPS.some((d) => Math.abs(t - d) < 0.08);
-    const bass = Math.min(100, Math.round(rms * 260 + (isDrop ? 45 : 0)));
-    const mid = Math.min(100, Math.round(rms * 190));
-    const high = Math.min(100, Math.round(rms * 140));
-    const onset = isDrop ? 1 : 0;
+    const bass = Math.min(100, Math.round(rmsLow * 340 + (isDrop ? 28 : 0)));
+    const mid = Math.min(100, Math.round(rmsMid * 360));
+    const high = Math.min(100, Math.round(rmsHigh * 480));
+    const onset = isDrop || bass - prevBass > 22 ? 1 : 0;
+    prevBass = bass;
     audioFrames.push([bass, mid, high, onset]);
   }
 
@@ -314,7 +397,7 @@ function main() {
     fs.mkdirSync(path.dirname(outJs), { recursive: true });
     fs.writeFileSync(
       outJs,
-      `// Generated by Cinematic Motion Engine v2.1 (mood=${opts.mood}, bpm=${opts.bpm}, duration=${DURATION}s)\nwindow.AUDIO_FRAMES = ${JSON.stringify(audioFrames)};\n`
+      `// Generated by Cinematic Motion Engine v5.0 (mood=${opts.mood}, bpm=${opts.bpm}, duration=${DURATION}s, true 3-band FFT)\nwindow.AUDIO_FRAMES = ${JSON.stringify(audioFrames)};\n`
     );
   }
 

@@ -43,17 +43,19 @@ function splitSyllableVisemes(word, start, end) {
   }));
 }
 
-function enrichWordEntry(word, start, end) {
+function enrichWordEntry(word, start, end, speaker = null) {
   const s = Number(parseFloat(start || 0).toFixed(3));
   const e = Number(Math.max(s + 0.08, parseFloat(end || s + 0.3)).toFixed(3));
   const cleanWord = String(word || '').trim();
-  return {
+  const entry = {
     word: cleanWord,
     start: s,
     end: e,
     phoneme: mapPhonemeToViseme(cleanWord),
     syllables: splitSyllableVisemes(cleanWord, s, e)
   };
+  if (speaker) entry.speaker = String(speaker);
+  return entry;
 }
 
 function parseTimestampSec(ts) {
@@ -149,7 +151,7 @@ function parseWhisperJson(rawContent) {
 
   if (Array.isArray(parsed.words)) {
     for (const w of parsed.words) {
-      words.push(enrichWordEntry(w.word, w.start, w.end));
+      words.push(enrichWordEntry(w.word, w.start, w.end, w.speaker || null));
     }
     return words;
   }
@@ -158,13 +160,13 @@ function parseWhisperJson(rawContent) {
     for (const seg of parsed.segments) {
       if (Array.isArray(seg.words) && seg.words.length > 0) {
         for (const w of seg.words) {
-          words.push(enrichWordEntry(w.word, w.start, w.end));
+          words.push(enrichWordEntry(w.word, w.start, w.end, w.speaker || seg.speaker || null));
         }
       } else {
         const segWords = (seg.text || '').trim().split(/\s+/).filter(Boolean);
         const dur = (seg.end - seg.start) / Math.max(1, segWords.length);
         segWords.forEach((word, idx) => {
-          words.push(enrichWordEntry(word, seg.start + idx * dur, seg.start + (idx + 1) * dur));
+          words.push(enrichWordEntry(word, seg.start + idx * dur, seg.start + (idx + 1) * dur, seg.speaker || null));
         });
       }
     }
@@ -172,7 +174,7 @@ function parseWhisperJson(rawContent) {
   }
 
   if (Array.isArray(parsed)) {
-    return parsed.map((item) => enrichWordEntry(item.word || item.text, item.start, item.end));
+    return parsed.map((item) => enrichWordEntry(item.word || item.text, item.start, item.end, item.speaker || null));
   }
 
   return [];

@@ -242,6 +242,113 @@ function generateTypewriter(duration = 0.075, seed = 0xDEC0DE, sampleRate = 4410
   return { left, right };
 }
 
+function generateFootstep(duration = 0.14, seed = 0xDEC0DE, sampleRate = 44100) {
+  const n = Math.floor(duration * sampleRate);
+  const left = new Float32Array(n);
+  const right = new Float32Array(n);
+  const rand = mulberry32(seed);
+  let lp = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / sampleRate;
+    const env = Math.exp(-t * 36);
+    const thud = Math.sin(2 * Math.PI * (92 + 55 * Math.exp(-t * 45)) * t) * 0.65;
+    lp = lp * 0.76 + (rand() * 2 - 1) * 0.24;
+    const val = (thud + lp * 0.55) * env * 0.82;
+    left[i] = val;
+    right[i] = val;
+  }
+  return { left, right };
+}
+
+function generatePop(duration = 0.12, sampleRate = 44100) {
+  const n = Math.floor(duration * sampleRate);
+  const left = new Float32Array(n);
+  const right = new Float32Array(n);
+  let phase = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / sampleRate;
+    const env = Math.exp(-t * 42);
+    const freq = 280 + 780 * (1 - Math.exp(-t * 48));
+    phase += (2 * Math.PI * freq) / sampleRate;
+    const val = Math.sin(phase) * env * 0.82;
+    left[i] = val;
+    right[i] = val;
+  }
+  return { left, right };
+}
+
+function generatePageFlip(duration = 0.24, seed = 0xDEC0DE, sampleRate = 44100) {
+  const n = Math.floor(duration * sampleRate);
+  const left = new Float32Array(n);
+  const right = new Float32Array(n);
+  const rand = mulberry32(seed);
+  let hp = 0, prev = 0;
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    const env = Math.pow(Math.sin(p * Math.PI), 1.4) * (1 + 0.35 * Math.sin(p * Math.PI * 6));
+    const white = rand() * 2 - 1;
+    hp = 0.82 * (hp + white - prev);
+    prev = white;
+    const val = hp * env * 0.62;
+    left[i] = val * (1 - p * 0.4);
+    right[i] = val * (0.6 + p * 0.4);
+  }
+  return { left, right };
+}
+
+function generateSwooshSoft(duration = 0.32, seed = 0xDEC0DE, sampleRate = 44100) {
+  const n = Math.floor(duration * sampleRate);
+  const left = new Float32Array(n);
+  const right = new Float32Array(n);
+  const rand = mulberry32(seed);
+  let b0 = 0, b1 = 0;
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    const env = Math.pow(Math.sin(p * Math.PI), 2.4);
+    const alpha = 0.03 + Math.sin(p * Math.PI) * 0.16;
+    const w = rand() * 2 - 1;
+    b0 += alpha * (w - b0);
+    b1 += alpha * (b0 - b1);
+    const val = b1 * env * 1.45;
+    left[i] = val * (0.85 - 0.35 * p);
+    right[i] = val * (0.5 + 0.35 * p);
+  }
+  return { left, right };
+}
+
+function generateChime(duration = 0.55, sampleRate = 44100) {
+  const n = Math.floor(duration * sampleRate);
+  const left = new Float32Array(n);
+  const right = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / sampleRate;
+    const env = Math.exp(-t * 7.5);
+    const c1 = Math.sin(2 * Math.PI * 1046.5 * t) * 0.45;
+    const c2 = Math.sin(2 * Math.PI * 1567.98 * t) * 0.32;
+    const c3 = Math.sin(2 * Math.PI * 2093.0 * t) * 0.18 * Math.exp(-t * 11);
+    left[i] = (c1 + c2 + c3) * env;
+    right[i] = (c1 * 0.96 + c2 * 1.04 + c3) * env;
+  }
+  return { left, right };
+}
+
+function generateBoing(duration = 0.42, sampleRate = 44100) {
+  const n = Math.floor(duration * sampleRate);
+  const left = new Float32Array(n);
+  const right = new Float32Array(n);
+  let phase = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / sampleRate;
+    const env = Math.exp(-t * 6.2);
+    const freq = 180 + 160 * Math.sin(t * 28) * Math.exp(-t * 4) + t * 240;
+    phase += (2 * Math.PI * freq) / sampleRate;
+    const val = Math.tanh(Math.sin(phase) * 1.35) * env * 0.72;
+    left[i] = val;
+    right[i] = val;
+  }
+  return { left, right };
+}
+
 function synthesizeByType(type, dur, seed, sampleRate = 44100) {
   switch (type) {
     case 'impact':
@@ -255,6 +362,21 @@ function synthesizeByType(type, dur, seed, sampleRate = 44100) {
       return generateShutter(dur || 0.14, seed, sampleRate);
     case 'typewriter':
       return generateTypewriter(dur || 0.075, seed, sampleRate);
+    case 'footstep':
+      return generateFootstep(dur || 0.14, seed, sampleRate);
+    case 'pop':
+    case 'pop-bubble':
+      return generatePop(dur || 0.12, sampleRate);
+    case 'page-flip':
+      return generatePageFlip(dur || 0.24, seed, sampleRate);
+    case 'swoosh-soft':
+      return generateSwooshSoft(dur || 0.32, seed, sampleRate);
+    case 'chime':
+    case 'chime-success':
+      return generateChime(dur || 0.55, sampleRate);
+    case 'boing':
+    case 'boing-elastic':
+      return generateBoing(dur || 0.42, sampleRate);
     case 'whoosh':
     default:
       return generateWhoosh(dur || 0.38, seed, sampleRate);
@@ -348,7 +470,7 @@ const sampleRate = 44100;
 if (opts.mix && opts.mix.length > 0) {
   mixStems({ stemPaths: opts.mix, voPath: opts.vo, outPath: opts.out, duckDb: opts.duckDb });
 } else if (opts.timeline && fs.existsSync(opts.timeline)) {
-  const events = JSON.parse(fs.readFileSync(opts.timeline, 'utf8'));
+  const events = JSON.parse(fs.readFileSync(opts.timeline, 'utf8').replace(/^\uFEFF/, ''));
   const totalSamples = Math.floor(opts.totalDuration * sampleRate);
   const masterL = new Float32Array(totalSamples);
   const masterR = new Float32Array(totalSamples);

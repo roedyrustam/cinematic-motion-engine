@@ -58,12 +58,13 @@ async function waitForFonts(page) {
 }
 
 const STARTERS = [
-  { file: 'starter-opener.html', out: 'starter-opener.png', beat: 3.35, title: 'Launch Opener & 3D Shader Rig' },
-  { file: 'starter-explainer.html', out: 'starter-explainer.png', beat: 2.35, title: 'Aksi Kontinu & Phrase Accretion' },
-  { file: 'starter-explainer-panggung.html', out: 'starter-explainer-panggung.png', beat: 4.2, title: 'Kartun Panggung Hidup (J() Rig)' },
-  { file: 'starter-explainer-kolase.html', out: 'starter-explainer-kolase.png', beat: 4.3, title: 'Kartun Kolase & Jurnalisme Visual' },
-  { file: 'starter-explainer-katalog.html', out: 'starter-explainer-katalog.png', beat: 1.4, title: 'Katalog Putih (3D Isometric Stack)' },
-  { file: 'starter-explainer-sketsa.html', out: 'starter-explainer-sketsa.png', beat: 1.8, title: 'Sketsa Vintage & Cyanotype Blueprint' }
+  { file: 'starter-opener.html', out: 'starter-opener.png', beat: 3.35, width: 1920, height: 1080, title: 'Launch Opener & 3D Shader Rig' },
+  { file: 'starter-shorts-viral.html', out: 'starter-shorts-viral.png', beat: 4.5, width: 1080, height: 1920, title: '9:16 Viral Shorts & Chunked Captions' },
+  { file: 'starter-explainer.html', out: 'starter-explainer.png', beat: 2.35, width: 1920, height: 1080, title: 'Aksi Kontinu & Phrase Accretion' },
+  { file: 'starter-explainer-panggung.html', out: 'starter-explainer-panggung.png', beat: 4.2, width: 1920, height: 1080, title: 'Kartun Panggung Hidup (2-Bone IK & 2.5D Rig)' },
+  { file: 'starter-explainer-kolase.html', out: 'starter-explainer-kolase.png', beat: 4.3, width: 1920, height: 1080, title: 'Kartun Kolase & Jurnalisme Visual' },
+  { file: 'starter-explainer-katalog.html', out: 'starter-explainer-katalog.png', beat: 1.4, width: 1920, height: 1080, title: 'Katalog Putih (3D Isometric Stack)' },
+  { file: 'starter-explainer-sketsa.html', out: 'starter-explainer-sketsa.png', beat: 1.8, width: 1920, height: 1080, title: 'Sketsa Vintage & Cyanotype Blueprint' }
 ];
 
 const STYLE_IDS = [
@@ -78,7 +79,11 @@ const STYLE_IDS = [
   'style-09-editorial-film',
   'style-10-isometric-blueprint',
   'style-11-spatial-optics',
-  'style-12-data-sculpture'
+  'style-12-data-sculpture',
+  'style-13-risograph-zine',
+  'style-14-bento-saas-pro',
+  'style-15-liquid-chrome',
+  'style-16-anime-cel-cinema'
 ];
 
 async function main() {
@@ -89,15 +94,15 @@ async function main() {
     const page = await browser.newPage();
     const galleryHtml = path.join(ROOT_DIR, 'assets', 'style-gallery.html');
 
-    // 1. Capture Master 12-Style Overview Banner (1920x1140)
-    await page.setViewport({ width: 1920, height: 1140, deviceScaleFactor: 1 });
+    // 1. Capture Master 16-Style Overview Banner (1920x1320)
+    await page.setViewport({ width: 1920, height: 1320, deviceScaleFactor: 1 });
     await page.goto(pathToFileURL(galleryHtml).href, { waitUntil: 'domcontentloaded' });
     await waitForFonts(page);
     const overviewPath = path.join(OUT_DIR, 'style-gallery-overview.png');
     await page.screenshot({ path: overviewPath, type: 'png' });
-    console.log(`[GALLERY] Captured Master Overview -> ${overviewPath}`);
+    console.log(`[GALLERY] Captured Master 16-Style Overview -> ${overviewPath}`);
 
-    // 2. Capture 12 Individual Style Direction Cards (960x540)
+    // 2. Capture 16 Individual Style Direction Cards (960x540)
     await page.setViewport({ width: 960, height: 540, deviceScaleFactor: 1 });
     for (const styleId of STYLE_IDS) {
       const url = `${pathToFileURL(galleryHtml).href}?card=${styleId}`;
@@ -108,9 +113,9 @@ async function main() {
       console.log(`[GALLERY] Captured Style Card -> ${styleId}.png`);
     }
 
-    // 3. Capture 6 Official Starter Templates at Hero Beats (1920x1080 rendered, downsampled or native)
-    await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
+    // 3. Capture 7 Official Starter Templates at Hero Beats
     for (const item of STARTERS) {
+      await page.setViewport({ width: item.width, height: item.height, deviceScaleFactor: 1 });
       const starterPath = path.join(ROOT_DIR, 'assets', item.file);
       const url = `${pathToFileURL(starterPath).href}?clean=1`;
       await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -125,10 +130,10 @@ async function main() {
       }, item.beat);
       const outPath = path.join(OUT_DIR, item.out);
       await page.screenshot({ path: outPath, type: 'png' });
-      console.log(`[GALLERY] Captured Starter Hero Beat -> ${item.out} (t=${item.beat}s)`);
+      console.log(`[GALLERY] Captured Starter Hero Beat -> ${item.out} (t=${item.beat}s, ${item.width}x${item.height})`);
     }
 
-    console.log(`[DONE] Generated 19 gallery assets in ${OUT_DIR}`);
+    console.log(`[DONE] Generated ${1 + STYLE_IDS.length + STARTERS.length} gallery assets in ${OUT_DIR}`);
   } finally {
     await browser.close();
   }

@@ -1,0 +1,6 @@
+﻿[
+  { "at": 0.15, "type": "chime", "volume": 0.65 },
+  { "at": 5.1, "type": "swoosh-soft", "volume": 0.72 },
+  { "at": 10.4, "type": "swoosh-soft", "volume": 0.72 },
+  { "at": 16.2, "type": "chime", "volume": 0.72 }
+]

@@ -1,7 +1,7 @@
 {
   "name": "cinematic-motion-engine",
-  "version": "4.0.0",
-  "description": "Modular Broadcast Programmatic Motion Graphics Studio Suite v4.0 — Kinetic Typography, Continuous #world WebGPU/Three.js Rigs, Living Cartoon Stage, Whisper JSON/SRT/VTT 10-Viseme Lip-Sync, Procedural Foley + Auto-Ducking Mixer & 60fps/4K GPU-Accelerated Video Engine for AI Agents (Antigravity, Claude Code, Cursor, Codex, Gemini CLI)",
+  "version": "6.0.0",
+  "description": "Pro Broadcast Motion Graphics & Animated Short Studio Suite v6.0 — Natural Voice Studio (ElevenLabs/Gemini/OpenAI/Edge-TTS Multilingual + -16 LUFS Mastering + Multi-Speaker Visemes), 16 Broadcast Visual Material Styles, 2-Bone IK & 2.5D Parallax, Camera-Synced 3D/WebGPU, 180-deg Shutter Motion Blur, 9:16 Viral Shorts, and 60fps/4K GPU Rendering for AI Agents",
   "type": "module",
   "author": {
     "name": "Roedy Rustam",
@@ -57,6 +57,7 @@
     "audio": "node scripts/generate-audio.mjs",
     "analyze": "node scripts/analyze-audio.mjs",
     "foley": "node scripts/generate-foley.mjs",
+    "vo": "node scripts/generate-vo.mjs",
     "whisper": "node scripts/sync-whisper.mjs",
     "audit": "node scripts/audit-anti-ppt.mjs assets --strict",
     "gallery": "node scripts/generate-gallery.mjs",

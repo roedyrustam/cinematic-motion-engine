@@ -1,14 +1,14 @@
 ---
 name: cinematic-motion-engine
-description: "Modular broadcast programmatic motion graphics studio suite v4.0 — kinetic typography, continuous #world 3D/WebGPU camera rigs, living 2D SVG cartoon stages, Whisper JSON/SRT/VTT karaoke & 10-viseme syllable lip-sync, procedural foley + auto-ducking audio stem mixer, and 60fps/4K GPU-accelerated video rendering (NVENC/VideoToolbox/QSV/AMF/ProRes 4444/WebM/GIF). Use whenever the user asks for a promo video, SaaS launch opener, kinetic typography reel, explainer video, animated infographic, cartoon story animation, or programmatic HTML/GSAP/Three.js video / Suite studio motion graphics broadcast modular v4.0 untuk opener promosi, tipografi kinetik, video explainer, panggung kartun 2D, lip-sync Whisper, foley prosedural, dan ekspor video 60fps/4K GPU."
+description: "Pro Broadcast Motion Graphics & Animated Short Studio Suite v6.0 — Natural Voice Studio (ElevenLabs/Gemini 2.5/OpenAI/Edge-TTS Multilingual + -16 LUFS mastering + multi-speaker 10-viseme lip-sync), 16 Broadcast Material Styles, kinetic typography, camera-synced 3D/WebGPU rigs, 2-Bone IK + cel-shaded 2.5D parallax cartoon stages, 9:16 viral shorts, True 3-Band FFT audio (7 moods) + 12 procedural foley SFX + auto-ducking mixer, 180° shutter motion blur, and 60fps/4K GPU video rendering. Use whenever the user asks for a promo video, SaaS launch opener, kinetic typography reel, viral Reels/TikTok/Shorts, explainer video, animated infographic, or 2D animated short film / Suite studio motion graphics & video pendek animasi profesional v6.0."
 author: "Roedy Rustam"
-version: "4.0.0"
+version: "6.0.0"
 license: MIT
 ---
 
-# Cinematic Motion Engine v4.0 — Broadcast Motion Studio & Master Orchestrator
+# Cinematic Motion Engine v6.0 — Natural Voice Studio & 16-Style Broadcast Motion Engine
 
-**v4.0.0 · Authored by [Roedy Rustam](https://github.com/roedyrustam) · MIT License**
+**v6.0.0 · Authored by [Roedy Rustam](https://github.com/roedyrustam) · MIT License**
 
 [English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
 
@@ -43,7 +43,7 @@ Classify the request into one of **3 Production Architectures** and verify local
 | **3. Living Cartoon Stage (`kartun-panggung`)** | "cartoon", "character animation", "2D story", "kids explainer", "puppet dialogue" | `assets/starter-explainer-panggung.html` | **15s – 180s**. Zero stage captions (diegetic text only), zoom `[1.08, 1.95]`, `>= 10` living props, 10-viseme lip-sync. |
 
 #### Gate 1 — Style Brief & 5-Part Structural Fingerprint
-Never reuse generic SaaS layouts. Select from the **24 Opener Concepts** ([references/opener-concepts.md](./references/opener-concepts.md)) and **12 Broadcast Style Palettes** (`swiss-grid`, `kartun-kolase`, `jurnalisme-visual`, `katalog-putih`, `sketsa-vintage`, `kartun-panggung`, `bauhaus-geo`, `brutalist-telemetry`, `editorial-film`, `isometric-blueprint`, `spatial-optics`, `data-sculpture`), and declare the **5-Part Structural Fingerprint** in `window.OPENER.STRUCTURAL_FINGERPRINT` and `storyboard.json`:
+Never reuse generic SaaS layouts. Select from the **24 Opener Concepts** ([references/opener-concepts.md](./references/opener-concepts.md)) and **16 Broadcast Material Style Directions** (`swiss-grid`, `kartun-kolase`, `jurnalisme-visual`, `katalog-putih`, `sketsa-vintage`, `kartun-panggung`, `bauhaus-geo`, `brutalist-telemetry`, `editorial-film`, `isometric-blueprint`, `spatial-optics`, `data-sculpture`, `risograph-zine`, `bento-saas-pro`, `liquid-chrome`, `anime-cel-cinema`), and declare the **5-Part Structural Fingerprint** in `window.OPENER.STRUCTURAL_FINGERPRINT` and `storyboard.json`:
 ```text
 [Concept Name] · [Beat Count] · [Primary Object per Beat] · [Opening Mechanism] · [Closing Mechanism]
 ```
@@ -86,20 +86,20 @@ node scripts/cme.mjs export ./my-video/index.html ./my-video/output.mp4 --fps=60
 
 ---
 
-### 2. Quick Reference: `cme-core.js` v4.0 Runtime API (`window.CME`)
+### 2. Quick Reference: `cme-core.js` v5.0 Runtime API (`window.CME`)
 
 | Namespace / Method | Signature & Purpose |
 | :--- | :--- |
-| `CME.initStage(opts)` | Initializes `?ratio=16x9\|9x16\|1x1\|4x5`, `?theme=<id>`, `?clean=1` viewport lock, and `.safe` scaling. |
-| `CME.mountStudioHUD(opener, opts)` | Mounts interactive Broadcast Scrubbing Bar, Frame-Stepper (`←/→`), Beat Jumpers, & Safe-Zone Overlay (`G`) on `?studio=1` or `?debug=1`. |
+| `CME.initStage(opts)` | Initializes `?ratio=16x9\|9x16\|1x1\|4x5`, `nativeRatio`, `?theme=<id>`, `?clean=1` viewport lock, and `.safe` scaling. |
+| `CME.mountStudioHUD(opener, opts)` | Mounts Broadcast Scrubbing Bar, Frame-Stepper (`←/→`), Beat Jumpers, & cycling Safe-Zone Overlays (`G`: Broadcast / TikTok / Shorts). |
 | `CME.applyTheme(styleId)` | Applies any of the 12 curated palettes to `:root` (`--cme-bg`, `--cme-surface`, `--cme-ink`, `--cme-accent`, `--cme-secondary`, `--cme-highlight`, `--cme-grid`). |
 | `CME.createCameraRig(opts)` | Returns `{ cam, applyCam, setWorldBlur, calcShot, into, settle, look, home, camTo, camThrough, shake }`. |
+| `CME.createParallaxRig` & `syncThreeCamera` | Drives 2.5D multi-plane depth layers (`0.25x..1.28x`) and syncs Three.js `camera3D` to `#world` across every beat. |
 | `CME.text.*` | **8 Entrances** (`charRise`, `charDrop`, `wordMask`, `wordSlide`, `lineMask`, `clipWipe`, `scaleSlam`, `trackIn`), **5 Exits** (`exitUp`, `exitScatter`, `exitClip`, `exitTrackOut`, `exitFadeDown`), **3 Accretions** (`slam`, `block`, `multiply`), `counterRoll`, `splitText`. |
-| `CME.drawStroke(tl, sel, at, opts)` | Computes exact `getTotalLength()` and animates deterministic SVG line drawing. |
-| `CME.syncWhisperTimeline(...)` | Builds word-level karaoke spans with pop bounce & accent highlighting from `WHISPER_WORDS`. |
-| `CME.compileVisemeFrames(...)` | Compiles multi-syllable Indonesian/English words into a 60fps 10-viseme array (`A, E, I, O, U, MBP, FV, LN, WQ, REST`), applied via `CME.applyVisemeAt()`. |
-| `CME.J(el, tx, ty)` & `updateWalkCycle` | Articulated SVG joint proxy and mathematical walk cycle driver. |
-| `CME.charts.*` & `createClipRegistry` | Deterministic `ringGauge`, `barFill`, and frame-accurate `<video>` plate synchronization (`sync(t, true)`). |
+| `CME.transitions.*` | Cinematic deterministic transitions: `shapeWipe`, `irisWipe`, `flashCut`, `chromaticPulse`. |
+| `CME.ui.*` & `CME.charts.*` | Pro components: `viralCaptions` (9:16 chunked pop captions), `bentoCardTilt`, `calloutLine`, `stampPop`, `splineArea`, `nodeFlow`, `ringGauge`, `barFill`. |
+| `CME.rig.*`, `CME.physics.*`, `CME.anim.*` | Pro 2D animation: `solveIK` (2-bone analytical IK), `lookAt` (pupil tracking), `renderVisemeMouth` (cavity+teeth+tongue), `followThrough` (scarf/hair physics), `squashStretch`, `anticipate`, `bounceLand`. |
+| `CME.drawStroke` & `createClipRegistry` | Deterministic `getTotalLength()` SVG drawing and frame-accurate `<video>` plate synchronization (`sync(t, true)`). |
 
 ---
 

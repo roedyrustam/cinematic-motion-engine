@@ -1,92 +1,91 @@
-# 🎬 Cinematic Motion Engine v4.0
+# 🎬 Cinematic Motion Engine v6.0
 
-> **Modular Broadcast Programmatic Motion Graphics Studio Suite — Kinetic Typography, Continuous `#world` 3D/WebGPU Rigs, Living 2D Cartoon Stage, Whisper 10-Viseme Lip-Sync, Auto-Ducking Foley Mixer & 60fps/4K GPU Video Engine for AI Agents**  
+> **Natural Voice Studio & 16-Style Broadcast Programmatic Motion Graphics Suite — Multi-Provider Ultra-Natural TTS (ElevenLabs / Gemini 2.5 / OpenAI / Edge-TTS Multilingual + `-16 LUFS` Mastering), 16 Material Styles, 2-Bone IK & 2.5D Parallax Cartoon Stage, 9:16 Viral Shorts, 180° Shutter Motion Blur & 60fps/4K GPU Video Engine for AI Agents**  
 > *(Antigravity · Claude Code · Cursor · OpenAI Codex · Gemini CLI · Windsurf)*
 
-[![Version](https://img.shields.io/badge/version-4.0.0-FF3B1D)](https://github.com/roedyrustam/cinematic-motion-engine)
+[![Version](https://img.shields.io/badge/version-6.0.0-FF3B1D)](https://github.com/roedyrustam/cinematic-motion-engine)
 [![Author](https://img.shields.io/badge/Author-Roedy_Rustam-2563EB)](https://github.com/roedyrustam)
-[![Engine](https://img.shields.io/badge/Runtime-cme--core_v4.0_%2B_GSAP_%2B_Three.js_%2B_WebGPU-34D399)](https://github.com/roedyrustam/cinematic-motion-engine)
+[![Engine](https://img.shields.io/badge/Runtime-cme--core_v6.0_%2B_GSAP_%2B_Three.js_%2B_WebGPU-34D399)](https://github.com/roedyrustam/cinematic-motion-engine)
 [![Output](https://img.shields.io/badge/Render-1080p_%2F_4K_%40_60fps_NVENC_QSV_AMF_VideoToolbox_ProRes-D4FF33)](https://github.com/roedyrustam/cinematic-motion-engine)
 
-![Cinematic Motion Engine — 12 Broadcast Style Directions](./docs/gallery/style-gallery-overview.png)
+![Cinematic Motion Engine — 16 Broadcast Style Directions](./docs/gallery/style-gallery-overview.png)
 
-[English](#english) | [Modular Suite (v4.0)](#-modular-6-skill--director-suite-v40) | [Style Gallery](#-visual-style-gallery--6-official-starters) | [Unified CLI](#-unified-studio-cli-cmemjs) | [Bahasa Indonesia](#bahasa-indonesia) | [Panduan Prompting (ID)](#-panduan-prompting-ai--resep-produksi)
+[English](#english) | [Modular Suite (v6.0)](#-modular-6-skill--director-suite-v60) | [Style Gallery](#-visual-style-gallery--7-official-starters) | [Unified CLI](#-unified-studio-cli-cmemjs) | [Bahasa Indonesia](#bahasa-indonesia) | [Panduan Prompting (ID)](#-panduan-prompting-ai--resep-produksi)
 
 ---
 
 <a name="english"></a>
 ## English
 
-**Cinematic Motion Engine v4.0** by **Roedy Rustam** turns AI coding agents into an end-to-end broadcast motion graphics studio. Instead of producing slide-deck `<section class="scene">` opacity fades, it enforces **8 Mechanical Anti-PPT Laws**, a unified `#world` spatial camera rig (`into -> settle -> look -> home`, `camThrough`, trauma shake), directional SVG `<feGaussianBlur>` motion blur, monotonic $D(t)$ speed-ramped 3D/WebGPU shaders, articulated SVG puppet rigs (`J(el, tx, ty)`), multi-format Whisper (`.json`, `.srt`, `.vtt`, `.txt`) karaoke & **10-viseme syllable lip-sync**, **6 procedural foley synthesizers + auto-ducking VO/music stem mixer**, interactive **Broadcast Studio HUD (`?studio=1`)**, **WCAG contrast & blur telemetry gates**, and **60fps / 4K GPU-accelerated video export**.
+**Cinematic Motion Engine v6.0** by **Roedy Rustam** turns AI coding agents into an end-to-end broadcast motion graphics & animated short studio. It combines a **Natural Voice Studio** (ElevenLabs, Gemini 2.5 TTS, OpenAI `gpt-4o-mini-tts`, Edge-TTS Multilingual, Piper + `-16 LUFS` FFmpeg Broadcast Vocal Chain + multi-speaker `[SPEAKER:preset]` & `[pause:450ms]` markup), **16 Material Style Directions** with live Studio HUD switching, **8 Mechanical Anti-PPT Laws**, a unified `#world` spatial camera rig, **2-Bone Analytical IK & 2.5D Parallax** cartoon rigging, **180° shutter-angle motion blur**, **True 3-Band FFT audio + 12 procedural foley SFX + auto-ducking mixer**, and **60fps / 4K GPU-accelerated video export**.
 
 ---
 
-## 🧩 Modular 6-Skill + Director Suite (v4.0)
+## 🧩 Modular 6-Skill + Director Suite (v6.0)
 
 | Component | Role & Core Capabilities | Primary Assets & Scripts |
 | :--- | :--- | :--- |
-| **`cinematic-motion-engine`** *(Master)* | 5-Gate workflow governance, 24 Opener Concepts, 12 Style Palettes, 5-Part Structural Fingerprint, unified `cme.mjs` CLI. | `SKILL.md`, `scripts/cme.mjs`, `scripts/scaffold-video.mjs` |
+| **`cinematic-motion-engine`** *(Master)* | 5-Gate workflow governance, 24 Opener Concepts, **16 Material Style Directions**, 5-Part Structural Fingerprint, unified `cme.mjs` CLI. | `SKILL.md`, `scripts/cme.mjs`, `scripts/scaffold-video.mjs` |
 | **`cme-motion-director`** *(Agent)* | Specialist autonomous Motion Director subagent (`agents/cme-motion-director.md`) for multi-step production & QA. | `agents/cme-motion-director.md` |
-| **`cme-kinetic-typography`** | **8 entrances**, **5 exits**, **3 phrase accretions** (`slam`, `block`, `multiply`), localized `counterRoll`, Whisper karaoke, 1080p legibility floor (`>= 30px`). | `cme-core.js` (`CME.text.*`), `scripts/sync-whisper.mjs` |
-| **`cme-camera-rigs-3d`** | Continuous `#world` (`4720x3880`), 4-phase flight, Z-axis portal `camThrough`, damped trauma `shake`, SVG directional blur, $D(t)$ Three.js/WebGPU shaders & `<video>` plates. | `cme-core.js` (`CME.createCameraRig`), `starter-opener.html` |
-| **`cme-cartoon-puppet-rig`** | Articulated SVG joint proxies `J(el, tx, ty)`, parametric walk cycles, Anti-Miniature zoom `[1.08, 1.95]`, `>= 10` stage props, 8-sprite head generator & **10-viseme syllable lip-sync**. | `scripts/kepala-ekspresi.py`, `starter-explainer-panggung.html` |
-| **`cme-audio-reactive-foley`** | 4-mood stereo soundtrack synthesizer, **6 procedural foley SFX** (`whoosh`, `impact`, `click`, `riser`, `shutter`, `typewriter`), **auto-ducking VO + music + foley mixer (`-1.0 dBTP`)**, VO `PARA`/`SEG` analyzer. | `generate-audio.mjs`, `generate-foley.mjs`, `analyze-audio.mjs` |
-| **`cme-broadcast-renderer`** | Parallel worker & zero-disk `--pipe` **60fps / 4K UHD** exporter (`NVENC`, `VideoToolbox`, `QSV`, `AMF`, `ProRes 4444`, `WebM Alpha`, `GIF`), 8-Law AST linter & 12-beat WCAG contact sheet. | `export-video.mjs`, `audit-anti-ppt.mjs`, `snap-contact-sheet.mjs` |
+| **`cme-kinetic-typography`** | **8 entrances**, **5 exits**, **3 phrase accretions** (`slam`, `block`, `multiply`), localized `counterRoll`, `CME.ui.viralCaptions`, Whisper karaoke, 1080p legibility floor (`>= 30px`). | `cme-core.js` (`CME.text.*`), `scripts/sync-whisper.mjs` |
+| **`cme-camera-rigs-3d`** | Continuous `#world` (`4720x3880`), `CME.mountAtmosphere`, `CME.syncThreeCamera`, `CME.createParallaxRig`, 4-phase flight, `camThrough`, trauma `shake`, SVG directional blur, $D(t)$ shaders. | `cme-core.js` (`CME.createCameraRig`), `starter-opener.html` |
+| **`cme-cartoon-puppet-rig`** | Articulated SVG joint proxies `J(el, tx, ty)`, **2-Bone Analytical IK (`solveIK`)**, follow-through physics, golden-hour rim light, Anti-Miniature zoom `[1.08, 1.95]`, **10-viseme layered mouth lip-sync**. | `scripts/kepala-ekspresi.py`, `starter-explainer-panggung.html` |
+| **`cme-audio-reactive-foley`** | **Natural Voice Studio (`cme.mjs vo`)** with ElevenLabs/Gemini/OpenAI/Edge-TTS + `-16 LUFS` mastering, 7-mood True 3-Band FFT soundtrack, **12 procedural foley SFX**, **auto-ducking VO/music/foley mixer**, `PARA`/`SEG` analyzer. | `generate-vo.mjs`, `generate-audio.mjs`, `generate-foley.mjs`, `analyze-audio.mjs` |
+| **`cme-broadcast-renderer`** | Parallel worker & zero-disk `--pipe` **60fps / 4K UHD** exporter with **180° shutter motion blur**, GPU codecs (`NVENC`, `VideoToolbox`, `QSV`, `AMF`, `ProRes 4444`, `WebM Alpha`, `GIF`), 8-Law AST & WCAG/overlap contact sheet. | `export-video.mjs`, `audit-anti-ppt.mjs`, `snap-contact-sheet.mjs` |
 
 ---
 
-## 🎨 Visual Style Gallery & 6 Official Starters
+## 🎨 Visual Style Gallery & 7 Official Starters
 
-### 1. The 6 Official Production Starters (`assets/starter-*.html`)
-Every starter natively supports all **12 `--cme-*` Style Themes**, all **4 Aspect Ratios (`16:9`, `9:16`, `1:1`, `4:5`)**, interactive **Studio HUD (`?studio=1`)**, and headless `?clean=1` capture:
+### 1. The 7 Official Production Starters (`assets/starter-*.html`)
+Every starter natively supports all **16 `--cme-*` Material Style Themes**, all **4 Aspect Ratios (`16:9`, `9:16`, `1:1`, `4:5`)**, interactive **Studio HUD (`?studio=1`)** with Live Theme Switcher, and headless `?clean=1` capture:
 
 | 1. Launch Opener & 3D Shader Rig (`starter-opener.html`) | 2. Aksi Kontinu & Phrase Accretion (`starter-explainer.html`) |
 | :---: | :---: |
 | ![Starter Opener](./docs/gallery/starter-opener.png) | ![Starter Explainer](./docs/gallery/starter-explainer.png) |
-| **Speed-ramped `D(t)` 3D lattice + rolling counter + trauma shake** | **VO `SEG`/`PARA` sync + `slam` / `block` / `multiply` accretion** |
+| **Camera-synced `D(t)` 3D lattice + rolling counter + trauma shake** | **VO `SEG`/`PARA` sync + `slam` / `block` / `multiply` accretion** |
 
 | 3. Living Cartoon Stage (`starter-explainer-panggung.html`) | 4. Paper Collage & Visual Journalism (`starter-explainer-kolase.html`) |
 | :---: | :---: |
 | ![Starter Panggung](./docs/gallery/starter-explainer-panggung.png) | ![Starter Kolase](./docs/gallery/starter-explainer-kolase.png) |
-| **Articulated SVG Joint Rig `J()` + 10-viseme lip-sync + 12 living props** | **Tactile paper cutout rims + `steps(5)` stop-motion + red yarn map** |
+| **2-Bone IK + Golden-Hour Sun Shafts + Rim Light + 10-viseme lip-sync** | **Tactile paper cutout rims + `steps(5)` stop-motion + red yarn map** |
 
 | 5. Clean White Studio Catalog (`starter-explainer-katalog.html`) | 6. Vintage Blueprint & Sketch (`starter-explainer-sketsa.html`) |
 | :---: | :---: |
 | ![Starter Katalog](./docs/gallery/starter-explainer-katalog.png) | ![Starter Sketsa](./docs/gallery/starter-explainer-sketsa.png) |
-| **Pure cyclorama + 3D Isometric Exploded-View stack + RPS counter** | **Cyanotype `#0D2238` grid + exact `drawStroke` patent schematics** |
+| **Pure cyclorama + 3D Isometric Exploded-View stack + RPS counter** | **Cyanotype `#091D34` grid + exact `drawStroke` patent schematics** |
 
-### 2. The 12 Curated Broadcast Style Directions (`assets/style-gallery.html`)
+### 2. The 16 Curated Broadcast Material Style Directions (`assets/style-gallery.html`)
 
-| `01 · swiss-grid` | `02 · kartun-kolase` | `03 · jurnalisme-visual` |
-| :---: | :---: | :---: |
-| ![Swiss Grid](./docs/gallery/style-01-swiss-grid.png) | ![Kartun Kolase](./docs/gallery/style-02-kartun-kolase.png) | ![Jurnalisme Visual](./docs/gallery/style-03-jurnalisme-visual.png) |
-| **Stark `1px` hairlines, vermilion & ivory** | **Cutout paper rims & `steps(5)` jitter** | **Archival newsprint & multiply marker** |
+| `01 · swiss-grid` | `02 · kartun-kolase` | `03 · jurnalisme-visual` | `04 · katalog-putih` |
+| :---: | :---: | :---: | :---: |
+| ![Swiss Grid](./docs/gallery/style-01-swiss-grid.png) | ![Kartun Kolase](./docs/gallery/style-02-kartun-kolase.png) | ![Jurnalisme Visual](./docs/gallery/style-03-jurnalisme-visual.png) | ![Katalog Putih](./docs/gallery/style-04-katalog-putih.png) |
 
-| `04 · katalog-putih` | `05 · sketsa-vintage` | `06 · kartun-panggung` |
-| :---: | :---: | :---: |
-| ![Katalog Putih](./docs/gallery/style-04-katalog-putih.png) | ![Sketsa Vintage](./docs/gallery/style-05-sketsa-vintage.png) | ![Kartun Panggung](./docs/gallery/style-06-kartun-panggung.png) |
-| **Studio cyclorama & exploded 3D cards** | **Cyanotype blueprint & live stroke draw** | **2.5D theatrical stage & `J()` joint rigs** |
+| `05 · sketsa-vintage` | `06 · kartun-panggung` | `07 · bauhaus-geo` | `08 · brutalist-telemetry` |
+| :---: | :---: | :---: | :---: |
+| ![Sketsa Vintage](./docs/gallery/style-05-sketsa-vintage.png) | ![Kartun Panggung](./docs/gallery/style-06-kartun-panggung.png) | ![Bauhaus Geo](./docs/gallery/style-07-bauhaus-geo.png) | ![Brutalist Telemetry](./docs/gallery/style-08-brutalist-telemetry.png) |
 
-| `07 · bauhaus-geo` | `08 · brutalist-telemetry` | `09 · editorial-film` |
-| :---: | :---: | :---: |
-| ![Bauhaus Geo](./docs/gallery/style-07-bauhaus-geo.png) | ![Brutalist Telemetry](./docs/gallery/style-08-brutalist-telemetry.png) | ![Editorial Film](./docs/gallery/style-09-editorial-film.png) |
-| **Primary geometric constructivism** | **Acid lime `#D4FF33` oscilloscope matrix** | **35mm halation glow & italic editorial serif** |
+| `09 · editorial-film` | `10 · isometric-blueprint` | `11 · spatial-optics` | `12 · data-sculpture` |
+| :---: | :---: | :---: | :---: |
+| ![Editorial Film](./docs/gallery/style-09-editorial-film.png) | ![Isometric Blueprint](./docs/gallery/style-10-isometric-blueprint.png) | ![Spatial Optics](./docs/gallery/style-11-spatial-optics.png) | ![Data Sculpture](./docs/gallery/style-12-data-sculpture.png) |
 
-| `10 · isometric-blueprint` | `11 · spatial-optics` | `12 · data-sculpture` |
-| :---: | :---: | :---: |
-| ![Isometric Blueprint](./docs/gallery/style-10-isometric-blueprint.png) | ![Spatial Optics](./docs/gallery/style-11-spatial-optics.png) | ![Data Sculpture](./docs/gallery/style-12-data-sculpture.png) |
-| **3D data pipes & payload capsules** | **Chromatic dispersion & rack focus** | **Monolithic 3D data architecture** |
+| `13 · risograph-zine` | `14 · bento-saas-pro` | `15 · liquid-chrome` | `16 · anime-cel-cinema` |
+| :---: | :---: | :---: | :---: |
+| ![Risograph Zine](./docs/gallery/style-13-risograph-zine.png) | ![Bento SaaS Pro](./docs/gallery/style-14-bento-saas-pro.png) | ![Liquid Chrome](./docs/gallery/style-15-liquid-chrome.png) | ![Anime Cel Cinema](./docs/gallery/style-16-anime-cel-cinema.png) |
 
 ---
 
 ## ⚡ Unified Studio CLI (`cme.mjs`)
 
 ```bash
-# 0. Verify Chrome/Edge, FFmpeg hardware GPU encoders (NVENC/VideoToolbox/QSV/AMF), Python Pillow & SHA-256 parity
+# 0. Verify Chrome/Edge, FFmpeg GPU encoders, Natural Voice TTS providers, Python Pillow & SHA-256 parity
 node scripts/cme.mjs doctor
 
-# 1. Scaffold a 9:16 vertical opener with Brutalist Telemetry palette, auto-mixed procedural foley & Whisper sync
-node scripts/cme.mjs init ./my-reel --mode=opener --style=brutalist-telemetry --ratio=9x16 --duration=10 --bpm=128 --mood=cyber --foley --whisper
+# 1. Synthesize ultra-natural multi-speaker voiceover with -16 LUFS Broadcast Vocal Mastering + 10-viseme sync
+node scripts/cme.mjs vo "[NARATOR:doc-warm] Every frame matters. [pause:400ms] [HOST:shorts-punchy] Rendered at 60fps." --master=broadcast --out=./vo.wav --whisper=./whisper-words.js
+
+# 2. One-command scaffold with auto-VO, auto-duration, auto-ducking (-12dB), foley & 16-style theme
+node scripts/cme.mjs init ./my-reel --mode=shorts --style=bento-saas-pro --ratio=9x16 --vo="Selamat datang di era video terprogram." --vo-preset=id-narrator --foley
 
 # 2. Run 8-Law Mechanical Anti-PPT static linter + 12-beat WCAG contrast & blur contact-sheet telemetry
 node scripts/cme.mjs audit ./my-reel/index.html --strict

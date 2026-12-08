@@ -1,8 +1,8 @@
 {
   "name": "cinematic-motion-engine",
   "displayName": "Cinematic Motion Engine",
-  "version": "4.0.0",
-  "description": "Modular Broadcast Programmatic Motion Graphics Studio Suite v4.0 — 6 specialized skills, native cme-motion-director subagent, continuous #world 3D/WebGPU camera rigs, 8 entrances & 5 exits kinetic typography, Whisper JSON/SRT/VTT 10-viseme syllable lip-sync, procedural foley + auto-ducking audio stem mixer, 8-Law Anti-PPT & WCAG DOM telemetry gates, and 60fps/4K GPU video rendering.",
+  "version": "6.0.0",
+  "description": "Pro Broadcast Motion Graphics & Animated Short Studio Suite v6.0 — Natural Voice Studio (ElevenLabs/Gemini 2.5/OpenAI/Edge-TTS Multilingual + -16 LUFS mastering + multi-speaker visemes), 16 Broadcast Material Styles, 2-Bone IK & 2.5D parallax characters, camera-synced 3D, 9:16 viral shorts, 180° shutter-angle motion blur, and 60fps/4K GPU rendering.",
   "author": {
     "name": "Roedy Rustam",
     "url": "https://github.com/roedyrustam"

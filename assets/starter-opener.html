@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cinematic Motion Engine v4.0 — Sovereign Opener Starter</title>
+  <title>Cinematic Motion Engine v5.0 — Pro Broadcast Opener</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -63,6 +63,16 @@
       transform-origin: 50% 50%;
     }
 
+    /* Viewport-Locked Camera-Synced 3D Backdrop (alive across ALL beats!) */
+    #gl {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
     #world {
       position: absolute;
       inset: -1400px;
@@ -70,9 +80,9 @@
       height: 3880px;
       transform-origin: 50% 50%;
       will-change: transform, filter;
+      z-index: 2;
     }
 
-    /* Surface Layer 1: Architectural Coordinate Hairline Grid */
     #world-grid {
       position: absolute;
       inset: 0;
@@ -80,16 +90,6 @@
         linear-gradient(to right, var(--cme-grid) 1px, transparent 1px),
         linear-gradient(to bottom, var(--cme-grid) 1px, transparent 1px);
       background-size: 120px 120px;
-      pointer-events: none;
-    }
-
-    /* Surface Layer 2: Three.js Speed-Ramped Particle Lattice */
-    #gl {
-      position: absolute;
-      left: 1400px;
-      top: 1400px;
-      width: 1920px;
-      height: 1080px;
       pointer-events: none;
     }
 
@@ -139,11 +139,31 @@
 
     .body-claim {
       font-family: var(--font-display);
-      font-size: 52px;
+      font-size: 48px;
       font-weight: 700;
-      line-height: 1.08;
+      line-height: 1.12;
       color: var(--cme-ink);
-      margin-top: 24px;
+      margin-top: 22px;
+    }
+
+    .stamp-badge {
+      display: inline-block;
+      margin-left: 24px;
+      padding: 8px 20px;
+      border: 3px solid var(--cme-accent);
+      color: var(--cme-accent);
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 800;
+      border-radius: 6px;
+      vertical-align: middle;
+    }
+
+    .telemetry-svg {
+      margin-top: 34px;
+      width: 1360px;
+      height: 220px;
+      overflow: visible;
     }
 
     .mask-line {
@@ -161,18 +181,28 @@
     #light-leak {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 80% 20%, rgba(255, 59, 29, 0.55), transparent 55%);
+      background: radial-gradient(circle at 80% 20%, rgba(255, 59, 29, 0.52), transparent 55%);
       mix-blend-mode: screen;
       opacity: 0;
       pointer-events: none;
+      z-index: 4;
+    }
+
+    #vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(0, 0, 0, 0.58) 100%);
+      pointer-events: none;
+      z-index: 5;
     }
 
     #grain-overlay {
       position: absolute;
       inset: 0;
       filter: url(#film-grain);
-      opacity: 0.25;
+      opacity: 0.22;
       pointer-events: none;
+      z-index: 6;
     }
   </style>
 </head>
@@ -193,41 +223,62 @@
 
   <div id="stage">
     <div class="safe" id="safe-wrap">
+      <canvas id="gl" width="1920" height="1080"></canvas>
       <div id="world">
         <div id="world-grid"></div>
-        <canvas id="gl" width="1920" height="1080"></canvas>
         <div id="dom">
           <!-- Beat 1 Landmark: Center (960, 540) -->
-          <div id="beat-1" class="landmark" style="left: 180px; top: 280px; width: 1560px;">
+          <div id="beat-1" class="landmark" style="left: 180px; top: 260px; width: 1560px;">
             <span class="world-label">[01 // KINETIC ARCHITECT]</span>
             <h1 class="hero-claim">
               <span class="mask-line"><span class="word">ZERO</span> <span class="word serif-accent">Slide</span></span>
               <span class="mask-line"><span class="word">DECK</span> <span class="word">MOTION</span></span>
             </h1>
-            <p class="body-claim">100% Frame-Deterministic Broadcast Engine</p>
+            <p class="body-claim">100% Frame-Deterministic Broadcast Studio v5.0</p>
           </div>
 
-          <!-- Beat 2 Landmark: East Sector (2580, 420) -->
-          <div id="beat-2" class="landmark" style="left: 2180px; top: 220px; width: 1480px;">
+          <!-- Beat 2 Landmark: East Sector (2920, 520) with Live Telemetry Spline & Node Flow -->
+          <div id="beat-2" class="landmark" style="left: 2180px; top: 180px; width: 1480px;">
             <span class="world-label">[02 // PHYSICAL VELOCITY]</span>
-            <div id="metric-slam" class="hero-claim" style="font-size: 196px; color: var(--cme-secondary);">60.0 FPS</div>
-            <p class="body-claim">Directional SVG Motion Blur + Speed-Ramped Shaders</p>
+            <span id="fps-stamp" class="stamp-badge">180° SHUTTER</span>
+            <div id="metric-slam" class="hero-claim" style="font-size: 188px; color: var(--cme-secondary);">60.0 FPS</div>
+            <p class="body-claim">Camera-Synced 3D + True 3-Band FFT + Optical Blur</p>
+            <svg class="telemetry-svg" viewBox="0 0 1360 220">
+              <defs>
+                <linearGradient id="splineGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D4FF33" stop-opacity="0.38" />
+                  <stop offset="100%" stop-color="#D4FF33" stop-opacity="0.0" />
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="190" x2="1360" y2="190" stroke="rgba(244,239,230,0.22)" stroke-width="2" />
+              <path id="spline-area"
+                d="M 0 170 C 180 155, 290 120, 460 112 C 640 102, 760 46, 980 38 C 1140 32, 1260 18, 1360 12 L 1360 190 L 0 190 Z"
+                fill="url(#splineGrad)" />
+              <path id="spline-stroke"
+                d="M 0 170 C 180 155, 290 120, 460 112 C 640 102, 760 46, 980 38 C 1140 32, 1260 18, 1360 12"
+                fill="none" stroke="#D4FF33" stroke-width="6" stroke-linecap="round" />
+              <g id="spline-packet">
+                <circle r="14" fill="#FF3B1D" opacity="0.35" />
+                <circle r="7" fill="#F4EFE6" />
+              </g>
+            </svg>
           </div>
 
-          <!-- Beat 3 Landmark: South-West Sector (420, 1740) -->
+          <!-- Beat 3 Landmark: South-West Sector (910, 1780) -->
           <div id="beat-3" class="landmark" style="left: 120px; top: 1480px; width: 1580px;">
             <span class="world-label">[03 // SOVEREIGN CRAFT]</span>
             <h2 class="hero-claim">
               <span class="mask-line"><span class="word">BUILT</span> <span class="word">IN</span> <span
                   class="word serif-accent">Pure</span> <span class="word">CODE.</span></span>
             </h2>
-            <p class="body-claim">Ready for 16:9, 9:16, 4K &amp; Visually Lossless Export</p>
+            <p class="body-claim">Ready for 16:9, 9:16 Shorts, 4K &amp; ProRes 4444 Alpha</p>
           </div>
         </div>
       </div>
     </div>
 
     <div id="light-leak"></div>
+    <div id="vignette"></div>
     <div id="grain-overlay"></div>
   </div>
 
@@ -235,7 +286,7 @@
     const DURATION = 9.0, FPS = 60;
     const BEATS = [0.35, 1.4, 2.4, 3.15, 4.3, 5.4, 6.2, 7.4, 8.85];
     const STRUCTURAL_FINGERPRINT =
-      'The Giant Desk · 3 Beats · [Hero Manifesto -> 60FPS Velocity Metric -> Sovereign Craft Proof] · Masked word cascade + 3D lattice · Whip-pan return to origin';
+      'The Giant Desk v5 · 3 Beats · [Hero Manifesto -> 60FPS Telemetry Spline -> Sovereign Craft Proof] · Camera-synced 3D lattice + chromatic slam · Whip-pan return to origin';
 
     const stageCfg = window.CME
       ? CME.initStage({ defaultRatio: '16x9', defaultTheme: null })
@@ -248,45 +299,55 @@
       : (t) => t;
     const sampleAudio = window.CME ? (t) => CME.sampleAudio(t) : () => ({ bass: 0.2, mid: 0.1, high: 0.1, onset: 0 });
 
-    // Three.js Deterministic Lattice inside #world (Reference 1920x1080 origin)
+    // Camera-Synced Three.js Scene (spans all beats via CME.syncThreeCamera)
     const canvas = document.getElementById('gl');
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     renderer.setSize(1920, 1080, false);
     renderer.setPixelRatio(1);
     const scene = new THREE.Scene();
-    const camera3D = new THREE.PerspectiveCamera(50, 1920 / 1080, 0.1, 100);
+    const camera3D = new THREE.PerspectiveCamera(50, 1920 / 1080, 0.1, 140);
     camera3D.position.z = 12;
 
     const geo = new THREE.IcosahedronGeometry(3.4, 2);
     const mat = new THREE.MeshBasicMaterial({ color: 0xff3b1d, wireframe: true, transparent: true, opacity: 0.28 });
     const wireMesh = new THREE.Mesh(geo, mat);
+    wireMesh.position.set(3.2, 0.4, -2);
     scene.add(wireMesh);
 
+    const ringGeo = new THREE.TorusGeometry(4.8, 0.04, 16, 100);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xd4ff33, transparent: true, opacity: 0.24 });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.position.set(10.5, 0.2, -3);
+    scene.add(ringMesh);
+
     const pGeo = new THREE.BufferGeometry();
-    const pCount = 240;
+    const pCount = 340;
     const pPos = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount * 3; i += 3) {
-      pPos[i] = (rand() - 0.5) * 28;
-      pPos[i + 1] = (rand() - 0.5) * 16;
-      pPos[i + 2] = (rand() - 0.5) * 12;
+      pPos[i] = (rand() - 0.35) * 44;
+      pPos[i + 1] = (rand() - 0.55) * 28;
+      pPos[i + 2] = (rand() - 0.5) * 14 - 2;
     }
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-    const pMat = new THREE.PointsMaterial({ color: 0xd4ff33, size: 0.09 });
+    const pMat = new THREE.PointsMaterial({ color: 0xd4ff33, size: 0.1 });
     const points = new THREE.Points(pGeo, pMat);
     scene.add(points);
+
+    const camera = CME.createCameraRig({ refW: 1920, refH: 1080 });
 
     function render3D(t) {
       const d = D(t);
       const audio = sampleAudio(t);
+      CME.syncThreeCamera(camera3D, camera.cam, { baseZ: 12, parallax: 0.0042, zoomStrength: 3.2 });
       wireMesh.rotation.y = d * 0.55;
       wireMesh.rotation.x = d * 0.28;
-      const s = 1 + audio.bass * 0.18;
+      const s = 1 + audio.bass * 0.2;
       wireMesh.scale.set(s, s, s);
-      points.rotation.z = -d * 0.12;
+      ringMesh.rotation.x = d * 0.42 + 0.6;
+      ringMesh.rotation.y = -d * 0.35;
+      points.rotation.z = -d * 0.08;
       renderer.render(scene, camera3D);
     }
-
-    const camera = CME.createCameraRig({ refW: 1920, refH: 1080 });
 
     const tl = gsap.timeline({
       paused: isClean,
@@ -300,16 +361,20 @@
     tl.fromTo('#beat-1 .word', { yPercent: 115 }, { yPercent: 0, duration: 0.55, stagger: 0.06, ease: 'power4.out' }, 0.1);
     camera.look(tl, 0.1, 990, 520, 1.06, 2.4, -0.8);
 
-    // Whip-Pan Transition 1 -> Beat 2 at (2920, 520) + Rolling Counter
+    // Whip-Pan Transition 1 -> Beat 2 at (2920, 520) + Rolling Counter + Telemetry Spline
     camera.into(tl, 2.65, 2920, 520, 1.22, -3.5, 0.26);
     camera.settle(tl, 2.91, 2920, 520, 1.04, 0, 0.28);
     CME.text.scaleSlam(tl, '#metric-slam', 2.92, 0.3);
     CME.text.counterRoll(tl, '#metric-slam', 2.92, { from: 12.0, to: 60.0, dur: 0.65, decimals: 1, suffix: ' FPS' });
+    CME.transitions.chromaticPulse(tl, '#metric-slam', 2.94, { dur: 0.3, peakPx: 7 });
+    CME.ui.stampPop(tl, '#fps-stamp', 3.18, { angle: -4, dur: 0.32 });
+    CME.charts.splineArea(tl, '#spline-stroke', '#spline-area', 3.12, { dur: 1.05 });
+    CME.charts.nodeFlow(tl, '#spline-packet', '#spline-stroke', 3.25, { dur: 1.8 });
     camera.shake(tl, 2.94, { dur: 0.28, ampX: 12, ampY: 10, ampRot: 0.6 });
-    camera.look(tl, 3.2, 2960, 500, 1.09, 2.3, 1.0);
+    camera.look(tl, 3.2, 2960, 500, 1.08, 2.3, 1.0);
 
     // Whip-Pan Transition 2 -> Beat 3 at (910, 1780) + Light Leak Flash
-    tl.fromTo('#light-leak', { opacity: 0 }, { opacity: 0.85, duration: 0.18, yoyo: true, repeat: 1 }, 5.65);
+    CME.transitions.flashCut(tl, '#light-leak', 5.65, { dur: 0.32, peakOpacity: 0.82 });
     camera.into(tl, 5.65, 910, 1780, 1.24, 4.0, 0.26);
     camera.settle(tl, 5.91, 910, 1780, 1.02, 0, 0.28);
     tl.fromTo('#beat-3 .word', { yPercent: 115 }, { yPercent: 0, duration: 0.5, stagger: 0.05, ease: 'expo.out' }, 5.95);

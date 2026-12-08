@@ -109,6 +109,7 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
   let minContrast = Infinity;
   let visibleTextNodes = 0;
   const distinctFontBuckets = new Set();
+  const visibleTextBoxes = [];
 
   let node;
   while ((node = walker.nextNode())) {
@@ -133,6 +134,10 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
     if (!inViewport) continue;
 
     visibleTextNodes++;
+    const blockOwner = el.closest('h1,h2,h3,p,div,li,span.world-label') || el;
+    if (!visibleTextBoxes.some((b) => b.owner === blockOwner)) {
+      visibleTextBoxes.push({ owner: blockOwner, text: text.slice(0, 18), l: relLeft, r: relRight, t: relTop, b: relBottom });
+    }
     const rawFontPx = parseFloat(style.fontSize) || 30;
     const effectiveFontPx = rawFontPx;
     if (effectiveFontPx < minFontPx) minFontPx = effectiveFontPx;
@@ -160,6 +165,22 @@ function evaluateBeatTelemetry(timeSec, stageW, stageH) {
 
     if (!isMovingFast && (relLeft < -24 || relRight > stageW + 24 || relTop < -24 || relBottom > stageH + 24)) {
       warnings.push(`Safe-Zone Clipping Warning: "${text.slice(0, 20)}" extends outside stage at t=${timeSec.toFixed(2)}s`);
+    }
+  }
+
+  // v5.0 Bounding-Box Text Overlap Collision Detection (between distinct non-nested text containers)
+  for (let i = 0; i < visibleTextBoxes.length; i++) {
+    for (let j = i + 1; j < visibleTextBoxes.length; j++) {
+      const a = visibleTextBoxes[i];
+      const b = visibleTextBoxes[j];
+      if (a.owner.contains(b.owner) || b.owner.contains(a.owner)) continue;
+      const ix = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l));
+      const iy = Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+      const interArea = ix * iy;
+      const minArea = Math.min((a.r - a.l) * (a.b - a.t), (b.r - b.l) * (b.b - b.t));
+      if (minArea > 100 && interArea / minArea > 0.25) {
+        warnings.push(`Text Overlap Warning: "${a.text}" collides with "${b.text}" at t=${timeSec.toFixed(2)}s`);
+      }
     }
   }
 

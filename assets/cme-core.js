@@ -1,20 +1,20 @@
 /**
- * Cinematic Motion Engine v4.0 (Modular Broadcast Motion Studio) — Universal Deterministic Runtime SDK (cme-core.js)
+ * Cinematic Motion Engine v5.0 (Pro Broadcast Motion Graphics & Animated Short Studio) — Universal Deterministic Runtime SDK (cme-core.js)
  * Author: Roedy Rustam
  * License: MIT
  *
  * Provides:
  *   1. 100% frame-deterministic math primitives: Mulberry32 PRNG, monotonic Speed-Ramp integral D(t), damped trauma shake
  *   2. 12 Curated Broadcast Style Direction palettes + CSS custom property bridge (--cme-bg, --cme-ink, --cme-accent, etc.)
- *   3. Multi-Aspect Ratio Stage & Studio HUD controller (16:9, 9:16, 1:1, 4:5, ?clean=1, ?debug=1, ?studio=1, safe-zone guides)
- *   4. Physical #world Camera Rig (into, settle, look, home, camTo, camThrough) + Directional SVG <feGaussianBlur> pool
- *   5. Complete 8 Canonical Text Entrances + 5 Canonical Exits + 3 Phrase Accretion primitives + Tabular Counter Roll + SVG Stroke Draw
- *   6. Whisper AI word-level karaoke timeline engine + 10-Viseme syllable mouth sequencer (Indonesian & English phonetics)
- *   7. Articulated SVG Character Joint Rig J(el, tx, ty), parametric walk/idle/talk cycles & blink controller
- *   8. Deterministic Analytical Spring Solver (underdamped, critically damped, overdamped)
- *   9. Broadcast Data Telemetry Primitives (animated bar meter, radial ring gauge, isometric packet flow)
+ *   3. Multi-Aspect Ratio Stage & Studio HUD controller (16:9, 9:16, 1:1, 4:5, ?clean=1, ?studio=1, Broadcast/TikTok/Reels/Shorts safe-zones)
+ *   4. Physical #world Camera Rig (into, settle, look, home, camTo, camThrough), 2.5D Multi-Plane Parallax & Three.js Camera Sync
+ *   5. Complete 8 Canonical Text Entrances + 5 Canonical Exits + 3 Phrase Accretions + Tabular Counter Roll + SVG Stroke Draw
+ *   6. Whisper AI word-level karaoke + Viral Short-Form Chunked Captions + 10-Viseme Layered Vector Mouth Sequencer
+ *   7. Pro 2D Character Rigging: J(el, tx, ty), 2-Bone Analytical IK (solveIK), Eye Look-At, Squash & Stretch, Anticipation & Follow-Through
+ *   8. Cinematic Scene Transitions (shapeWipe, irisWipe, flashCut, chromaticPulse)
+ *   9. Broadcast Data & Motion Graphics Library (ringGauge, barFill, splineArea, nodeFlow, calloutLine, bentoCardTilt, stampPop)
  *  10. Timeline-locked <video> clip() synchronization & WebGPU / WebGL2 Shader Uniform Helpers
- *  11. Standardized window.OPENER v4.0 headless frame-capture contract
+ *  11. Standardized window.OPENER v5.0 headless frame-capture contract
  *
  * Non-Degradation Invariant: Zero Math.random(), Date.now(), performance.now(), or CSS @keyframes in render loops.
  */
@@ -161,124 +161,356 @@
 
   const THEMES = {
     'swiss-grid': {
-      bg: '#F4EFE6',
+      name: 'Kinetic Swiss Grid',
+      bg: '#EFECE4',
+      bgAlt: '#E6E1D5',
       surface: '#FFFFFF',
+      surfaceGlass: 'rgba(255, 255, 255, 0.85)',
       ink: '#0B0D12',
-      muted: '#525866',
-      accent: '#FF3B1D',
-      secondary: '#2563EB',
+      muted: '#4B5260',
+      accent: '#FF3300',
+      secondary: '#0047FF',
       highlight: '#FFE14D',
-      grid: 'rgba(11, 13, 18, 0.09)'
+      grid: 'rgba(11, 13, 18, 0.11)',
+      border: 'rgba(11, 13, 18, 0.22)',
+      glow: 'rgba(255, 51, 0, 0.16)',
+      radius: '2px',
+      shadow: '0 8px 24px rgba(11, 13, 18, 0.08)',
+      fontDisplay: "'Syne', 'Plus Jakarta Sans', sans-serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'swiss-matte',
+      motion: { stiffness: 180, damping: 22, steppedFps: 0 }
     },
     'kartun-kolase': {
-      bg: '#EAE2D3',
-      surface: '#FFFFFF',
-      ink: '#141413',
+      name: 'Tactile Paper Cutout',
+      bg: '#E8DFCE',
+      bgAlt: '#DDD1BC',
+      surface: '#FFFDF8',
+      surfaceGlass: 'rgba(255, 253, 248, 0.92)',
+      ink: '#161513',
       muted: '#57534E',
-      accent: '#D92B2B',
+      accent: '#DC2626',
       secondary: '#1B4DFF',
       highlight: '#FFDF38',
-      grid: 'rgba(20, 20, 19, 0.15)'
+      grid: 'rgba(22, 21, 19, 0.16)',
+      border: '#161513',
+      glow: 'rgba(255, 223, 56, 0.35)',
+      radius: '2px',
+      shadow: '8px 10px 0 #161513',
+      fontDisplay: "'Fraunces', serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'paper-halftone',
+      motion: { stiffness: 210, damping: 18, steppedFps: 12 }
     },
     'jurnalisme-visual': {
-      bg: '#F4EFE6',
+      name: 'Vox Archival Documentary',
+      bg: '#F6F0E4',
+      bgAlt: '#ECE3D2',
       surface: '#FFFDF9',
-      ink: '#111318',
+      surfaceGlass: 'rgba(255, 253, 249, 0.9)',
+      ink: '#121419',
       muted: '#4B5563',
-      accent: '#D92B2B',
-      secondary: '#1D4ED8',
-      highlight: '#FFE14D',
-      grid: 'rgba(17, 19, 24, 0.07)'
+      accent: '#C81E1E',
+      secondary: '#1E40AF',
+      highlight: '#FFE042',
+      grid: 'rgba(18, 20, 25, 0.07)',
+      border: 'rgba(18, 20, 25, 0.2)',
+      glow: 'rgba(255, 224, 66, 0.3)',
+      radius: '3px',
+      shadow: '4px 6px 0 rgba(18, 20, 25, 0.85)',
+      fontDisplay: "'Instrument Serif', Georgia, serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'newsprint',
+      motion: { stiffness: 150, damping: 20, steppedFps: 0 }
     },
     'katalog-putih': {
-      bg: '#F8F9FA',
+      name: 'Industrial Studio Cyclorama',
+      bg: '#F5F7FA',
+      bgAlt: '#E9EEF5',
       surface: '#FFFFFF',
-      ink: '#0F141C',
+      surfaceGlass: 'rgba(255, 255, 255, 0.82)',
+      ink: '#0D1117',
       muted: '#475569',
-      accent: '#FF4F18',
-      secondary: '#1D4ED8',
+      accent: '#FF4500',
+      secondary: '#2563EB',
       highlight: '#DCFCE7',
-      grid: 'rgba(15, 20, 28, 0.08)'
+      grid: 'rgba(13, 17, 23, 0.06)',
+      border: 'rgba(13, 17, 23, 0.14)',
+      glow: 'rgba(37, 99, 235, 0.14)',
+      radius: '12px',
+      shadow: '0 20px 44px rgba(13, 17, 23, 0.09)',
+      fontDisplay: "'Space Grotesk', 'Plus Jakarta Sans', sans-serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'studio-vignette',
+      motion: { stiffness: 140, damping: 18, steppedFps: 0 }
     },
     'sketsa-vintage': {
-      bg: '#0D2238',
-      surface: '#132F4C',
-      ink: '#F4EFE6',
+      name: 'Cyanotype Patent Blueprint',
+      bg: '#091D34',
+      bgAlt: '#0E2948',
+      surface: '#113052',
+      surfaceGlass: 'rgba(17, 48, 82, 0.78)',
+      ink: '#F2EEE4',
       muted: '#93C5FD',
       accent: '#38BDF8',
       secondary: '#FBBF24',
       highlight: 'rgba(56, 189, 248, 0.25)',
-      grid: 'rgba(56, 189, 248, 0.14)'
+      grid: 'rgba(56, 189, 248, 0.15)',
+      border: 'rgba(242, 238, 228, 0.35)',
+      glow: 'rgba(56, 189, 248, 0.24)',
+      radius: '2px',
+      shadow: '0 10px 28px rgba(4, 12, 24, 0.45)',
+      fontDisplay: "'Instrument Serif', Georgia, serif",
+      fontBody: "'Caveat', cursive",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'blueprint-grain',
+      motion: { stiffness: 130, damping: 16, steppedFps: 15 }
     },
     'kartun-panggung': {
-      bg: '#8ECAE6',
-      surface: '#FFF8E7',
-      ink: '#1D3557',
-      muted: '#457B9D',
+      name: 'Cel-Shaded Living 2.5D Stage',
+      bg: '#7EC8E3',
+      bgAlt: '#FFE5B4',
+      surface: '#FFF9EC',
+      surfaceGlass: 'rgba(255, 249, 236, 0.92)',
+      ink: '#162C46',
+      muted: '#3D6B8E',
       accent: '#E63946',
       secondary: '#FFB703',
       highlight: '#FFE5B4',
-      grid: 'rgba(29, 53, 87, 0.05)'
+      grid: 'rgba(22, 44, 70, 0.05)',
+      border: '#162C46',
+      glow: 'rgba(255, 183, 3, 0.38)',
+      radius: '14px',
+      shadow: '0 10px 24px rgba(22, 44, 70, 0.18)',
+      fontDisplay: "'Plus Jakarta Sans', sans-serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'sun-haze',
+      motion: { stiffness: 190, damping: 13, steppedFps: 0 }
     },
     'bauhaus-geo': {
-      bg: '#F3EAD8',
-      surface: '#FFFFFF',
-      ink: '#121316',
+      name: 'Bauhaus Constructivist Print',
+      bg: '#F2E7D3',
+      bgAlt: '#E7D8BE',
+      surface: '#FFFDF7',
+      surfaceGlass: 'rgba(255, 253, 247, 0.9)',
+      ink: '#111215',
       muted: '#52525B',
-      accent: '#E63926',
-      secondary: '#1D4ED8',
-      highlight: '#FACC15',
-      grid: 'rgba(18, 19, 22, 0.08)'
+      accent: '#E02E24',
+      secondary: '#1746D1',
+      highlight: '#F5B700',
+      grid: 'rgba(17, 18, 21, 0.09)',
+      border: '#111215',
+      glow: 'rgba(224, 46, 36, 0.2)',
+      radius: '0px',
+      shadow: '6px 6px 0 #111215',
+      fontDisplay: "'Syne', sans-serif",
+      fontBody: "'Space Grotesk', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'linen-grain',
+      motion: { stiffness: 220, damping: 24, steppedFps: 0 }
     },
     'brutalist-telemetry': {
-      bg: '#090B0E',
-      surface: '#12161F',
+      name: 'Obsidian Phosphor Terminal',
+      bg: '#07090C',
+      bgAlt: '#0E1219',
+      surface: '#11151E',
+      surfaceGlass: 'rgba(17, 21, 30, 0.85)',
       ink: '#F4EFE6',
       muted: '#94A3B8',
       accent: '#D4FF33',
       secondary: '#FF5500',
       highlight: 'rgba(212, 255, 51, 0.22)',
-      grid: 'rgba(212, 255, 51, 0.09)'
+      grid: 'rgba(212, 255, 51, 0.09)',
+      border: 'rgba(212, 255, 51, 0.35)',
+      glow: 'rgba(212, 255, 51, 0.28)',
+      radius: '0px',
+      shadow: '0 0 24px rgba(212, 255, 51, 0.14)',
+      fontDisplay: "'JetBrains Mono', monospace",
+      fontBody: "'Space Grotesk', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'crt-scanline',
+      motion: { stiffness: 260, damping: 22, steppedFps: 0 }
     },
     'editorial-film': {
-      bg: '#120E0C',
-      surface: '#1C1613',
+      name: '35mm Kodak Halation Cinema',
+      bg: '#100C0A',
+      bgAlt: '#241510',
+      surface: '#1A1411',
+      surfaceGlass: 'rgba(26, 20, 17, 0.78)',
       ink: '#F5ECE0',
-      muted: '#A89F91',
+      muted: '#B5A898',
       accent: '#FF5A28',
-      secondary: '#D6C7B2',
-      highlight: 'rgba(255, 90, 40, 0.24)',
-      grid: 'rgba(245, 236, 224, 0.06)'
+      secondary: '#E2C9A8',
+      highlight: 'rgba(255, 90, 40, 0.26)',
+      grid: 'rgba(245, 236, 224, 0.06)',
+      border: 'rgba(245, 236, 224, 0.22)',
+      glow: 'rgba(255, 90, 40, 0.42)',
+      radius: '4px',
+      shadow: '0 24px 48px rgba(0, 0, 0, 0.6)',
+      fontDisplay: "'Instrument Serif', Georgia, serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'film-halation',
+      motion: { stiffness: 95, damping: 18, steppedFps: 0 }
     },
     'isometric-blueprint': {
-      bg: '#0B111E',
-      surface: '#131C2E',
+      name: 'Midnight CAD Data Rails',
+      bg: '#07101F',
+      bgAlt: '#0D1C36',
+      surface: '#101D34',
+      surfaceGlass: 'rgba(16, 29, 52, 0.82)',
       ink: '#E2E8F0',
       muted: '#94A3B8',
       accent: '#38BDF8',
-      secondary: '#818CF8',
-      highlight: 'rgba(56, 189, 248, 0.2)',
-      grid: 'rgba(56, 189, 248, 0.1)'
+      secondary: '#6366F1',
+      highlight: 'rgba(56, 189, 248, 0.22)',
+      grid: 'rgba(56, 189, 248, 0.12)',
+      border: 'rgba(56, 189, 248, 0.36)',
+      glow: 'rgba(56, 189, 248, 0.32)',
+      radius: '6px',
+      shadow: '0 16px 36px rgba(4, 10, 24, 0.55)',
+      fontDisplay: "'Space Grotesk', sans-serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'iso-grid',
+      motion: { stiffness: 160, damping: 20, steppedFps: 0 }
     },
     'spatial-optics': {
-      bg: '#0B0F19',
-      surface: '#151C2C',
+      name: 'Spatial Liquid Glass 2026',
+      bg: '#080C18',
+      bgAlt: '#1A1642',
+      surface: '#141B2E',
+      surfaceGlass: 'rgba(255, 255, 255, 0.08)',
       ink: '#F8FAFC',
       muted: '#94A3B8',
       accent: '#38BDF8',
-      secondary: '#A855F7',
-      highlight: 'rgba(168, 85, 247, 0.24)',
-      grid: 'rgba(248, 250, 252, 0.07)'
+      secondary: '#C084FC',
+      highlight: 'rgba(192, 132, 252, 0.26)',
+      grid: 'rgba(248, 250, 252, 0.06)',
+      border: 'rgba(255, 255, 255, 0.28)',
+      glow: 'rgba(56, 189, 248, 0.38)',
+      radius: '18px',
+      shadow: '0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.42)',
+      fontDisplay: "'Plus Jakarta Sans', sans-serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'liquid-glass',
+      motion: { stiffness: 115, damping: 16, steppedFps: 0 }
     },
     'data-sculpture': {
-      bg: '#0E1015',
-      surface: '#181B24',
+      name: 'Kinetic 3D Data Monoliths',
+      bg: '#0A0C12',
+      bgAlt: '#141724',
+      surface: '#161A26',
+      surfaceGlass: 'rgba(22, 26, 38, 0.85)',
       ink: '#F4EFE6',
       muted: '#9CA3AF',
       accent: '#D4FF33',
       secondary: '#A855F7',
-      highlight: 'rgba(212, 255, 51, 0.2)',
-      grid: 'rgba(244, 239, 230, 0.08)'
+      highlight: 'rgba(212, 255, 51, 0.22)',
+      grid: 'rgba(244, 239, 230, 0.08)',
+      border: 'rgba(244, 239, 230, 0.18)',
+      glow: 'rgba(168, 85, 247, 0.35)',
+      radius: '8px',
+      shadow: '0 20px 44px rgba(0, 0, 0, 0.55)',
+      fontDisplay: "'Syne', sans-serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'monolith-glow',
+      motion: { stiffness: 175, damping: 17, steppedFps: 0 }
+    },
+    'risograph-zine': {
+      name: 'Risograph Indie Overprint',
+      bg: '#F7F1E5',
+      bgAlt: '#EDE4D1',
+      surface: '#FFFBF2',
+      surfaceGlass: 'rgba(255, 251, 242, 0.92)',
+      ink: '#18171C',
+      muted: '#524E5B',
+      accent: '#FF3E9D',
+      secondary: '#00A99D',
+      highlight: '#FFD43B',
+      grid: 'rgba(24, 23, 28, 0.09)',
+      border: '#18171C',
+      glow: 'rgba(255, 62, 157, 0.28)',
+      radius: '4px',
+      shadow: '6px 6px 0 #00A99D',
+      fontDisplay: "'Fraunces', serif",
+      fontBody: "'Space Grotesk', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'risograph',
+      motion: { stiffness: 200, damping: 16, steppedFps: 12 }
+    },
+    'bento-saas-pro': {
+      name: 'Linear / Stripe Keynote Pro',
+      bg: '#09090B',
+      bgAlt: '#13131A',
+      surface: '#121216',
+      surfaceGlass: 'rgba(24, 24, 30, 0.72)',
+      ink: '#FAFAFA',
+      muted: '#A1A1AA',
+      accent: '#6366F1',
+      secondary: '#22D3EE',
+      highlight: 'rgba(99, 102, 241, 0.24)',
+      grid: 'rgba(255, 255, 255, 0.05)',
+      border: 'rgba(255, 255, 255, 0.12)',
+      glow: 'rgba(99, 102, 241, 0.34)',
+      radius: '14px',
+      shadow: '0 20px 48px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
+      fontDisplay: "'Plus Jakarta Sans', sans-serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'spotlight',
+      motion: { stiffness: 150, damping: 21, steppedFps: 0 }
+    },
+    'liquid-chrome': {
+      name: 'Y3K Liquid Chrome Metallic',
+      bg: '#06070B',
+      bgAlt: '#151926',
+      surface: '#11141F',
+      surfaceGlass: 'rgba(255, 255, 255, 0.09)',
+      ink: '#F8FAFC',
+      muted: '#94A3B8',
+      accent: '#E2E8F0',
+      secondary: '#F472B6',
+      highlight: 'rgba(56, 189, 248, 0.25)',
+      grid: 'rgba(226, 232, 240, 0.07)',
+      border: 'rgba(226, 232, 240, 0.32)',
+      glow: 'rgba(244, 114, 182, 0.32)',
+      radius: '20px',
+      shadow: '0 24px 52px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.5)',
+      fontDisplay: "'Syne', sans-serif",
+      fontBody: "'Space Grotesk', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'chrome-sheen',
+      motion: { stiffness: 130, damping: 14, steppedFps: 0 }
+    },
+    'anime-cel-cinema': {
+      name: 'Golden-Hour Cel Cinema',
+      bg: '#1B2845',
+      bgAlt: '#4A2C40',
+      surface: '#243456',
+      surfaceGlass: 'rgba(36, 52, 86, 0.78)',
+      ink: '#FFF9F0',
+      muted: '#CBD5E1',
+      accent: '#FF6B4A',
+      secondary: '#FFD166',
+      highlight: 'rgba(255, 209, 102, 0.28)',
+      grid: 'rgba(255, 249, 240, 0.06)',
+      border: 'rgba(255, 209, 102, 0.45)',
+      glow: 'rgba(255, 107, 74, 0.45)',
+      radius: '12px',
+      shadow: '0 16px 36px rgba(10, 14, 28, 0.5)',
+      fontDisplay: "'Plus Jakarta Sans', sans-serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      fontMono: "'JetBrains Mono', monospace",
+      texture: 'cel-cinema',
+      motion: { stiffness: 165, damping: 15, steppedFps: 0 }
     }
   };
 
@@ -287,15 +519,86 @@
     if (!theme || typeof document === 'undefined') return null;
     const root = document.documentElement;
     root.dataset.cmeTheme = styleId;
+    root.dataset.cmeTexture = theme.texture || 'none';
     root.style.setProperty('--cme-bg', theme.bg);
+    root.style.setProperty('--cme-bg-alt', theme.bgAlt || theme.bg);
     root.style.setProperty('--cme-surface', theme.surface);
+    root.style.setProperty('--cme-surface-glass', theme.surfaceGlass || theme.surface);
     root.style.setProperty('--cme-ink', theme.ink);
     root.style.setProperty('--cme-muted', theme.muted);
     root.style.setProperty('--cme-accent', theme.accent);
     root.style.setProperty('--cme-secondary', theme.secondary);
     root.style.setProperty('--cme-highlight', theme.highlight);
     root.style.setProperty('--cme-grid', theme.grid);
+    root.style.setProperty('--cme-border', theme.border || theme.grid);
+    root.style.setProperty('--cme-glow', theme.glow || theme.highlight);
+    root.style.setProperty('--cme-radius', theme.radius || '8px');
+    root.style.setProperty('--cme-shadow', theme.shadow || 'none');
+    root.style.setProperty('--cme-font-display', theme.fontDisplay || "'Syne', sans-serif");
+    root.style.setProperty('--cme-font-body', theme.fontBody || "'Plus Jakarta Sans', sans-serif");
+    root.style.setProperty('--cme-font-mono', theme.fontMono || "'JetBrains Mono', monospace");
     return theme;
+  }
+
+  /**
+   * Deterministically mounts a style-appropriate atmospheric material overlay inside `#stage`
+   * (film halation, CRT scanlines, risograph dot grain, studio spotlight, paper texture, etc.)
+   */
+  function mountAtmosphere(styleId, stageEl = null) {
+    if (typeof document === 'undefined') return null;
+    const target = stageEl || document.getElementById('stage');
+    if (!target) return null;
+    const theme = THEMES[styleId] || THEMES[document.documentElement.dataset.cmeTheme] || THEMES['swiss-grid'];
+    let layer = target.querySelector('#cme-atmosphere-layer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'cme-atmosphere-layer';
+      layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:900;overflow:hidden;';
+      target.appendChild(layer);
+    }
+
+    const tex = theme.texture || 'none';
+    if (tex === 'crt-scanline') {
+      layer.style.background =
+        'repeating-linear-gradient(0deg, rgba(212,255,51,0.03) 0px, rgba(212,255,51,0.03) 1px, transparent 1px, transparent 4px), radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,0.45) 100%)';
+    } else if (tex === 'film-halation') {
+      layer.style.background =
+        'radial-gradient(circle at 82% 18%, rgba(255,90,40,0.22), transparent 52%), radial-gradient(circle at 50% 50%, transparent 48%, rgba(0,0,0,0.55) 100%)';
+    } else if (tex === 'liquid-glass' || tex === 'chrome-sheen') {
+      layer.style.background =
+        `radial-gradient(circle at 78% 22%, ${theme.glow}, transparent 48%), radial-gradient(circle at 18% 82%, rgba(56,189,248,0.16), transparent 46%)`;
+    } else if (tex === 'spotlight') {
+      layer.style.background =
+        `radial-gradient(ellipse 70% 45% at 50% 0%, ${theme.glow}, transparent 65%)`;
+    } else if (tex === 'paper-halftone' || tex === 'risograph') {
+      layer.style.background =
+        'radial-gradient(rgba(20,20,19,0.07) 1px, transparent 1px), radial-gradient(circle at 50% 50%, transparent 65%, rgba(20,16,10,0.08) 100%)';
+      layer.style.backgroundSize = '14px 14px, 100% 100%';
+    } else if (tex === 'cel-cinema' || tex === 'sun-haze') {
+      layer.style.background =
+        'radial-gradient(circle at 84% 16%, rgba(255,209,102,0.24), transparent 48%)';
+    } else if (tex === 'studio-vignette') {
+      layer.style.background =
+        'radial-gradient(circle at 50% 45%, transparent 58%, rgba(13,17,23,0.06) 100%)';
+    } else {
+      layer.style.background = 'none';
+    }
+    return layer;
+  }
+
+  /**
+   * Plans camera beat transition windows directly from `analyze-audio.mjs` PARA/SEG breath silences.
+   */
+  function planBeatsFromVO(PARA = [], SEG = [], { duration = 10 } = {}) {
+    if (!Array.isArray(PARA) || PARA.length === 0) {
+      return [0.2, Number((duration * 0.35).toFixed(2)), Number((duration * 0.7).toFixed(2))];
+    }
+    return PARA.map((p, idx) => {
+      if (idx === 0) return Number(Math.max(0.15, p.start).toFixed(2));
+      const prevEnd = PARA[idx - 1].end;
+      const midBreath = prevEnd + Math.max(0.08, (p.start - prevEnd) * 0.45);
+      return Number(midBreath.toFixed(2));
+    });
   }
 
   // ============================================================================
@@ -306,6 +609,7 @@
     stageSelector = '#stage',
     safeSelector = '#safe-wrap',
     defaultRatio = '16x9',
+    nativeRatio = '16x9',
     defaultTheme = null
   } = {}) {
     const params = new URLSearchParams(global.location ? global.location.search : '');
@@ -317,7 +621,9 @@
     if (themeParam) applyTheme(themeParam);
 
     const dims = calculateStageDimensions(ratio);
+    if (ratio === nativeRatio) dims.worldScale = 1.0;
     const stageEl = typeof document !== 'undefined' ? document.querySelector(stageSelector) : null;
+    if (themeParam && stageEl) mountAtmosphere(themeParam, stageEl);
     let safeEl = typeof document !== 'undefined' ? document.querySelector(safeSelector) : null;
 
     if (typeof document !== 'undefined') {
@@ -426,6 +732,14 @@
       )
       .join('');
 
+    const activeThemeId = document.documentElement.dataset.cmeTheme || 'swiss-grid';
+    const themeOptions = Object.keys(THEMES)
+      .map(
+        (id) =>
+          `<option value="${id}"${id === activeThemeId ? ' selected' : ''}>${id}</option>`
+      )
+      .join('');
+
     hud.innerHTML = `
       <button id="debug-hud-play" style="background:#FF3B1D;border:none;color:#FFF;padding:5px 12px;border-radius:4px;cursor:pointer;font-weight:700;font-family:inherit;">PAUSE</button>
       <button id="debug-hud-prev" title="Prev Frame (←)" style="background:none;border:1px solid rgba(244,239,230,0.25);color:#F4EFE6;padding:4px 8px;border-radius:4px;cursor:pointer;">◀</button>
@@ -437,6 +751,7 @@
       2
     )}s</span>
       <div style="display:flex;gap:4px;">${beatButtons}</div>
+      <select id="debug-hud-theme" title="Live Style Switcher (16 Styles)" style="background:#1A1F2B;border:1px solid rgba(244,239,230,0.25);color:#F4EFE6;padding:4px 6px;border-radius:4px;font-family:inherit;font-size:11px;cursor:pointer;">${themeOptions}</select>
       <button id="debug-hud-guides" title="Toggle Safe Zone (G)" style="background:none;border:1px solid rgba(212,255,51,0.45);color:#D4FF33;padding:4px 8px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:11px;">SAFE</button>
     `;
     document.body.appendChild(hud);
@@ -445,6 +760,13 @@
     const scrub = hud.querySelector('#debug-hud-scrub');
     const timeLabel = hud.querySelector('#debug-hud-time');
     const guidesBtn = hud.querySelector('#debug-hud-guides');
+    const themeSelect = hud.querySelector('#debug-hud-theme');
+    if (themeSelect) {
+      themeSelect.addEventListener('change', (e) => {
+        applyTheme(e.target.value);
+        mountAtmosphere(e.target.value, stageEl);
+      });
+    }
 
     const syncUi = () => {
       const t = opener.tl ? opener.tl.time() : 0;
@@ -491,9 +813,41 @@
       });
     });
 
-    const toggleGuides = () => {
+    const guideModes = ['off', 'broadcast', 'tiktok', 'shorts'];
+    let guideModeIdx = 0;
+
+    const applyGuideMode = () => {
       if (!guideOverlay) return;
-      guideOverlay.style.display = guideOverlay.style.display === 'none' ? 'block' : 'none';
+      const mode = guideModes[guideModeIdx];
+      guidesBtn.textContent = mode === 'off' ? 'SAFE' : `SAFE:${mode.toUpperCase()}`;
+      if (mode === 'off') {
+        guideOverlay.style.display = 'none';
+        return;
+      }
+      guideOverlay.style.display = 'block';
+      if (mode === 'broadcast') {
+        guideOverlay.style.left = `${dims.safeZone.minX}px`;
+        guideOverlay.style.top = `${dims.safeZone.minY}px`;
+        guideOverlay.style.width = `${dims.safeZone.maxX - dims.safeZone.minX}px`;
+        guideOverlay.style.height = `${dims.safeZone.maxY - dims.safeZone.minY}px`;
+        guideOverlay.style.borderColor = 'rgba(212,255,51,0.75)';
+        guideOverlay.innerHTML = '';
+      } else if (mode === 'tiktok' || mode === 'shorts') {
+        const rightMargin = dims.ratio === '9x16' ? 160 : 120;
+        const bottomMargin = mode === 'tiktok' ? (dims.ratio === '9x16' ? 420 : 210) : (dims.ratio === '9x16' ? 360 : 180);
+        const topMargin = dims.ratio === '9x16' ? 200 : 100;
+        guideOverlay.style.left = '48px';
+        guideOverlay.style.top = `${topMargin}px`;
+        guideOverlay.style.width = `${dims.W - 48 - rightMargin}px`;
+        guideOverlay.style.height = `${dims.H - topMargin - bottomMargin}px`;
+        guideOverlay.style.borderColor = mode === 'tiktok' ? 'rgba(255,59,92,0.85)' : 'rgba(56,189,248,0.85)';
+        guideOverlay.innerHTML = `<div style="position:absolute;top:8px;left:10px;background:rgba(0,0,0,0.75);color:#fff;font-size:16px;padding:4px 10px;border-radius:4px;">${mode.toUpperCase()} UI-FREE SAFE ZONE</div>`;
+      }
+    };
+
+    const toggleGuides = () => {
+      guideModeIdx = (guideModeIdx + 1) % guideModes.length;
+      applyGuideMode();
     };
     guidesBtn.addEventListener('click', toggleGuides);
 
@@ -983,6 +1337,282 @@
       el.style.transformOrigin = axis === 'x' ? '0% 50%' : '50% 100%';
       const prop = axis === 'x' ? 'scaleX' : 'scaleY';
       tl.fromTo(el, { [prop]: 0 }, { [prop]: fill, duration: dur, ease: 'expo.out' }, at);
+    },
+    splineArea(tl, strokeSel, fillSel, at, { dur = 1.0, ease = 'power3.inOut' } = {}) {
+      drawStroke(tl, strokeSel, at, { dur, ease });
+      const fillEl = typeof fillSel === 'string' ? document.querySelector(fillSel) : fillSel;
+      if (fillEl) {
+        tl.fromTo(
+          fillEl,
+          { clipPath: 'inset(0 100% 0 0)', autoAlpha: 0.9 },
+          { clipPath: 'inset(0 0% 0 0)', autoAlpha: 1, duration: dur, ease },
+          at
+        );
+      }
+    },
+    nodeFlow(tl, packetSel, pathSel, at, { dur = 1.1, repeat = 0 } = {}) {
+      const packet = typeof packetSel === 'string' ? document.querySelector(packetSel) : packetSel;
+      const pathEl = typeof pathSel === 'string' ? document.querySelector(pathSel) : pathSel;
+      if (!packet || !pathEl || typeof pathEl.getTotalLength !== 'function') return;
+      const totalLen = pathEl.getTotalLength();
+      const proxy = { p: 0 };
+      const updatePos = () => {
+        const pt = pathEl.getPointAtLength(Math.max(0, Math.min(totalLen, proxy.p * totalLen)));
+        packet.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+      };
+      tl.fromTo(
+        proxy,
+        { p: 0 },
+        { p: 1, duration: dur, repeat, ease: 'power1.inOut', onUpdate: updatePos },
+        at
+      );
+      tl.fromTo(packet, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12 }, at);
+    }
+  };
+
+  // ============================================================================
+  // 8B. v5.0 PRO 2D CHARACTER RIGGING (2-BONE IK, LOOK-AT, LAYERED VISEME, 12 PRINCIPLES)
+  // ============================================================================
+
+  const rig = {
+    solveIK(rootX, rootY, targetX, targetY, L1, L2, bendDir = 1) {
+      const dx = targetX - rootX;
+      const dy = targetY - rootY;
+      const rawDist = Math.hypot(dx, dy);
+      const minDist = Math.abs(L1 - L2) + 0.001;
+      const maxDist = L1 + L2 - 0.001;
+      const dist = Math.max(minDist, Math.min(maxDist, rawDist));
+
+      const baseAngle = Math.atan2(dy, dx);
+      const cosA = (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist);
+      const angleA = Math.acos(Math.max(-1, Math.min(1, cosA)));
+      const cosB = (L1 * L1 + L2 * L2 - dist * dist) / (2 * L1 * L2);
+      const angleB = Math.acos(Math.max(-1, Math.min(1, cosB)));
+
+      const theta1 = baseAngle + bendDir * angleA;
+      const theta2 = bendDir * (angleB - Math.PI);
+
+      const elbowX = rootX + Math.cos(theta1) * L1;
+      const elbowY = rootY + Math.sin(theta1) * L1;
+      const endX = elbowX + Math.cos(theta1 + theta2) * L2;
+      const endY = elbowY + Math.sin(theta1 + theta2) * L2;
+
+      return {
+        angle1: (theta1 * 180) / Math.PI - 90,
+        angle2: (theta2 * 180) / Math.PI,
+        elbowX,
+        elbowY,
+        endX,
+        endY
+      };
+    },
+
+    lookAt(pupilSelectorOrEl, dx = 0, dy = 0, maxRadius = 4.5) {
+      const els =
+        typeof pupilSelectorOrEl === 'string'
+          ? [...document.querySelectorAll(pupilSelectorOrEl)]
+          : [pupilSelectorOrEl].filter(Boolean);
+      const dist = Math.hypot(dx, dy);
+      const scale = dist > maxRadius ? maxRadius / dist : 1;
+      const ox = (dx * scale).toFixed(2);
+      const oy = (dy * scale).toFixed(2);
+      els.forEach((el) => el.setAttribute('transform', `translate(${ox}, ${oy})`));
+    },
+
+    renderVisemeMouth(mouthSelectorOrEl, visemeKey = 'REST', { baseWidth = 28, baseOpen = 30 } = {}) {
+      const container = typeof mouthSelectorOrEl === 'string' ? document.querySelector(mouthSelectorOrEl) : mouthSelectorOrEl;
+      if (!container) return;
+      const tag = container.tagName ? container.tagName.toLowerCase() : '';
+      if (tag === 'path' || tag === 'ellipse') {
+        applyVisemeAt(container, visemeKey, { baseWidth, baseOpen });
+        return;
+      }
+      const shape = VISEME_MAP[visemeKey] || VISEME_MAP.REST;
+      const hw = +(baseWidth * shape.width).toFixed(1);
+      const openY = +(baseOpen * shape.open).toFixed(1);
+      const cavity = container.querySelector('.viseme-cavity');
+      const teeth = container.querySelector('.viseme-teeth');
+      const tongue = container.querySelector('.viseme-tongue');
+
+      if (cavity) {
+        if (openY < 4) {
+          cavity.setAttribute('d', `M ${-hw} 0 Q 0 ${(openY + 3).toFixed(1)} ${hw} 0 Q 0 ${(openY + 1).toFixed(1)} ${-hw} 0 Z`);
+        } else {
+          cavity.setAttribute('d', `M ${-hw} 0 Q 0 ${(-openY * 0.22).toFixed(1)} ${hw} 0 Q 0 ${(openY * 1.15).toFixed(1)} ${-hw} 0 Z`);
+        }
+      }
+      if (teeth) {
+        teeth.style.display = openY > 6 ? 'block' : 'none';
+        teeth.setAttribute('x', (-hw * 0.72).toFixed(1));
+        teeth.setAttribute('y', (-openY * 0.08).toFixed(1));
+        teeth.setAttribute('width', (hw * 1.44).toFixed(1));
+        teeth.setAttribute('height', Math.min(7.5, openY * 0.34).toFixed(1));
+      }
+      if (tongue) {
+        tongue.style.display = openY > 11 ? 'block' : 'none';
+        tongue.setAttribute('cx', '0');
+        tongue.setAttribute('cy', (openY * 0.62).toFixed(1));
+        tongue.setAttribute('rx', (hw * 0.56).toFixed(1));
+        tongue.setAttribute('ry', Math.min(7, openY * 0.28).toFixed(1));
+      }
+    }
+  };
+
+  const physics = {
+    followThrough(t, driverFn, { lag = 0.09, amp = 1.0, freq = 6.5, damping = 4.2 } = {}) {
+      const delayed = driverFn(Math.max(0, t - lag));
+      const prev = driverFn(Math.max(0, t - lag - 0.03));
+      const vel = (delayed - prev) / 0.03;
+      const ring = Math.sin(t * freq * Math.PI * 2) * Math.exp(-Math.min(1.5, Math.abs(vel) * 0.01) * damping) * 0.08;
+      return (delayed + vel * 0.025 + ring) * amp;
+    }
+  };
+
+  const anim = {
+    squashStretch(tl, selectorOrEl, at, { sx = 1.18, sy = 0.84, dur = 0.28 } = {}) {
+      tl.to(selectorOrEl, { scaleX: sx, scaleY: sy, duration: dur * 0.36, ease: 'power2.out' }, at);
+      tl.to(selectorOrEl, { scaleX: 1, scaleY: 1, duration: dur * 0.64, ease: 'elastic.out(1, 0.45)' }, at + dur * 0.36);
+    },
+    anticipate(tl, selectorOrEl, at, { pullX = 0, pullY = 18, targetX = 0, targetY = -40, dur = 0.45 } = {}) {
+      tl.to(selectorOrEl, { x: pullX, y: pullY, scaleX: 1.08, scaleY: 0.92, duration: dur * 0.3, ease: 'power2.in' }, at);
+      tl.to(selectorOrEl, { x: targetX, y: targetY, scaleX: 0.94, scaleY: 1.08, duration: dur * 0.45, ease: 'expo.out' }, at + dur * 0.3);
+      tl.to(selectorOrEl, { scaleX: 1, scaleY: 1, duration: dur * 0.25, ease: 'power2.out' }, at + dur * 0.75);
+    },
+    bounceLand(tl, selectorOrEl, at, { dropY = -120, dur = 0.52 } = {}) {
+      tl.fromTo(selectorOrEl, { y: dropY, autoAlpha: 0, scaleY: 1.15, scaleX: 0.9 }, { y: 0, autoAlpha: 1, scaleY: 0.85, scaleX: 1.16, duration: dur * 0.45, ease: 'power3.in' }, at);
+      tl.to(selectorOrEl, { scaleY: 1.05, scaleX: 0.96, duration: dur * 0.22, ease: 'power2.out' }, at + dur * 0.45);
+      tl.to(selectorOrEl, { scaleY: 1, scaleX: 1, duration: dur * 0.33, ease: 'elastic.out(1, 0.5)' }, at + dur * 0.67);
+    }
+  };
+
+  // ============================================================================
+  // 8C. v5.0 2.5D PARALLAX, THREE.JS CAMERA SYNC, TRANSITIONS & PRO MOTION UI
+  // ============================================================================
+
+  function createParallaxRig(layerSpecs = []) {
+    const layers = layerSpecs
+      .map((spec) => ({
+        el: typeof spec.selector === 'string' ? document.querySelector(spec.selector) : spec.el,
+        depth: spec.depth ?? 1.0,
+        baseX: spec.baseX || 0,
+        baseY: spec.baseY || 0
+      }))
+      .filter((l) => l.el);
+
+    return {
+      update(cam) {
+        const cx = (cam.x || 0) + (cam.shakeX || 0);
+        const cy = (cam.y || 0) + (cam.shakeY || 0);
+        const cz = cam.z || 1;
+        layers.forEach((l) => {
+          const px = l.baseX + cx * l.depth;
+          const py = l.baseY + cy * l.depth;
+          const pz = 1 + (cz - 1) * Math.max(0.25, l.depth);
+          l.el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) scale(${pz.toFixed(4)})`;
+        });
+      }
+    };
+  }
+
+  function syncThreeCamera(camera3D, cam, { baseZ = 12, parallax = 0.0045, zoomStrength = 3.5 } = {}) {
+    if (!camera3D || !cam) return;
+    const tx = (cam.x || 0) + (cam.shakeX || 0);
+    const ty = (cam.y || 0) + (cam.shakeY || 0);
+    const z = cam.z || 1;
+    const rot = ((cam.rot || 0) + (cam.shakeRot || 0)) * (Math.PI / 180);
+    camera3D.position.x = -tx * parallax;
+    camera3D.position.y = ty * parallax;
+    camera3D.position.z = Math.max(3.5, baseZ - (z - 1) * zoomStrength);
+    camera3D.rotation.z = -rot * 0.45;
+  }
+
+  const transitions = {
+    shapeWipe(tl, overlaySel, at, { dur = 0.48, dir = 'left' } = {}) {
+      const el = typeof overlaySel === 'string' ? document.querySelector(overlaySel) : overlaySel;
+      if (!el) return;
+      const inClip = dir === 'left' ? 'inset(0 100% 0 0)' : dir === 'right' ? 'inset(0 0 0 100%)' : 'inset(100% 0 0 0)';
+      const outClip = dir === 'left' ? 'inset(0 0 0 100%)' : dir === 'right' ? 'inset(0 100% 0 0)' : 'inset(0 0 100% 0)';
+      tl.fromTo(el, { clipPath: inClip, autoAlpha: 1 }, { clipPath: 'inset(0 0% 0 0%)', duration: dur * 0.48, ease: 'expo.inOut' }, at);
+      tl.to(el, { clipPath: outClip, duration: dur * 0.52, ease: 'expo.inOut' }, at + dur * 0.48);
+    },
+    irisWipe(tl, overlaySel, at, { dur = 0.55, cx = '50%', cy = '50%', open = true } = {}) {
+      const el = typeof overlaySel === 'string' ? document.querySelector(overlaySel) : overlaySel;
+      if (!el) return;
+      const fromClip = open ? `circle(0% at ${cx} ${cy})` : `circle(150% at ${cx} ${cy})`;
+      const toClip = open ? `circle(150% at ${cx} ${cy})` : `circle(0% at ${cx} ${cy})`;
+      tl.fromTo(el, { clipPath: fromClip }, { clipPath: toClip, duration: dur, ease: 'expo.inOut' }, at);
+    },
+    flashCut(tl, flashSel, at, { dur = 0.24, peakOpacity = 0.85 } = {}) {
+      tl.fromTo(flashSel, { opacity: 0 }, { opacity: peakOpacity, duration: dur * 0.45, ease: 'power2.out' }, at);
+      tl.to(flashSel, { opacity: 0, duration: dur * 0.55, ease: 'power3.in' }, at + dur * 0.45);
+    },
+    chromaticPulse(tl, targetSel, at, { dur = 0.26, peakPx = 6 } = {}) {
+      const el = typeof targetSel === 'string' ? document.querySelector(targetSel) : targetSel;
+      if (!el) return;
+      const proxy = { p: 0 };
+      const apply = () => {
+        const px = proxy.p.toFixed(1);
+        el.style.textShadow = proxy.p > 0.2 ? `${px}px 0 rgba(255,40,40,0.75), -${px}px 0 rgba(40,220,255,0.75)` : 'none';
+      };
+      tl.fromTo(proxy, { p: 0 }, { p: peakPx, duration: dur * 0.35, ease: 'power2.out', onUpdate: apply }, at);
+      tl.to(proxy, { p: 0, duration: dur * 0.65, ease: 'expo.out', onUpdate: apply }, at + dur * 0.35);
+    }
+  };
+
+  const ui = {
+    calloutLine(tl, lineSel, dotSel, labelSel, at, { dur = 0.48 } = {}) {
+      tl.fromTo(dotSel, { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.2, ease: 'back.out(2.2)' }, at);
+      drawStroke(tl, lineSel, at + 0.08, { dur: dur * 0.72, ease: 'expo.out' });
+      tl.fromTo(labelSel, { x: -24, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: dur * 0.55, ease: 'power3.out' }, at + dur * 0.42);
+    },
+    bentoCardTilt(tl, cardSel, at, { fromY = 64, rotX = 14, rotY = -10, dur = 0.65 } = {}) {
+      tl.fromTo(
+        cardSel,
+        { y: fromY, rotationX: rotX, rotationY: rotY, scale: 0.92, autoAlpha: 0, transformPerspective: 1200 },
+        { y: 0, rotationX: 0, rotationY: 0, scale: 1, autoAlpha: 1, duration: dur, ease: 'expo.out' },
+        at
+      );
+    },
+    stampPop(tl, elSel, at, { angle = -6, dur = 0.32 } = {}) {
+      tl.fromTo(
+        elSel,
+        { scale: 2.3, rotation: angle * 2.5, autoAlpha: 0 },
+        { scale: 1, rotation: angle, autoAlpha: 1, duration: dur, ease: 'back.out(1.7)' },
+        at
+      );
+    },
+    viralCaptions(tl, containerSel, wordsData = [], { chunkSize = 3, accentColor = 'var(--cme-secondary, #D4FF33)', normalColor = 'var(--cme-ink, #F4EFE6)' } = {}) {
+      const container = typeof containerSel === 'string' ? document.querySelector(containerSel) : containerSel;
+      if (!container || !wordsData || !wordsData.length) return [];
+      const chunks = [];
+      for (let i = 0; i < wordsData.length; i += chunkSize) {
+        chunks.push(wordsData.slice(i, i + chunkSize));
+      }
+      container.innerHTML = '';
+      const chunkEls = chunks.map((chunk, cIdx) => {
+        const div = document.createElement('div');
+        div.className = 'viral-caption-chunk';
+        div.style.cssText = 'position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;opacity:0;visibility:hidden;';
+        div.innerHTML = chunk
+          .map((w, wIdx) => `<span class="vc-word" data-c="${cIdx}" data-w="${wIdx}" style="display:inline-block;color:${normalColor};transform-origin:50% 80%;">${w.word}</span>`)
+          .join('');
+        container.appendChild(div);
+
+        const cStart = chunk[0].start;
+        const cEnd = chunk[chunk.length - 1].end || cStart + 0.9;
+        tl.fromTo(div, { autoAlpha: 0, scale: 0.88, y: 20 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.14, ease: 'back.out(1.8)' }, cStart);
+        tl.to(div, { autoAlpha: 0, y: -14, duration: 0.12, ease: 'power2.in' }, cEnd + 0.05);
+
+        const spans = [...div.querySelectorAll('.vc-word')];
+        chunk.forEach((w, wIdx) => {
+          const span = spans[wIdx];
+          const wDur = Math.max(0.1, (w.end || w.start + 0.3) - w.start);
+          tl.to(span, { color: accentColor, scale: 1.18, duration: 0.07, ease: 'power2.out' }, w.start);
+          tl.to(span, { color: normalColor, scale: 1.0, duration: Math.min(0.16, wDur * 0.5), ease: 'power2.inOut' }, w.start + Math.max(0.08, wDur * 0.65));
+        });
+        return div;
+      });
+      return chunkEls;
     }
   };
 
@@ -1102,7 +1732,7 @@
   };
 
   global.CME = {
-    version: '4.0.0',
+    version: '6.0.0',
     author: 'Roedy Rustam',
     mulberry32,
     createSpeedRampTable,
@@ -1111,10 +1741,15 @@
     sampleTraumaShake,
     calculateStageDimensions,
     THEMES,
+    THEME_IDS: Object.keys(THEMES),
     applyTheme,
+    mountAtmosphere,
+    planBeatsFromVO,
     initStage,
     mountStudioHUD,
     createCameraRig,
+    createParallaxRig,
+    syncThreeCamera,
     text,
     drawStroke,
     syncWhisperTimeline,
@@ -1124,7 +1759,12 @@
     applyVisemeAt,
     J,
     updateWalkCycle,
+    rig,
+    physics,
+    anim,
+    transitions,
     charts,
+    ui,
     createClipRegistry,
     SHADERS
   };
