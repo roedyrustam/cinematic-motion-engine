@@ -24,6 +24,23 @@ import { pathToFileURL } from 'node:url';
 import { launchBrowser } from './lib/browser.mjs';
 import { CME_VERSION } from './lib/meta.mjs';
 
+export function calculateSafeWorkers({
+  requestedWorkers = null,
+  scalePreset = '1080p',
+  freeMemBytes = os.freemem(),
+  cpuCount = os.cpus().length
+} = {}) {
+  const cpuCap = Math.max(1, cpuCount);
+  if (requestedWorkers !== null && Number.isFinite(requestedWorkers) && requestedWorkers > 0) {
+    return Math.max(1, Math.min(Math.floor(requestedWorkers), cpuCap * 2));
+  }
+  const perTabMb = scalePreset === '4k' ? 1200 : scalePreset === '1440p' ? 750 : 450;
+  const freeMb = Math.max(512, Math.floor(freeMemBytes / (1024 * 1024)));
+  const memCap = Math.max(1, Math.floor((freeMb * 0.65) / perTabMb));
+  const presetCap = scalePreset === '4k' ? 2 : scalePreset === '1440p' ? 3 : 4;
+  return Math.max(1, Math.min(cpuCap, memCap, presetCap));
+}
+
 export function detectGpuEncoder(requestedGpu = 'auto', codec = 'h264') {
   if (requestedGpu === 'cpu') return 'cpu';
   try {
@@ -50,6 +67,8 @@ function buildVideoFilterChain({ tmixFilter, fps, codec, burnSrt }) {
   if (tmixFilter) filters.push(tmixFilter);
   if (burnSrt && codec !== 'gif') {
     filters.push(`subtitles='${escapeSrtFilterPath(burnSrt)}'`);
+  } else if (burnSrt && codec === 'gif') {
+    console.warn(`[CME v${CME_VERSION} EXPORT] Ignoring --burn-srt for GIF output (not supported with palettegen filtergraph).`);
   }
   if (codec === 'gif') {
     filters.push(
@@ -139,12 +158,16 @@ async function main() {
   const inferredCodec = extOut === '.mov' ? 'prores' : extOut === '.webm' ? 'webm-alpha' : extOut === '.gif' ? 'gif' : 'h264';
 
   const fps = parseInt(getOpt('--fps=', '60'), 10) || 60;
-  const workers = Math.max(1, parseInt(getOpt('--workers=', String(Math.min(4, os.cpus().length))), 10));
   const audioRaw = getOpt('--audio=');
   const audioFile = audioRaw ? path.resolve(audioRaw) : null;
   const ratio = getOpt('--ratio=', '16x9');
   const theme = getOpt('--theme=') || getOpt('--style=');
   const scalePreset = getOpt('--scale=', '1080p').toLowerCase();
+  const workersRaw = getOpt('--workers=');
+  const workers = calculateSafeWorkers({
+    requestedWorkers: workersRaw !== null ? parseInt(workersRaw, 10) : null,
+    scalePreset
+  });
   const codec = getOpt('--codec=', inferredCodec).toLowerCase();
   const requestedGpu = getOpt('--gpu=', 'auto').toLowerCase();
   const usePipe = args.includes('--pipe');
@@ -155,7 +178,7 @@ async function main() {
   const burnSrt = burnSrtRaw ? path.resolve(burnSrtRaw) : null;
 
   const needsAlpha = codec === 'prores' || codec === 'webm-alpha';
-  const requestedFrameFormat = (getOpt('--frame-format=', needsAlpha ? 'png' : 'png') || 'png').toLowerCase();
+  const requestedFrameFormat = (getOpt('--frame-format=', 'png') || 'png').toLowerCase();
   const frameFormat = needsAlpha ? 'png' : requestedFrameFormat === 'jpg' || requestedFrameFormat === 'jpeg' ? 'jpeg' : 'png';
 
   const dpr = scalePreset === '4k' ? 2 : scalePreset === '1440p' ? 1.3333 : 1;
@@ -222,54 +245,101 @@ async function main() {
 
     if (usePipe) {
       const imgCodec = frameFormat === 'png' ? 'png' : 'mjpeg';
-      const ffmpegArgs = ['-y', '-f', 'image2pipe', '-vcodec', imgCodec, '-framerate', String(fps * subframes), '-i', '-'];
-      if (audioFile && codec !== 'gif') {
-        if (fromSec > 0) ffmpegArgs.push('-ss', String(fromSec));
-        ffmpegArgs.push('-i', audioFile, '-c:a', codec === 'prores' ? 'pcm_s16le' : 'aac', '-b:a', '192k', '-shortest');
-      }
-      if (vfChain) {
-        ffmpegArgs.push('-vf', vfChain);
-        if (tmixFilter && codec !== 'gif') ffmpegArgs.push('-r', String(fps));
-      }
-      ffmpegArgs.push(...buildCodecArgs(codec, outputVideo, gpuMode));
-
-      const ffmpegProc = spawn('ffmpeg', ffmpegArgs, { stdio: ['pipe', 'inherit', 'inherit'] });
-      let pipeBroken = false;
-      ffmpegProc.stdin.on('error', () => {
-        pipeBroken = true;
-      });
-
-      const page = await browser.newPage();
-      try {
-        await page.setViewport({ width: meta.W, height: meta.H, deviceScaleFactor: dpr });
-        await page.goto(fileUrl, { waitUntil: 'networkidle0' });
-        await page.waitForFunction(() => window.OPENER && window.OPENER.ready === true, { timeout: 20000 });
-        await page.evaluate(() => (window.OPENER.clipsReady ? window.OPENER.clipsReady() : Promise.resolve(true)));
-
-        for (let f = 0; f < captureFrames && !pipeBroken; f++) {
-          const t = sampleTimeForCaptureIndex(f);
-          await page.evaluate(async (timeSec) => {
-            if (typeof window.OPENER.seekFrame === 'function') await window.OPENER.seekFrame(timeSec);
-            else window.OPENER.seek(timeSec);
-          }, t);
-
-          const buf = await page.screenshot(
-            frameFormat === 'png'
-              ? { type: 'png', omitBackground: needsAlpha }
-              : { type: 'jpeg', quality: 98, optimizeForSpeed: true }
-          );
-          if (!pipeBroken && !ffmpegProc.stdin.write(buf)) {
-            await new Promise((r) => ffmpegProc.stdin.once('drain', r));
-          }
+      const buildPipeArgs = (activeGpu) => {
+        const ffArgs = ['-y', '-f', 'image2pipe', '-vcodec', imgCodec, '-framerate', String(fps * subframes), '-i', '-'];
+        if (audioFile && codec !== 'gif') {
+          if (fromSec > 0) ffArgs.push('-ss', String(fromSec));
+          ffArgs.push('-i', audioFile, '-c:a', codec === 'prores' ? 'pcm_s16le' : 'aac', '-b:a', '192k', '-shortest');
         }
-        if (!pipeBroken) ffmpegProc.stdin.end();
-        await new Promise((resolve, reject) => {
-          ffmpegProc.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`FFmpeg exited ${code}`))));
+        if (vfChain) {
+          ffArgs.push('-vf', vfChain);
+          if (tmixFilter && codec !== 'gif') ffArgs.push('-r', String(fps));
+        }
+        ffArgs.push(...buildCodecArgs(codec, outputVideo, activeGpu));
+        return ffArgs;
+      };
+
+      const runPipeAttempt = async (activeGpu) => {
+        const ffmpegProc = spawn('ffmpeg', buildPipeArgs(activeGpu), { stdio: ['pipe', 'inherit', 'inherit'] });
+        let pipeBroken = false;
+        let procClosed = false;
+        let exitCode = null;
+        let spawnErr = null;
+        const waitDrainOrExit = () =>
+          new Promise((resolve) => {
+            if (pipeBroken || procClosed) return resolve();
+            const done = () => {
+              ffmpegProc.stdin.off('drain', done);
+              ffmpegProc.off('close', done);
+              ffmpegProc.off('error', done);
+              resolve();
+            };
+            ffmpegProc.stdin.once('drain', done);
+            ffmpegProc.once('close', done);
+            ffmpegProc.once('error', done);
+          });
+
+        ffmpegProc.stdin.on('error', () => {
+          pipeBroken = true;
         });
-        console.log(`[CME v${CME_VERSION} DONE] Saved broadcast video -> ${outputVideo}`);
-      } finally {
-        await page.close();
+        const closePromise = new Promise((resolve) => {
+          ffmpegProc.once('error', (err) => {
+            spawnErr = err;
+            pipeBroken = true;
+            procClosed = true;
+            resolve(-1);
+          });
+          ffmpegProc.once('close', (code) => {
+            exitCode = code;
+            procClosed = true;
+            resolve(code ?? 1);
+          });
+        });
+
+        const page = await browser.newPage();
+        try {
+          await page.setViewport({ width: meta.W, height: meta.H, deviceScaleFactor: dpr });
+          await page.goto(fileUrl, { waitUntil: 'networkidle0' });
+          await page.waitForFunction(() => window.OPENER && window.OPENER.ready === true, { timeout: 20000 });
+          await page.evaluate(() => (window.OPENER.clipsReady ? window.OPENER.clipsReady() : Promise.resolve(true)));
+
+          for (let f = 0; f < captureFrames && !pipeBroken && !procClosed; f++) {
+            const t = sampleTimeForCaptureIndex(f);
+            await page.evaluate(async (timeSec) => {
+              if (typeof window.OPENER.seekFrame === 'function') await window.OPENER.seekFrame(timeSec);
+              else window.OPENER.seek(timeSec);
+            }, t);
+
+            const buf = await page.screenshot(
+              frameFormat === 'png'
+                ? { type: 'png', omitBackground: needsAlpha }
+                : { type: 'jpeg', quality: 98, optimizeForSpeed: true }
+            );
+            if (!pipeBroken && !procClosed && !ffmpegProc.stdin.write(buf)) {
+              await waitDrainOrExit();
+            }
+          }
+          if (!pipeBroken && !procClosed) ffmpegProc.stdin.end();
+          const finalCode = await closePromise;
+          if (spawnErr) throw spawnErr;
+          if (finalCode !== 0) throw new Error(`FFmpeg exited ${finalCode}`);
+        } finally {
+          await page.close();
+        }
+      };
+
+      try {
+        await runPipeAttempt(gpuMode);
+      } catch (err) {
+        if (requestedGpu === 'auto' && gpuMode !== 'cpu') {
+          console.warn(`[CME v${CME_VERSION} EXPORT] Hardware encoder (${gpuMode}) failed in pipe mode (${err.message}); falling back to libx264 CPU...`);
+          gpuMode = 'cpu';
+          await runPipeAttempt('cpu');
+        } else {
+          throw err;
+        }
       }
+      console.log(`[CME v${CME_VERSION} DONE] Saved broadcast video -> ${outputVideo}`);
       return;
     }
 

@@ -114,7 +114,7 @@
   }
 
   // ============================================================================
-  // 2. MULTI-ASPECT RATIO GEOMETRY & 12 BROADCAST STYLE DIRECTION PALETTES
+  // 2. MULTI-ASPECT RATIO GEOMETRY & 16 BROADCAST STYLE DIRECTION PALETTES
   // ============================================================================
 
   function calculateStageDimensions(ratio = '16x9') {
@@ -554,6 +554,23 @@
     return { id, ...(THEMES[id] || THEMES['swiss-grid']) };
   }
 
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function sanitizeSvg(svgMarkup) {
+    return String(svgMarkup || '')
+      .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+      .replace(/<foreignObject\b[\s\S]*?<\/foreignObject>/gi, '')
+      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/javascript\s*:/gi, '');
+  }
+
   function applyBrandKit(brand = {}) {
     if (!brand || typeof document === 'undefined') return null;
     const root = document.documentElement;
@@ -590,7 +607,7 @@
             'position:absolute;top:44px;right:54px;z-index:920;pointer-events:none;opacity:0.9;display:flex;align-items:center;gap:12px;';
           stageEl.appendChild(wm);
         }
-        wm.innerHTML = brand.logoSvg;
+        wm.innerHTML = sanitizeSvg(brand.logoSvg);
       }
     }
     return brand;
@@ -741,9 +758,14 @@
     if (params.get('clean') === '1') return null;
     if (params.get('debug') !== '1' && params.get('studio') !== '1') return null;
 
-    // Hide legacy #debug-bar if present so HUD is unified
+    // Hide legacy #debug-bar and replace any prior HUD instance to avoid duplicates
     const legacyBar = document.getElementById('debug-bar');
     if (legacyBar) legacyBar.style.display = 'none';
+    const existingHud = document.getElementById('debug-studio-hud');
+    if (existingHud) {
+      if (typeof existingHud._cmeCleanup === 'function') existingHud._cmeCleanup();
+      existingHud.remove();
+    }
 
     const stageEl = document.getElementById('stage');
     const dims = calculateStageDimensions(opener.RATIO || '16x9');
@@ -960,7 +982,11 @@
     };
     guidesBtn.addEventListener('click', toggleGuides);
 
-    global.addEventListener('keydown', (e) => {
+    const onKeyDown = (e) => {
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) {
+        return;
+      }
       if (e.code === 'Space') {
         e.preventDefault();
         playBtn.click();
@@ -975,7 +1001,11 @@
       } else if (e.code === 'KeyM' && muteBtn) {
         muteBtn.click();
       }
-    });
+    };
+    global.addEventListener('keydown', onKeyDown);
+    hud._cmeCleanup = () => {
+      global.removeEventListener('keydown', onKeyDown);
+    };
 
     return hud;
   }
@@ -1399,7 +1429,7 @@
     container.innerHTML = wordsData
       .map(
         (item, idx) =>
-          `<span class="whisper-word" id="ww-${idx}" data-idx="${idx}" style="display:inline-block;margin-right:0.28em;transition:none;color:${normalColor};transform-origin:50% 80%;">${item.word}</span>`
+          `<span class="whisper-word" id="ww-${idx}" data-idx="${idx}" style="display:inline-block;margin-right:0.28em;transition:none;color:${normalColor};transform-origin:50% 80%;">${escapeHtml(item.word)}</span>`
       )
       .join('');
 
@@ -1783,7 +1813,7 @@
         div.className = 'viral-caption-chunk';
         div.style.cssText = 'position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;opacity:0;visibility:hidden;';
         div.innerHTML = chunk
-          .map((w, wIdx) => `<span class="vc-word" data-c="${cIdx}" data-w="${wIdx}" style="display:inline-block;color:${normalColor};transform-origin:50% 80%;">${w.word}</span>`)
+          .map((w, wIdx) => `<span class="vc-word" data-c="${cIdx}" data-w="${wIdx}" style="display:inline-block;color:${normalColor};transform-origin:50% 80%;">${escapeHtml(w.word)}</span>`)
           .join('');
         container.appendChild(div);
 
@@ -1829,8 +1859,14 @@
             c.ready
               ? Promise.resolve(true)
               : new Promise((res) => {
-                c.video.addEventListener('loadeddata', () => res(true), { once: true });
-                setTimeout(() => res(true), 2500);
+                let timer = null;
+                const finish = () => {
+                  if (timer !== null) clearTimeout(timer);
+                  c.video.removeEventListener('loadeddata', finish);
+                  res(true);
+                };
+                timer = setTimeout(finish, 2500);
+                c.video.addEventListener('loadeddata', finish, { once: true });
               })
           )
         );
@@ -1845,12 +1881,14 @@
               c.video.currentTime = localT;
               if (isCapturing) {
                 await new Promise((res) => {
+                  let timer = null;
                   const done = () => {
+                    if (timer !== null) clearTimeout(timer);
                     c.video.removeEventListener('seeked', done);
                     res();
                   };
+                  timer = setTimeout(done, 120);
                   c.video.addEventListener('seeked', done);
-                  setTimeout(done, 120);
                 });
               }
             }

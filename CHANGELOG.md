@@ -2,6 +2,18 @@
 
 All notable changes to `cinematic-motion-engine` by **Roedy Rustam** are documented in this file.
 
+## [Unreleased] — Hardening, Storyboard IR Parity & Live Inspector
+
+### Added
+- **Live Storyboard Inspector (`scripts/studio-server.mjs`)**: Added `GET`/`POST /__cme_storyboard` endpoints with schema validation, automatic `index.html` + `foley-events.json` recompilation, SSE live-reload, and a floating `IR` editor drawer in studio preview mode.
+- **Storyboard IR Parity (`scripts/compile-storyboard.mjs`)**: Added `#cme-wipe` overlay with `shapeWipe` & `irisWipe` transitions, automatic `whisper-words.js` wiring (`CME.ui.viralCaptions` for `9x16`, `CME.syncWhisperTimeline` for other ratios), `BPM`/`MOOD` exports on `window.OPENER`, `foley-events.json` auto-export, and Google Fonts links when not `--offline`.
+- **Hardware-Aware Worker Sizing (`scripts/export-video.mjs`)**: Added `calculateSafeWorkers()` to cap default parallel Chromium tabs by resolution (`1080p`/`1440p`/`4k`), free RAM, and CPU threads.
+- **MCP Progress Notifications (`scripts/cme-mcp.mjs`)**: Added streaming `notifications/progress` support when `_meta.progressToken` is provided on `tools/call`.
+
+### Fixed & Hardened
+- **Security (`scripts/studio-server.mjs` & `assets/cme-core.js`)**: Closed path traversal sibling-prefix bypass using `path.relative`, hardened HTTP `Range` parsing (including suffix ranges & `416` responses), escaped Whisper/viral caption text via `escapeHtml()`, and sanitized `brand.logoSvg` via `sanitizeSvg()`.
+- **Export & Runtime Reliability (`scripts/export-video.mjs`, `assets/cme-core.js`, `scripts/cme-mcp.mjs`, `scripts/export-ae.mjs`)**: Added `drain`/`close`/`error` race + GPU-to-CPU fallback in `--pipe` mode, `--burn-srt` GIF warning, HUD cleanup & form-input keyboard guard, `createClipRegistry` timer cleanup, non-blocking async MCP execution + cached `THEMES`, strict `beat.id` validation, and newline escaping + `metric`/`card` export in ExtendScript `.jsx`.
+
 ## [7.0.0] - 2026-12-08
 
 ### Added

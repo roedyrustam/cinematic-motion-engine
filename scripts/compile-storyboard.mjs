@@ -49,7 +49,9 @@ export function validateStoryboard(sb) {
         errors.push(`beats[${idx}] must be an object.`);
         return;
       }
-      if (!b.id) errors.push(`beats[${idx}] missing id.`);
+      if (!b.id || typeof b.id !== 'string' || !/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(b.id)) {
+        errors.push(`beats[${idx}] missing or invalid id "${b.id}" (must match /^[a-zA-Z][a-zA-Z0-9_-]*$/).`);
+      }
       if (typeof b.at !== 'number' || b.at < 0) errors.push(`beats[${idx}] invalid "at" timestamp.`);
       if (typeof b.wx !== 'number' || typeof b.wy !== 'number') errors.push(`beats[${idx}] requires numeric wx and wy.`);
       if (!b.headline && !b.kicker && !b.sub && !b.metric && !b.card) {
@@ -69,10 +71,13 @@ export function validateStoryboard(sb) {
           ratio,
           duration: sb.duration,
           fps: sb.fps || 60,
+          bpm: sb.bpm || 125,
+          mood: sb.mood || 'warm',
           structuralFingerprint:
             sb.structuralFingerprint ||
             `${sb.title} · ${sb.beats.length} Beats · [${sb.beats.map((b) => b.headline || b.id).join(' -> ')}] · Declarative IR · Whip-pan return`,
           brand: sb.brand || null,
+          foleyEvents: Array.isArray(sb.foleyEvents) ? sb.foleyEvents : [],
           beats: [...sb.beats].sort((a, b) => a.at - b.at)
         }
       : null;
@@ -139,6 +144,11 @@ export function compileStoryboardToHtml(sb, { hasAudioFrames = false, hasWhisper
         const panStart = Math.max(0, Number((b.at - 0.26).toFixed(2)));
         if (b.transition === 'flashCut') {
           lines.push(`    CME.transitions.flashCut(tl, '#cme-flash', ${panStart.toFixed(2)}, { dur: 0.28, peakOpacity: 0.78 });`);
+        } else if (b.transition === 'shapeWipe') {
+          lines.push(`    CME.transitions.shapeWipe(tl, '#cme-wipe', ${panStart.toFixed(2)}, { dur: 0.46, dir: 'left' });`);
+        } else if (b.transition === 'irisWipe') {
+          lines.push(`    CME.transitions.irisWipe(tl, '#cme-wipe', ${panStart.toFixed(2)}, { dur: 0.26, open: false });`);
+          lines.push(`    CME.transitions.irisWipe(tl, '#cme-wipe', ${b.at.toFixed(2)}, { dur: 0.36, open: true });`);
         }
         lines.push(`    camera.into(tl, ${panStart.toFixed(2)}, ${b.wx}, ${b.wy}, ${(b.zoom ?? 1.04) + 0.16}, ${(b.rot ?? 0) + 2.2}, 0.26);`);
         lines.push(`    camera.settle(tl, ${b.at.toFixed(2)}, ${b.wx}, ${b.wy}, ${b.zoom ?? 1.04}, ${b.rot ?? 0}, 0.28);`);
@@ -187,12 +197,17 @@ export function compileStoryboardToHtml(sb, { hasAudioFrames = false, hasWhisper
     .filter(Boolean)
     .join('\n');
 
+  const fontLinks = offlineVendor
+    ? ''
+    : `  <link rel="preconnect" href="https://fonts.googleapis.com" />\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />`;
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(normalized.title)}</title>
+${fontLinks}
   <script src="${gsapSrc}"></script>
 ${extraScripts}
   <style>
@@ -258,6 +273,18 @@ ${extraScripts}
     #cme-flash {
       position: absolute; inset: 0; background: #FFFFFF; opacity: 0; pointer-events: none; z-index: 950;
     }
+    #cme-wipe {
+      position: absolute; inset: 0; background: var(--cme-accent); clip-path: inset(0 100% 0 0);
+      pointer-events: none; z-index: 940;
+    }
+    #cme-captions {
+      position: absolute; left: ${isVertical ? 60 : 160}px; right: ${isVertical ? 60 : 160}px;
+      bottom: ${isVertical ? 280 : 68}px; min-height: 92px;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font-family: var(--cme-font-display); font-size: ${isVertical ? 54 : 42}px; font-weight: 800;
+      line-height: 1.15; letter-spacing: -0.02em; color: var(--cme-ink);
+      pointer-events: none; z-index: 930;
+    }
   </style>
 </head>
 <body>
@@ -278,7 +305,9 @@ ${extraScripts}
 ${beatNodesHtml}
       </div>
     </div>
+    <div id="cme-wipe"></div>
     <div id="cme-flash"></div>
+    ${hasWhisper ? '<div id="cme-captions"></div>' : ''}
   </div>
   <script>
     const DURATION = ${normalized.duration.toFixed(2)};
@@ -300,12 +329,21 @@ ${beatNodesHtml}
     CME.drawStroke(tl, '#rail-spine', 0.1, { dur: Math.min(2.5, DURATION * 0.45) });
 
 ${choreoLines}
+${
+  hasWhisper
+    ? isVertical
+      ? `\n    if (typeof WHISPER_WORDS !== 'undefined' && Array.isArray(WHISPER_WORDS)) {\n      CME.ui.viralCaptions(tl, '#cme-captions', WHISPER_WORDS, { chunkSize: 3 });\n    }`
+      : `\n    if (typeof WHISPER_WORDS !== 'undefined' && Array.isArray(WHISPER_WORDS)) {\n      CME.syncWhisperTimeline(tl, '#cme-captions', WHISPER_WORDS);\n    }`
+    : ''
+}
 
     window.OPENER = {
       W,
       H,
       DURATION,
       FPS,
+      BPM: ${normalized.bpm},
+      MOOD: ${JSON.stringify(normalized.mood)},
       RATIO: ratio,
       BEATS,
       STRUCTURAL_FINGERPRINT,
@@ -384,6 +422,12 @@ function main() {
 
   fs.writeFileSync(outHtml, html, 'utf8');
   console.log(`[CME v${CME_VERSION} COMPILE] Built ${outHtml}`);
+
+  if (Array.isArray(raw.foleyEvents) && raw.foleyEvents.length > 0) {
+    const foleyPath = path.join(outDir, 'foley-events.json');
+    fs.writeFileSync(foleyPath, JSON.stringify({ version: CME_VERSION, events: raw.foleyEvents }, null, 2), 'utf8');
+    console.log(`[CME v${CME_VERSION} COMPILE] Exported ${raw.foleyEvents.length} foley event(s) -> ${foleyPath}`);
+  }
 
   if (args.includes('--audit')) {
     const audit = auditSourceFile(outHtml);

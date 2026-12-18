@@ -14,39 +14,65 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { ASSETS_DIR, CME_VERSION, ROOT_DIR, SCRIPTS_DIR } from './lib/meta.mjs';
 import { findLocalChrome } from './lib/browser.mjs';
 import { auditSourceFile } from './audit-anti-ppt.mjs';
 import { VOICE_PRESETS } from './generate-vo.mjs';
 
+let cachedThemes = null;
+
 function loadThemesFromCore() {
+  if (cachedThemes) return cachedThemes;
   try {
     const coreCode = fs.readFileSync(path.join(ASSETS_DIR, 'cme-core.js'), 'utf8');
     const sandbox = { globalThis: {} };
     sandbox.globalThis = sandbox;
     vm.runInNewContext(coreCode, sandbox);
-    return sandbox.CME?.THEMES || {};
+    cachedThemes = sandbox.CME?.THEMES || {};
+    return cachedThemes;
   } catch {
     return {};
   }
 }
 
-function runScriptSync(scriptName, args = []) {
-  const res = spawnSync(process.execPath, [path.join(SCRIPTS_DIR, scriptName), ...args], {
-    encoding: 'utf8',
-    cwd: ROOT_DIR,
-    maxBuffer: 16 * 1024 * 1024
+function runScriptAsync(scriptName, args = [], { onOutput = null } = {}) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [path.join(SCRIPTS_DIR, scriptName), ...args], {
+      cwd: ROOT_DIR,
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    const maxBytes = 16 * 1024 * 1024;
+    let stdout = '';
+    let stderr = '';
+    const emitLines = (chunk) => {
+      if (!onOutput) return;
+      const lines = chunk
+        .toString('utf8')
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      for (const line of lines) onOutput(line);
+    };
+    child.stdout.on('data', (chunk) => {
+      if (stdout.length < maxBytes) stdout += chunk.toString('utf8');
+      emitLines(chunk);
+    });
+    child.stderr.on('data', (chunk) => {
+      if (stderr.length < maxBytes) stderr += chunk.toString('utf8');
+      emitLines(chunk);
+    });
+    child.on('error', (err) => {
+      resolve({ exitCode: 1, stdout: stdout.trim(), stderr: (stderr || err.message).trim() });
+    });
+    child.on('close', (code) => {
+      resolve({ exitCode: code ?? 1, stdout: stdout.trim(), stderr: stderr.trim() });
+    });
   });
-  return {
-    exitCode: res.status ?? 1,
-    stdout: (res.stdout || '').trim(),
-    stderr: (res.stderr || '').trim()
-  };
 }
 
-function buildDoctorReport() {
+async function buildDoctorReport() {
   const browserPath = findLocalChrome();
   const ff = spawnSync('ffmpeg', ['-encoders'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   const encoders =
@@ -55,7 +81,7 @@ function buildDoctorReport() {
           (e) => ff.stdout.includes(e)
         )
       : [];
-  const syncRes = runScriptSync('sync-plugin.mjs', ['--check']);
+  const syncRes = await runScriptAsync('sync-plugin.mjs', ['--check']);
   return {
     version: CME_VERSION,
     node: process.version,
@@ -208,10 +234,29 @@ const TOOLS = [
   }
 ];
 
-async function handleToolCall(name, args = {}) {
+async function handleToolCall(name, args = {}, { progressToken = null } = {}) {
+  let stepCounter = 0;
+  const runOpts =
+    progressToken !== null && progressToken !== undefined
+      ? {
+          onOutput: (line) => {
+            stepCounter++;
+            sendMessage({
+              jsonrpc: '2.0',
+              method: 'notifications/progress',
+              params: {
+                progressToken,
+                progress: stepCounter,
+                message: line.slice(0, 240)
+              }
+            });
+          }
+        }
+      : {};
+
   switch (name) {
     case 'cme_doctor':
-      return { content: [{ type: 'text', text: JSON.stringify(buildDoctorReport(), null, 2) }] };
+      return { content: [{ type: 'text', text: JSON.stringify(await buildDoctorReport(), null, 2) }] };
 
     case 'cme_list_styles':
       return { content: [{ type: 'text', text: JSON.stringify(loadThemesFromCore(), null, 2) }] };
@@ -232,7 +277,7 @@ async function handleToolCall(name, args = {}) {
       if (args.vo) cliArgs.push(`--vo=${args.vo}`);
       if (args.voPreset) cliArgs.push(`--vo-preset=${args.voPreset}`);
       if (args.bgm) cliArgs.push(`--bgm=${args.bgm}`);
-      const r = runScriptSync('scaffold-video.mjs', cliArgs);
+      const r = await runScriptAsync('scaffold-video.mjs', cliArgs, runOpts);
       return { isError: r.exitCode !== 0, content: [{ type: 'text', text: JSON.stringify(r, null, 2) }] };
     }
 
@@ -241,7 +286,7 @@ async function handleToolCall(name, args = {}) {
       if (args.outHtml) cliArgs.push(`--out=${args.outHtml}`);
       if (args.validateOnly) cliArgs.push('--validate');
       if (args.audit !== false && !args.validateOnly) cliArgs.push('--audit');
-      const r = runScriptSync('compile-storyboard.mjs', cliArgs);
+      const r = await runScriptAsync('compile-storyboard.mjs', cliArgs, runOpts);
       return { isError: r.exitCode !== 0, content: [{ type: 'text', text: JSON.stringify(r, null, 2) }] };
     }
 
@@ -252,7 +297,7 @@ async function handleToolCall(name, args = {}) {
       if (args.preset) cliArgs.push(`--preset=${args.preset}`);
       if (args.provider) cliArgs.push(`--provider=${args.provider}`);
       if (args.master) cliArgs.push(`--master=${args.master}`);
-      const r = runScriptSync('generate-vo.mjs', cliArgs);
+      const r = await runScriptAsync('generate-vo.mjs', cliArgs, runOpts);
       return { isError: r.exitCode !== 0, content: [{ type: 'text', text: JSON.stringify(r, null, 2) }] };
     }
 
@@ -267,7 +312,7 @@ async function handleToolCall(name, args = {}) {
       if (args.ratio) cliArgs.push(`--ratio=${args.ratio}`);
       if (args.theme) cliArgs.push(`--theme=${args.theme}`);
       if (args.strict) cliArgs.push('--strict');
-      const r = runScriptSync('snap-contact-sheet.mjs', cliArgs);
+      const r = await runScriptAsync('snap-contact-sheet.mjs', cliArgs, runOpts);
       const reportPath = path.join(outDir, 'audit-report.json');
       const report = fs.existsSync(reportPath) ? JSON.parse(fs.readFileSync(reportPath, 'utf8')) : null;
       return {
@@ -285,7 +330,7 @@ async function handleToolCall(name, args = {}) {
       if (args.gpu) cliArgs.push(`--gpu=${args.gpu}`);
       if (args.shutter !== undefined) cliArgs.push(`--shutter=${args.shutter}`);
       if (args.audio) cliArgs.push(`--audio=${args.audio}`);
-      const r = runScriptSync('export-video.mjs', cliArgs);
+      const r = await runScriptAsync('export-video.mjs', cliArgs, runOpts);
       return { isError: r.exitCode !== 0, content: [{ type: 'text', text: JSON.stringify(r, null, 2) }] };
     }
 
@@ -294,14 +339,14 @@ async function handleToolCall(name, args = {}) {
       if (args.ratios) cliArgs.push(`--ratios=${args.ratios}`);
       if (args.fps) cliArgs.push(`--fps=${args.fps}`);
       if (args.audio) cliArgs.push(`--audio=${args.audio}`);
-      const r = runScriptSync('batch-export.mjs', cliArgs);
+      const r = await runScriptAsync('batch-export.mjs', cliArgs, runOpts);
       return { isError: r.exitCode !== 0, content: [{ type: 'text', text: JSON.stringify(r, null, 2) }] };
     }
 
     case 'cme_export_ae': {
       const cliArgs = [args.storyboardPath];
       if (args.outJsx) cliArgs.push(`--out=${args.outJsx}`);
-      const r = runScriptSync('export-ae.mjs', cliArgs);
+      const r = await runScriptAsync('export-ae.mjs', cliArgs, runOpts);
       return { isError: r.exitCode !== 0, content: [{ type: 'text', text: JSON.stringify(r, null, 2) }] };
     }
 
@@ -347,7 +392,8 @@ async function dispatchJsonRpc(req) {
     } else if (method === 'tools/list') {
       sendMessage({ jsonrpc: '2.0', id, result: { tools: TOOLS } });
     } else if (method === 'tools/call') {
-      const result = await handleToolCall(params?.name, params?.arguments || {});
+      const progressToken = params?._meta?.progressToken ?? null;
+      const result = await handleToolCall(params?.name, params?.arguments || {}, { progressToken });
       sendMessage({ jsonrpc: '2.0', id, result });
     } else {
       sendMessage({
@@ -367,10 +413,9 @@ async function dispatchJsonRpc(req) {
 
 function startMcpServer() {
   let buffer = Buffer.alloc(0);
-  let processing = Promise.resolve();
 
   const enqueue = (msgText) => {
-    processing = processing.then(async () => {
+    Promise.resolve().then(async () => {
       try {
         const parsed = JSON.parse(msgText);
         await dispatchJsonRpc(parsed);

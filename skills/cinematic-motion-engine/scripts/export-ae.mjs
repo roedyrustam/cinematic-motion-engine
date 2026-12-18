@@ -38,10 +38,21 @@ export function generateAeExtendScript(sb) {
 
   const textLayers = beats
     .map((b, idx) => {
-      const label = [b.kicker, b.headline, b.sub].filter(Boolean).join('\\r') || b.id || `Beat ${idx + 1}`;
-      const safeLabel = label.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      const metricText = b.metric
+        ? `${b.metric.prefix || ''}${b.metric.to ?? 0}${b.metric.suffix || ''}`
+        : null;
+      const rawLabel = [b.kicker, metricText || b.headline, b.sub, b.card]
+        .filter(Boolean)
+        .join('\r') || b.id || `Beat ${idx + 1}`;
+      const safeLabel = String(rawLabel)
+        .replace(/\\/g, '\\\\')
+        .replace(/"/g, '\\"')
+        .replace(/\r\n/g, '\\r')
+        .replace(/\n/g, '\\r')
+        .replace(/\r/g, '\\r');
+      const safeName = String(b.id || `beat_${idx + 1}`).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
       return `    var l${idx} = comp.layers.addText("${safeLabel}");
-    l${idx}.name = "${String(b.id || `beat_${idx + 1}`).replace(/"/g, '')}";
+    l${idx}.name = "${safeName}";
     l${idx}.threeDLayer = true;
     l${idx}.property("Position").setValue([${Number(b.wx || dims.W / 2)}, ${Number(b.wy || dims.H / 2)}, 0]);
     l${idx}.startTime = ${Math.max(0, Number(b.at || 0) - 0.3).toFixed(3)};`;
