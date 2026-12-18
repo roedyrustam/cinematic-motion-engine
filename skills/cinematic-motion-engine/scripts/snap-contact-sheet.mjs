@@ -377,7 +377,7 @@ async function main() {
 <head>
 <meta charset="utf-8"/>
 <style>
-  body { margin: 0; padding: 32px; background: #090B0E; color: #F4EFE6; font-family: 'JetBrains Mono', monospace; }
+  body { margin: 0; padding: 32px; background: #090B0E; color: #F4EFE6; font-family: 'Geist Mono', 'JetBrains Mono', monospace; }
   .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; border-bottom: 1px solid rgba(244,239,230,0.16); padding-bottom: 14px; }
   h1 { font-size: 20px; margin: 0; color: #D4FF33; letter-spacing: -0.02em; }
   .fp { font-size: 12px; color: #94A3B8; margin-top: 6px; }

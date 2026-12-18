@@ -199,7 +199,7 @@ export function compileStoryboardToHtml(sb, { hasAudioFrames = false, hasWhisper
 
   const fontLinks = offlineVendor
     ? ''
-    : `  <link rel="preconnect" href="https://fonts.googleapis.com" />\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />`;
+    : `  <link rel="preconnect" href="https://fonts.googleapis.com" />\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Geist+Mono:wght@500;700&family=Geist:wght@500;700;800&display=swap" rel="stylesheet" />`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -220,9 +220,9 @@ ${extraScripts}
       --cme-secondary: #D4FF33;
       --cme-grid: rgba(244, 239, 230, 0.09);
       --cme-border: rgba(244, 239, 230, 0.22);
-      --cme-font-display: 'Syne', 'Segoe UI', system-ui, sans-serif;
-      --cme-font-body: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
-      --cme-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --cme-font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
+      --cme-font-body: 'Geist', 'Inter', system-ui, sans-serif;
+      --cme-font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {

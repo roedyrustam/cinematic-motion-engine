@@ -176,9 +176,9 @@
       glow: 'rgba(255, 51, 0, 0.16)',
       radius: '2px',
       shadow: '0 8px 24px rgba(11, 13, 18, 0.08)',
-      fontDisplay: "'Syne', 'Plus Jakarta Sans', sans-serif",
-      fontBody: "'Plus Jakarta Sans', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontDisplay: "'Bricolage Grotesque', 'Geist', sans-serif",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'swiss-matte',
       motion: { stiffness: 180, damping: 22, steppedFps: 0 }
     },
@@ -199,8 +199,8 @@
       radius: '2px',
       shadow: '8px 10px 0 #161513',
       fontDisplay: "'Fraunces', serif",
-      fontBody: "'Plus Jakarta Sans', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'paper-halftone',
       motion: { stiffness: 210, damping: 18, steppedFps: 12 }
     },
@@ -221,8 +221,8 @@
       radius: '3px',
       shadow: '4px 6px 0 rgba(18, 20, 25, 0.85)',
       fontDisplay: "'Instrument Serif', Georgia, serif",
-      fontBody: "'Plus Jakarta Sans', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'newsprint',
       motion: { stiffness: 150, damping: 20, steppedFps: 0 }
     },
@@ -242,9 +242,9 @@
       glow: 'rgba(37, 99, 235, 0.14)',
       radius: '12px',
       shadow: '0 20px 44px rgba(13, 17, 23, 0.09)',
-      fontDisplay: "'Space Grotesk', 'Plus Jakarta Sans', sans-serif",
-      fontBody: "'Plus Jakarta Sans', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontDisplay: "'Geist', 'Inter', sans-serif",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'studio-vignette',
       motion: { stiffness: 140, damping: 18, steppedFps: 0 }
     },
@@ -265,8 +265,8 @@
       radius: '2px',
       shadow: '0 10px 28px rgba(4, 12, 24, 0.45)',
       fontDisplay: "'Instrument Serif', Georgia, serif",
-      fontBody: "'Caveat', cursive",
-      fontMono: "'JetBrains Mono', monospace",
+      fontBody: "'Shantell Sans', cursive",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'blueprint-grain',
       motion: { stiffness: 130, damping: 16, steppedFps: 15 }
     },
@@ -286,9 +286,9 @@
       glow: 'rgba(255, 183, 3, 0.38)',
       radius: '14px',
       shadow: '0 10px 24px rgba(22, 44, 70, 0.18)',
-      fontDisplay: "'Plus Jakarta Sans', sans-serif",
-      fontBody: "'Plus Jakarta Sans', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontDisplay: "'Geist', 'Inter', sans-serif",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'sun-haze',
       motion: { stiffness: 190, damping: 13, steppedFps: 0 }
     },
@@ -308,9 +308,9 @@
       glow: 'rgba(224, 46, 36, 0.2)',
       radius: '0px',
       shadow: '6px 6px 0 #111215',
-      fontDisplay: "'Syne', sans-serif",
-      fontBody: "'Space Grotesk', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontDisplay: "'Bricolage Grotesque', 'Geist', sans-serif",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'linen-grain',
       motion: { stiffness: 220, damping: 24, steppedFps: 0 }
     },
@@ -330,9 +330,9 @@
       glow: 'rgba(212, 255, 51, 0.28)',
       radius: '0px',
       shadow: '0 0 24px rgba(212, 255, 51, 0.14)',
-      fontDisplay: "'JetBrains Mono', monospace",
-      fontBody: "'Space Grotesk', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontDisplay: "'Geist Mono', 'JetBrains Mono', monospace",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'crt-scanline',
       motion: { stiffness: 260, damping: 22, steppedFps: 0 }
     },
@@ -353,8 +353,8 @@
       radius: '4px',
       shadow: '0 24px 48px rgba(0, 0, 0, 0.6)',
       fontDisplay: "'Instrument Serif', Georgia, serif",
-      fontBody: "'Plus Jakarta Sans', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'film-halation',
       motion: { stiffness: 95, damping: 18, steppedFps: 0 }
     },
@@ -374,9 +374,9 @@
       glow: 'rgba(56, 189, 248, 0.32)',
       radius: '6px',
       shadow: '0 16px 36px rgba(4, 10, 24, 0.55)',
-      fontDisplay: "'Space Grotesk', sans-serif",
-      fontBody: "'Plus Jakarta Sans', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontDisplay: "'Geist', 'Inter', sans-serif",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'iso-grid',
       motion: { stiffness: 160, damping: 20, steppedFps: 0 }
     },
@@ -396,9 +396,9 @@
       glow: 'rgba(56, 189, 248, 0.38)',
       radius: '18px',
       shadow: '0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.42)',
-      fontDisplay: "'Plus Jakarta Sans', sans-serif",
-      fontBody: "'Plus Jakarta Sans', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontDisplay: "'Geist', 'Inter', sans-serif",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'liquid-glass',
       motion: { stiffness: 115, damping: 16, steppedFps: 0 }
     },
@@ -418,9 +418,9 @@
       glow: 'rgba(168, 85, 247, 0.35)',
       radius: '8px',
       shadow: '0 20px 44px rgba(0, 0, 0, 0.55)',
-      fontDisplay: "'Syne', sans-serif",
-      fontBody: "'Plus Jakarta Sans', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontDisplay: "'Bricolage Grotesque', 'Geist', sans-serif",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'monolith-glow',
       motion: { stiffness: 175, damping: 17, steppedFps: 0 }
     },
@@ -441,8 +441,8 @@
       radius: '4px',
       shadow: '6px 6px 0 #00A99D',
       fontDisplay: "'Fraunces', serif",
-      fontBody: "'Space Grotesk', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'risograph',
       motion: { stiffness: 200, damping: 16, steppedFps: 12 }
     },
@@ -462,9 +462,9 @@
       glow: 'rgba(99, 102, 241, 0.34)',
       radius: '14px',
       shadow: '0 20px 48px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
-      fontDisplay: "'Plus Jakarta Sans', sans-serif",
-      fontBody: "'Plus Jakarta Sans', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontDisplay: "'Geist', 'Inter', sans-serif",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'spotlight',
       motion: { stiffness: 150, damping: 21, steppedFps: 0 }
     },
@@ -484,9 +484,9 @@
       glow: 'rgba(244, 114, 182, 0.32)',
       radius: '20px',
       shadow: '0 24px 52px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.5)',
-      fontDisplay: "'Syne', sans-serif",
-      fontBody: "'Space Grotesk', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontDisplay: "'Bricolage Grotesque', 'Geist', sans-serif",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'chrome-sheen',
       motion: { stiffness: 130, damping: 14, steppedFps: 0 }
     },
@@ -506,9 +506,9 @@
       glow: 'rgba(255, 107, 74, 0.45)',
       radius: '12px',
       shadow: '0 16px 36px rgba(10, 14, 28, 0.5)',
-      fontDisplay: "'Plus Jakarta Sans', sans-serif",
-      fontBody: "'Plus Jakarta Sans', sans-serif",
-      fontMono: "'JetBrains Mono', monospace",
+      fontDisplay: "'Geist', 'Inter', sans-serif",
+      fontBody: "'Geist', 'Inter', sans-serif",
+      fontMono: "'Geist Mono', 'JetBrains Mono', monospace",
       texture: 'cel-cinema',
       motion: { stiffness: 165, damping: 15, steppedFps: 0 }
     }
@@ -540,9 +540,9 @@
     root.style.setProperty('--cme-glow', theme.glow || theme.highlight);
     root.style.setProperty('--cme-radius', theme.radius || '8px');
     root.style.setProperty('--cme-shadow', theme.shadow || 'none');
-    root.style.setProperty('--cme-font-display', theme.fontDisplay || "'Syne', sans-serif");
-    root.style.setProperty('--cme-font-body', theme.fontBody || "'Plus Jakarta Sans', sans-serif");
-    root.style.setProperty('--cme-font-mono', theme.fontMono || "'JetBrains Mono', monospace");
+    root.style.setProperty('--cme-font-display', theme.fontDisplay || "'Bricolage Grotesque', 'Geist', sans-serif");
+    root.style.setProperty('--cme-font-body', theme.fontBody || "'Geist', 'Inter', sans-serif");
+    root.style.setProperty('--cme-font-mono', theme.fontMono || "'Geist Mono', 'JetBrains Mono', monospace");
     if (typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
       global.dispatchEvent(new global.CustomEvent('cme:themechange', { detail: { styleId, theme } }));
     }
@@ -810,7 +810,7 @@
       width:min(96vw,1080px);background:rgba(11,13,18,0.94);
       border:1px solid rgba(244,239,230,0.22);border-radius:8px;
       padding:10px 16px;display:flex;align-items:center;gap:12px;
-      z-index:9999;font-family:'JetBrains Mono',monospace;font-size:12px;color:#F4EFE6;
+      z-index:9999;font-family:'Geist Mono','JetBrains Mono',monospace;font-size:12px;color:#F4EFE6;
       backdrop-filter:blur(8px);
     `;
 
@@ -1829,8 +1829,13 @@
 
         const cStart = chunk[0].start;
         const cEnd = chunk[chunk.length - 1].end || cStart + 0.9;
+        const nextChunkStart = chunks[cIdx + 1] ? chunks[cIdx + 1][0].start : Infinity;
+        const exitDur = Math.min(0.12, Math.max(0.03, (nextChunkStart - cEnd) * 0.6 || 0.12));
+        const exitAt = Number.isFinite(nextChunkStart)
+          ? Math.max(cStart + 0.14, Math.min(cEnd + 0.05, nextChunkStart - exitDur - 0.01))
+          : cEnd + 0.05;
         tl.fromTo(div, { autoAlpha: 0, scale: 0.88, y: 20 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.14, ease: 'back.out(1.8)' }, cStart);
-        tl.to(div, { autoAlpha: 0, y: -14, duration: 0.12, ease: 'power2.in' }, cEnd + 0.05);
+        tl.to(div, { autoAlpha: 0, y: -14, duration: exitDur, ease: 'power2.in' }, exitAt);
 
         const spans = [...div.querySelectorAll('.vc-word')];
         chunk.forEach((w, wIdx) => {
