@@ -147,8 +147,8 @@ export function compileStoryboardToHtml(sb, { hasAudioFrames = false, hasWhisper
         } else if (b.transition === 'shapeWipe') {
           lines.push(`    CME.transitions.shapeWipe(tl, '#cme-wipe', ${panStart.toFixed(2)}, { dur: 0.46, dir: 'left' });`);
         } else if (b.transition === 'irisWipe') {
-          lines.push(`    CME.transitions.irisWipe(tl, '#cme-wipe', ${panStart.toFixed(2)}, { dur: 0.26, open: false });`);
-          lines.push(`    CME.transitions.irisWipe(tl, '#cme-wipe', ${b.at.toFixed(2)}, { dur: 0.36, open: true });`);
+          lines.push(`    CME.transitions.irisWipe(tl, '#cme-wipe', ${panStart.toFixed(2)}, { dur: 0.26, open: true });`);
+          lines.push(`    CME.transitions.irisWipe(tl, '#cme-wipe', ${b.at.toFixed(2)}, { dur: 0.36, open: false });`);
         }
         lines.push(`    camera.into(tl, ${panStart.toFixed(2)}, ${b.wx}, ${b.wy}, ${(b.zoom ?? 1.04) + 0.16}, ${(b.rot ?? 0) + 2.2}, 0.26);`);
         lines.push(`    camera.settle(tl, ${b.at.toFixed(2)}, ${b.wx}, ${b.wy}, ${b.zoom ?? 1.04}, ${b.rot ?? 0}, 0.28);`);

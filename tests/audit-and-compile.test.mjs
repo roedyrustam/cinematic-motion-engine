@@ -109,6 +109,9 @@ test('compileStoryboardToHtml wires shapeWipe, irisWipe, whisper captions, BPM a
   const html = compileStoryboardToHtml(sb, { hasWhisper: true, hasAudio: true });
   assert.ok(html.includes('CME.transitions.shapeWipe'));
   assert.ok(html.includes('CME.transitions.irisWipe'));
+  const irisInIdx = html.indexOf('open: true');
+  const irisOutIdx = html.indexOf('open: false');
+  assert.ok(irisInIdx > 0 && irisOutIdx > irisInIdx, 'irisWipe overlay must expand (open: true) before revealing (open: false)');
   assert.ok(html.includes('id="cme-wipe"'));
   assert.ok(html.includes('id="cme-captions"'));
   assert.ok(html.includes('CME.ui.viralCaptions'));

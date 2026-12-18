@@ -1751,7 +1751,12 @@
       if (!el) return;
       const inClip = dir === 'left' ? 'inset(0 100% 0 0)' : dir === 'right' ? 'inset(0 0 0 100%)' : 'inset(100% 0 0 0)';
       const outClip = dir === 'left' ? 'inset(0 0 0 100%)' : dir === 'right' ? 'inset(0 100% 0 0)' : 'inset(0 0 100% 0)';
-      tl.fromTo(el, { clipPath: inClip, autoAlpha: 1 }, { clipPath: 'inset(0 0% 0 0%)', duration: dur * 0.48, ease: 'expo.inOut' }, at);
+      tl.fromTo(
+        el,
+        { clipPath: inClip, autoAlpha: 1 },
+        { clipPath: 'inset(0 0% 0 0%)', duration: dur * 0.48, ease: 'expo.inOut', immediateRender: false },
+        at
+      );
       tl.to(el, { clipPath: outClip, duration: dur * 0.52, ease: 'expo.inOut' }, at + dur * 0.48);
     },
     irisWipe(tl, overlaySel, at, { dur = 0.55, cx = '50%', cy = '50%', open = true } = {}) {
@@ -1759,7 +1764,12 @@
       if (!el) return;
       const fromClip = open ? `circle(0% at ${cx} ${cy})` : `circle(150% at ${cx} ${cy})`;
       const toClip = open ? `circle(150% at ${cx} ${cy})` : `circle(0% at ${cx} ${cy})`;
-      tl.fromTo(el, { clipPath: fromClip }, { clipPath: toClip, duration: dur, ease: 'expo.inOut' }, at);
+      tl.fromTo(
+        el,
+        { clipPath: fromClip, autoAlpha: 1 },
+        { clipPath: toClip, duration: dur, ease: 'expo.inOut', immediateRender: false },
+        at
+      );
     },
     flashCut(tl, flashSel, at, { dur = 0.24, peakOpacity = 0.85 } = {}) {
       tl.fromTo(flashSel, { opacity: 0 }, { opacity: peakOpacity, duration: dur * 0.45, ease: 'power2.out' }, at);
