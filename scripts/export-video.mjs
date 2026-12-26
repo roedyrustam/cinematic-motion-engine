@@ -344,7 +344,7 @@ async function main() {
       return;
     }
 
-    const tmpFramesDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cme-v7-frames-'));
+    const tmpFramesDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cme-v8-frames-'));
     const ext = frameFormat === 'png' ? 'png' : 'jpg';
     const chunkSize = Math.ceil(captureFrames / workers);
     const workerPromises = [];

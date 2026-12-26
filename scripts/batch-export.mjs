@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v7.0 — Multi-Ratio Batch Exporter (`cme batch`)
+ * Cinematic Motion Engine v8.0 — Multi-Ratio Batch Exporter (`cme batch`)
  * Author: Roedy Rustam
  *
  * Exports a composition across multiple aspect ratios (`16x9`, `9x16`, `1x1`, `4x5`)

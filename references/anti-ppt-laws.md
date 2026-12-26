@@ -12,7 +12,7 @@ A PowerPoint slide deck has five unmistakable mechanical signatures:
 4. Elements fading in place (`y: 20 -> 0, opacity: 0 -> 1`) with identical `power2.out` easing and zero physical camera momentum.
 5. Unmotivated generic SaaS templates (dark blue-purple gradients, glowing neon blobs, pill badges, and 3-column bento cards).
 
-**Cinematic Motion Engine v7.0** defines **8 Mechanical Anti-PPT Laws** as authoring rules. `scripts/audit-anti-ppt.mjs` (static) and `scripts/snap-contact-sheet.mjs` (runtime) check only part of them, and the auditor's "Law N" labels do not all match the numbering below, so review the contact sheet by eye as well.
+**Cinematic Motion Engine v8.0** defines **8 Mechanical Anti-PPT Laws** as authoring rules. `scripts/audit-anti-ppt.mjs` (static) and `scripts/snap-contact-sheet.mjs` (runtime) check only part of them, and the auditor's "Law N" labels do not all match the numbering below, so review the contact sheet by eye as well.
 
 | Auditor label (`cme audit`) | Related rule in this document |
 | :--- | :--- |

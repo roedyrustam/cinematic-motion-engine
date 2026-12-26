@@ -1,7 +1,7 @@
 {
   "name": "cinematic-motion-engine",
-  "version": "7.0.0",
-  "description": "Pro Broadcast Motion Graphics & Animated Short Studio Suite v7.0 — Declarative Storyboard IR & Compiler, Live Studio HTTP Server, Native Stdio MCP Server, Natural Voice Studio (2-pass -16 LUFS + Multi-Speaker Co-Articulated Visemes), 16 Broadcast Material Styles, 2-Bone IK & 2.5D Parallax, Camera-Synced 3D/WebGPU, Multi-Ratio Batch & After Effects Export, and 60fps/4K GPU Rendering for AI Agents",
+  "version": "8.0.0",
+  "description": "Pro Broadcast Motion Graphics & Animated Short Studio Suite v8.0 — Declarative Storyboard IR & Compiler, Live Studio HTTP Server, Native Stdio MCP Server, Natural Voice Studio (2-pass -16 LUFS + Multi-Speaker Co-Articulated Visemes), 16 Broadcast Material Styles, 2-Bone IK & 2.5D Parallax, Camera-Synced 3D/WebGPU, Multi-Ratio Batch & After Effects Export, and 60fps/4K GPU Rendering for AI Agents",
   "type": "module",
   "author": {
     "name": "Roedy Rustam",

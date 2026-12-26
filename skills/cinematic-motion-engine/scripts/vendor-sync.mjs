@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v7.0 — Offline Vendor Cache Synchronizer (`cme vendor`)
+ * Cinematic Motion Engine v8.0 — Offline Vendor Cache Synchronizer (`cme vendor`)
  * Author: Roedy Rustam
  *
  * Downloads pinned GSAP 3.12.5 and Three.js r128 UMD bundles into `assets/vendor/`

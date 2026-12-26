@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v7.0 — Native Zero-Dependency Stdio MCP Server (`cme mcp`)
+ * Cinematic Motion Engine v8.0 — Native Zero-Dependency Stdio MCP Server (`cme mcp`)
  * Author: Roedy Rustam
  *
  * Exposes the full CME Studio pipeline as type-safe Model Context Protocol (MCP) tools

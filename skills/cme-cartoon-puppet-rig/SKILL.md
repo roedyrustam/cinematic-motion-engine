@@ -1,12 +1,12 @@
 ---
 name: cme-cartoon-puppet-rig
-description: "Articulated 2D SVG cartoon puppet rigging v7.0 — nested pivot proxies J(el, tx, ty), 2-Bone Analytical IK (solveIK), 12 Principles secondary physics (followThrough, squashStretch, anticipate, bounceLand), pupil lookAt, Anti-Miniature living stage laws (zoom 1.08–1.95, >=10 props, zero stage captions), 8-sprite head generator, and multi-speaker co-articulated 10-viseme lip-sync / Rigging karakter kartun 2D SVG v7.0, 2-Bone IK, fisika sekunder, dan lip-sync 10-viseme ko-artikulasi multi-pembicara."
+description: "Articulated 2D SVG cartoon puppet rigging v8.0 — nested pivot proxies J(el, tx, ty), 2-Bone Analytical IK (solveIK), 12 Principles secondary physics (followThrough, squashStretch, anticipate, bounceLand), pupil lookAt, Anti-Miniature living stage laws (zoom 1.08–1.95, >=10 props, zero stage captions), 8-sprite head generator, and multi-speaker co-articulated 10-viseme lip-sync / Rigging karakter kartun 2D SVG v8.0, 2-Bone IK, fisika sekunder, dan lip-sync 10-viseme ko-artikulasi multi-pembicara."
 author: "Roedy Rustam"
-version: "7.0.0"
+version: "8.0.0"
 license: MIT
 ---
 
-# CME Cartoon Puppet Rig & Living 2D Stage Animator (v7.0)
+# CME Cartoon Puppet Rig & Living 2D Stage Animator (v8.0)
 
 [English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
 
@@ -16,7 +16,7 @@ license: MIT
 ## English
 
 ### Overview & Theatrical Stage Mandate
-`cme-cartoon-puppet-rig` powers **Mode 4 (`kartun-panggung`)** of **Cinematic Motion Engine v7.0**, turning layered cel-shaded SVG characters and 2.5D parallax stages (`0.25x..1.28x`) into expressive animated shorts with 2-Bone Analytical IK, follow-through secondary motion, eye pupil tracking, and co-articulated multi-speaker 10-viseme lip-sync.
+`cme-cartoon-puppet-rig` powers **Mode 4 (`kartun-panggung`)** of **Cinematic Motion Engine v8.0**, turning layered cel-shaded SVG characters and 2.5D parallax stages (`0.25x..1.28x`) into expressive animated shorts with 2-Bone Analytical IK, follow-through secondary motion, eye pupil tracking, and co-articulated multi-speaker 10-viseme lip-sync.
 
 ### 1. The 5 Non-Negotiable Laws of `kartun-panggung`
 1. **Zero Floating Captions on Stage**: All text inside a cartoon stage must be **100% diegetic** (`class="diegetic"`, `<= 3` words printed on a sign, crate, or newspaper).
@@ -27,7 +27,7 @@ license: MIT
 
 ---
 
-### 2. Implementation Recipes (`cme-core.js` v7.0 + `kepala-ekspresi.py`)
+### 2. Implementation Recipes (`cme-core.js` v8.0 + `kepala-ekspresi.py`)
 
 #### A. Articulated Joint Proxies, 2-Bone Analytical IK & Follow-Through Physics
 ```javascript
@@ -70,7 +70,7 @@ python scripts/kepala-ekspresi.py ./tokoh.png ./heads
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 
-### Ikhtisar & Lima Hukum Panggung Kartun Hidup (v7.0)
+### Ikhtisar & Lima Hukum Panggung Kartun Hidup (v8.0)
 `cme-cartoon-puppet-rig` menggerakkan panggung cerita 2.5D (`starter-explainer-panggung.html`):
 1. **Nol Teks Subtitle Melayang**: Semua tulisan wajib **diegetik** (`class="diegetic"`).
 2. **Hukum Anti-Miniatur (`zoom 1.08 .. 1.95`)** & **Minimal 10 Elemen Hidup Bergerak Serentak**.

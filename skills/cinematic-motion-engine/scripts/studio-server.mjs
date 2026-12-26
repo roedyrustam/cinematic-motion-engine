@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v7.0 — Live Broadcast Studio HTTP Server (`cme studio`)
+ * Cinematic Motion Engine v8.0 — Live Broadcast Studio HTTP Server (`cme studio`)
  * Author: Roedy Rustam
  *
  * Serves a CME project directory over localhost HTTP with:

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v7.0 — Adobe After Effects ExtendScript (.jsx) Bridge
+ * Cinematic Motion Engine v8.0 — Adobe After Effects ExtendScript (.jsx) Bridge
  * Author: Roedy Rustam
  *
  * Translates a declarative `storyboard.json` into an Adobe After Effects ExtendScript (`.jsx`)

@@ -1,5 +1,5 @@
 /**
- * Cinematic Motion Engine v7.0 (Pro Broadcast Motion Graphics, Storyboard IR & Studio Suite) — Universal Deterministic Runtime SDK (cme-core.js)
+ * Cinematic Motion Engine v8.0 (Pro Broadcast Motion Graphics, Storyboard IR & Studio Suite) — Universal Deterministic Runtime SDK (cme-core.js)
  * Author: Roedy Rustam
  * License: MIT
  *
@@ -14,7 +14,7 @@
  *   8. Cinematic Scene Transitions (shapeWipe, irisWipe, flashCut, chromaticPulse)
  *   9. Broadcast Data & Motion Graphics Library (ringGauge, barFill, splineArea, nodeFlow, calloutLine, bentoCardTilt, stampPop)
  *  10. Timeline-locked <video> clip() synchronization & WebGPU / WebGL2 Shader Uniform Helpers
- *  11. Standardized window.OPENER v7.0 headless frame-capture contract
+ *  11. Standardized window.OPENER v8.0 headless frame-capture contract
  *
  * Non-Degradation Invariant: Zero Math.random(), Date.now(), performance.now(), or CSS @keyframes in render loops.
  */
@@ -1993,7 +1993,7 @@
   };
 
   global.CME = {
-    version: '7.0.0',
+    version: '8.0.0',
     author: 'Roedy Rustam',
     mulberry32,
     createSpeedRampTable,

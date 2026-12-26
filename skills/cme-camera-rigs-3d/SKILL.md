@@ -1,12 +1,12 @@
 ---
 name: cme-camera-rigs-3d
-description: "Continuous spatial #world camera rigs v7.0 — 16 Material Styles + Brand Kit, 4-phase physical flight (into, settle, look, home), deterministic tweened SVG motion blur, Z-axis portal zoom (camThrough), damped trauma shake, 2.5D parallax rigs, camera-synced Three.js/WebGPU, monotonic speed-ramp D(t), and timeline <video> plates / Rig kamera spasial #world v7.0, 16 gaya material, penerbangan 4-fase, blur arah deterministik, 2.5D parallax, dan shader Three.js/WebGPU."
+description: "Continuous spatial #world camera rigs v8.0 — 16 Material Styles + Brand Kit, 4-phase physical flight (into, settle, look, home), deterministic tweened SVG motion blur, Z-axis portal zoom (camThrough), damped trauma shake, 2.5D parallax rigs, camera-synced Three.js/WebGPU, monotonic speed-ramp D(t), and timeline <video> plates / Rig kamera spasial #world v8.0, 16 gaya material, penerbangan 4-fase, blur arah deterministik, 2.5D parallax, dan shader Three.js/WebGPU."
 author: "Roedy Rustam"
-version: "7.0.0"
+version: "8.0.0"
 license: MIT
 ---
 
-# CME Camera Rigs & 3D WebGPU Spatial Director (v7.0)
+# CME Camera Rigs & 3D WebGPU Spatial Director (v8.0)
 
 [English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
 
@@ -75,7 +75,7 @@ function render3D(t) {
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 
-### Ikhtisar & Geometri Spasial `#world` v7.0
+### Ikhtisar & Geometri Spasial `#world` v8.0
 `cme-camera-rigs-3d` menggantikan perpindahan slide statis dengan kanvas dunia kontinu `#world` dan rig kamera fisik ber-inersia:
 1. **Pola Terbang 4-Fase Deterministik**: `into` $\rightarrow$ `settle` $\rightarrow$ `look` $\rightarrow$ `home`. Di v7.0, blur arah SVG (`#mb-world`) digerakkan lewat tween GSAP `blurState` berbasis `lastTarget` sehingga aman saat *random seek* atau render multi-tab.
 2. **16 Gaya Material + `Brand Kit` + Sinkronisasi 3D**: Gunakan `CME.applyTheme()`, `CME.mountAtmosphere()`, `CME.applyBrandKit()`, `CME.syncThreeCamera()`, dan `CME.createParallaxRig()` agar latar 3D, lapisan 2.5D, dan DOM bergerak menyatu di seluruh beat.
