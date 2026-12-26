@@ -2,7 +2,9 @@
 
 All notable changes to `cinematic-motion-engine` by **Roedy Rustam** are documented in this file.
 
-## [Unreleased] — Hardening, Storyboard IR Parity & Live Inspector
+## [Unreleased]
+
+## [8.0.0] - 2026-12-27 — Hardening, Storyboard IR Parity & Live Inspector
 
 ### Changed (breaking)
 - **Node.js `>= 22.12.0` is now required**, following `puppeteer-core` 24 → 26 (clears 10 high-severity `npm audit` findings). CI runs Node 22 and 24.

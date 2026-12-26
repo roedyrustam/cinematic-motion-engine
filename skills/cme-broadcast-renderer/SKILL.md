@@ -1,12 +1,12 @@
 ---
 name: cme-broadcast-renderer
-description: "Parallel 60fps & 4K broadcast video renderer and quality gate v7.0 — single-browser multi-tab & --pipe capture, hardware GPU encoding (NVIDIA NVENC, Apple VideoToolbox, Intel QSV, AMD AMF) with runtime CPU fallback, 180-deg shutter motion blur (including GIF), --burn-srt, partial --from/--to range, Multi-Ratio Batch Export, After Effects .jsx bridge, 8-Law static auditor, and 12-beat WCAG (HTML + SVG) & scale telemetry contact sheet / Perender video broadcast 60fps/4K terakselerasi GPU & gerbang QA v7.0."
+description: "Parallel 60fps & 4K broadcast video renderer and quality gate v8.0 — single-browser multi-tab & --pipe capture, hardware GPU encoding (NVIDIA NVENC, Apple VideoToolbox, Intel QSV, AMD AMF) with runtime CPU fallback, 180-deg shutter motion blur (including GIF), --burn-srt, partial --from/--to range, Multi-Ratio Batch Export, After Effects .jsx bridge, 8-Law static auditor, and 12-beat WCAG (HTML + SVG) & scale telemetry contact sheet / Perender video broadcast 60fps/4K terakselerasi GPU & gerbang QA v7.0."
 author: "Roedy Rustam"
-version: "7.0.0"
+version: "8.0.0"
 license: MIT
 ---
 
-# CME Broadcast Renderer & Zero-Tolerance Visual QA Gate (v7.0)
+# CME Broadcast Renderer & Zero-Tolerance Visual QA Gate (v8.0)
 
 [English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
 
@@ -16,7 +16,7 @@ license: MIT
 ## English
 
 ### Overview & Zero-Defect Delivery Pipeline
-`cme-broadcast-renderer` is the verification and rendering engine of **Cinematic Motion Engine v7.0**. It enforces a two-stage automated Anti-PPT Quality Gate (comment-aware 8-Law static inspection + headless 12-beat WCAG HTML/SVG contrast, effective font scale, text overlap & motion-blur DOM telemetry) before capturing deterministic 60fps/4K frames via a single-browser multi-tab pool or zero-disk FFmpeg `image2pipe` stream.
+`cme-broadcast-renderer` is the verification and rendering engine of **Cinematic Motion Engine v8.0**. It enforces a two-stage automated Anti-PPT Quality Gate (comment-aware 8-Law static inspection + headless 12-beat WCAG HTML/SVG contrast, effective font scale, text overlap & motion-blur DOM telemetry) before capturing deterministic 60fps/4K frames via a single-browser multi-tab pool or zero-disk FFmpeg `image2pipe` stream.
 
 ### 1. Mandatory Two-Stage Quality Gate (Run Before Every Export)
 
@@ -52,8 +52,8 @@ license: MIT
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 
-### Ikhtisar & Gerbang Kualitas Tanpa Kompromi (v7.0)
-`cme-broadcast-renderer` menjamin setiap proyek **Cinematic Motion Engine v7.0** lolos uji mekanis dan visual sebelum dirender:
+### Ikhtisar & Gerbang Kualitas Tanpa Kompromi (v8.0)
+`cme-broadcast-renderer` menjamin setiap proyek **Cinematic Motion Engine v8.0** lolos uji mekanis dan visual sebelum dirender:
 1. **Gerbang A — Linter Statis 8 Hukum Anti-PPT (`cme.mjs audit --strict`)**: Mengabaikan komentar JS/CSS, mendeteksi `new Date()`, CSS `animation:`, serta inline/SVG `font-size < 30px`.
 2. **Gerbang B — Contact Sheet & Telemetri WCAG HTML+SVG (`cme.mjs snap --strict`)**: Menghitung kontras teks HTML maupun SVG `<text>` (`fill`), ukuran efektif setelah scaling `.safe`, tabrakan teks, dan kebocoran blur.
 3. **Render Multi-Tab Single-Browser, `batch`, & `export-ae`**: Mendukung `--shutter=180` (termasuk di GIF), `--frame-format=png|jpeg`, `--from`/`--to`, `--burn-srt`, auto-fallback `libx264` jika driver GPU gagal saat runtime, ekspor batch 4 rasio sekaligus, dan ekspor `.jsx` Adobe After Effects.

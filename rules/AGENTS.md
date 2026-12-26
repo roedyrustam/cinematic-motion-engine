@@ -1,9 +1,9 @@
-# Cinematic Motion Engine v7.0 — Declarative Studio, Natural Voice & 16-Style Broadcast Motion Rules (AGENTS.md)
+# Cinematic Motion Engine v8.0 — Declarative Studio, Natural Voice & 16-Style Broadcast Motion Rules (AGENTS.md)
 Author: Roedy Rustam
 
 Whenever the user asks to create, animate, audit, or render a promotional video, SaaS launch opener, viral 9:16 Reels/TikTok/Shorts, kinetic typography reel, narrative explainer video, animated infographic, cel-shaded 2.5D animated short, or procedural motion sound design:
 
-1. **Activate the Modular CME v7.0 Suite (`cinematic-motion-engine`) or Delegate to `cme-motion-director`**:
+1. **Activate the Modular CME v8.0 Suite (`cinematic-motion-engine`) or Delegate to `cme-motion-director`**:
    - Master Orchestrator: `cinematic-motion-engine` (`SKILL.md`) | Specialist Agent: `agents/cme-motion-director.md`
    - Specialized Sub-Skills:
      - `cme-kinetic-typography`: 8 entrances, 5 exits, 3 phrase accretions, rolling tabular counters, Whisper JSON/SRT/VTT karaoke, & `CME.ui.viralCaptions` (9:16 Shorts).
