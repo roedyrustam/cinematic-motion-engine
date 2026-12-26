@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { auditSourceFile } from '../scripts/audit-anti-ppt.mjs';
-import { validateStoryboard, compileStoryboardToHtml } from '../scripts/compile-storyboard.mjs';
+import { validateStoryboard, compileStoryboardToHtml, writeCompiledHtml } from '../scripts/compile-storyboard.mjs';
 import { parseTranscriptInput } from '../scripts/sync-whisper.mjs';
 import { mixStems } from '../scripts/generate-foley.mjs';
 import { readWavMono, writeStereoWav } from '../scripts/lib/wav.mjs';
@@ -106,4 +106,13 @@ test('studio survives bad URLs and rejects cross-origin writes', async () => {
     server.closeAllConnections();
     server.close();
   }
+});
+
+test('compile backs up a hand-authored page before replacing it', () => {
+  const out = path.join(tmp(), 'index.html');
+  fs.writeFileSync(out, '<p>mine</p>');
+  const html = compileStoryboardToHtml(storyboard());
+  const backup = writeCompiledHtml(out, html);
+  assert.equal(fs.readFileSync(backup, 'utf8'), '<p>mine</p>');
+  assert.equal(writeCompiledHtml(out, html), null);
 });

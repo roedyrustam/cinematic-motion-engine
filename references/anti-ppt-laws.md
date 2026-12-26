@@ -14,6 +14,17 @@ A PowerPoint slide deck has five unmistakable mechanical signatures:
 
 **Cinematic Motion Engine v7.0** defines **8 Mechanical Anti-PPT Laws** as authoring rules. `scripts/audit-anti-ppt.mjs` (static) and `scripts/snap-contact-sheet.mjs` (runtime) check only part of them, and the auditor's "Law N" labels do not all match the numbering below, so review the contact sheet by eye as well.
 
+| Auditor label (`cme audit`) | Related rule in this document |
+| :--- | :--- |
+| Law 1 Zero Slide Decks | Law 1 |
+| Law 2 Frame-Deterministic Math | none (runtime requirement) |
+| Law 3 Legibility Floor >= 30px | Law 3 (font floor only) |
+| Law 4 Kinetic Choreography | Law 4 (only checks that a timeline exists) |
+| Law 5 Living Surface >= 2 Layers | Law 5 |
+| Law 6 Unified `#world` Container | Law 1 and Law 2 (spatial continuity) |
+| Law 7 Spatial / Joint Rig | Law 7 (partly) |
+| Law 8 Clean Delivery & `window.OPENER` | none (delivery contract) |
+
 ---
 
 ## 2. Detailed Specification of the 8 Mechanical Laws
