@@ -17,7 +17,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { CME_VERSION, ROOT_DIR } from './lib/meta.mjs';
-import { validateStoryboard, compileStoryboardToHtml } from './compile-storyboard.mjs';
+import { validateStoryboard, compileStoryboardToHtml, writeCompiledHtml } from './compile-storyboard.mjs';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -134,7 +134,7 @@ export function startStudioServer(projectDir, { port = 4173 } = {}) {
               hasAudio: fs.existsSync(path.join(root, 'audio.wav')),
               offlineVendor: fs.existsSync(path.join(root, 'vendor', 'gsap.min.js'))
             });
-            fs.writeFileSync(path.join(root, 'index.html'), html, 'utf8');
+            writeCompiledHtml(path.join(root, 'index.html'), html);
             if (Array.isArray(parsed.foleyEvents) && parsed.foleyEvents.length > 0) {
               fs.writeFileSync(
                 path.join(root, 'foley-events.json'),

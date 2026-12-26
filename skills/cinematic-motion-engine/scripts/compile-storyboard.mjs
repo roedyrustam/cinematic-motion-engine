@@ -100,6 +100,21 @@ export function validateStoryboard(sb) {
 // JSON that is safe to embed inside an inline <script> block.
 const scriptJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
+const GENERATED_MARKER = '<meta name="generator" content="cme-compile" />';
+
+// Writes the compiled page. A page the compiler did not generate (a starter or a
+// hand-edited file) is first copied aside so it is never lost.
+export function writeCompiledHtml(outHtml, html) {
+  let backupPath = null;
+  if (fs.existsSync(outHtml) && !fs.readFileSync(outHtml, 'utf8').includes(GENERATED_MARKER)) {
+    backupPath = `${outHtml}.bak`;
+    for (let n = 2; fs.existsSync(backupPath); n++) backupPath = `${outHtml}.bak${n}`;
+    fs.copyFileSync(outHtml, backupPath);
+  }
+  fs.writeFileSync(outHtml, html, 'utf8');
+  return backupPath;
+}
+
 export function compileStoryboardToHtml(sb, { hasAudioFrames = false, hasWhisper = false, hasAudio = false, offlineVendor = false } = {}) {
   const { valid, errors, normalized } = validateStoryboard(sb);
   if (!valid) {
@@ -220,6 +235,7 @@ export function compileStoryboardToHtml(sb, { hasAudioFrames = false, hasWhisper
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  ${GENERATED_MARKER}
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(normalized.title)}</title>
 ${fontLinks}
@@ -435,7 +451,8 @@ function main() {
     offlineVendor: fs.existsSync(path.join(outDir, 'vendor', 'gsap.min.js'))
   });
 
-  fs.writeFileSync(outHtml, html, 'utf8');
+  const backupPath = writeCompiledHtml(outHtml, html);
+  if (backupPath) console.warn(`[CME v${CME_VERSION} COMPILE] Existing hand-authored page saved to ${backupPath}`);
   console.log(`[CME v${CME_VERSION} COMPILE] Built ${outHtml}`);
 
   if (Array.isArray(raw.foleyEvents) && raw.foleyEvents.length > 0) {

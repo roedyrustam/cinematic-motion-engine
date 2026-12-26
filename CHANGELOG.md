@@ -15,6 +15,7 @@ All notable changes to `cinematic-motion-engine` by **Roedy Rustam** are documen
 - **Studio & compiler security**: cross-origin writes and foreign `Host` headers are rejected, malformed URLs no longer crash the server, and storyboard values can no longer break out of `<script>`. Duplicate beat ids and non-numeric fields are rejected.
 - **Runtime**: karaoke highlight fades correctly with CSS-variable colours; `splitText` decodes HTML entities; `camTo` handles elements at offset 0.
 - **Audio & text**: 24/32-bit extensible WAV decoding, mixer resampling and `--totalDuration`, foley timelines written by `compile`, VTT inline tags, speaker-tagged TXT scripts, analysis frame drift.
+- **Compiler & Studio**: a hand-authored or starter `index.html` is copied to `index.html.bak` before the first compile replaces it.
 - **Auditor**: inline styles with nested quotes, inline CSS animations, and regex literals are handled.
 - **Other**: MCP tools resolve relative paths from the caller's directory; `export-ae` cannot overwrite its input and keeps zero coordinates.
 
