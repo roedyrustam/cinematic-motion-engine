@@ -321,15 +321,36 @@ function decodeBgmToStem(bgmPath, targetDurationSec, fadeSec = 1.5, bgmGain = 0.
   }
 }
 
-export function mixStems({ stemPaths = [], voPath = null, bgmPath = null, bgmFade = 1.5, totalDuration = null, outPath, duckDb = -11 }) {
-  const stems = stemPaths.filter((p) => fs.existsSync(p)).map((p) => readWavStereo(p));
-  const vo = voPath && fs.existsSync(voPath) ? readWavStereo(voPath) : null;
+function readStemAt(filePath, targetSr = 44100) {
+  const stem = readWavStereo(filePath);
+  if (stem.sampleRate === targetSr) return stem;
+  const step = stem.sampleRate / targetSr;
+  const length = Math.round(stem.left.length / step);
+  const resample = (src) => {
+    const out = new Float32Array(length);
+    for (let i = 0; i < length; i++) {
+      const pos = i * step;
+      const i0 = Math.min(src.length - 1, Math.floor(pos));
+      const i1 = Math.min(src.length - 1, i0 + 1);
+      out[i] = src[i0] + (src[i1] - src[i0]) * (pos - i0);
+    }
+    return out;
+  };
+  return { left: resample(stem.left), right: resample(stem.right), sampleRate: targetSr };
+}
 
-  const baseSr = (vo && vo.sampleRate) || (stems[0] && stems[0].sampleRate) || 44100;
+export function mixStems({ stemPaths = [], voPath = null, bgmPath = null, bgmFade = 1.5, totalDuration = null, outPath, duckDb = -11 }) {
+  for (const p of [...stemPaths, voPath, bgmPath].filter(Boolean)) {
+    if (!fs.existsSync(p)) throw new Error(`Mix input not found: ${p}`);
+  }
+  const stems = stemPaths.map((p) => readStemAt(p));
+  const vo = voPath ? readStemAt(voPath) : null;
+
+  const baseSr = 44100;
   const maxExisting = Math.max(vo ? vo.left.length : 0, ...stems.map((s) => s.left.length));
   const targetDurSec = totalDuration || (maxExisting > 0 ? maxExisting / baseSr : 10.0);
 
-  if (bgmPath && fs.existsSync(bgmPath)) {
+  if (bgmPath) {
     const bgmStem = decodeBgmToStem(bgmPath, targetDurSec, bgmFade);
     stems.unshift(bgmStem);
   }
@@ -338,8 +359,10 @@ export function mixStems({ stemPaths = [], voPath = null, bgmPath = null, bgmFad
     throw new Error('No valid WAV stems or BGM found to mix.');
   }
 
-  const sr = (vo && vo.sampleRate) || stems[0].sampleRate || 44100;
-  const maxLen = Math.max(vo ? vo.left.length : 0, ...stems.map((s) => s.left.length));
+  const sr = baseSr;
+  const maxLen = totalDuration
+    ? Math.round(totalDuration * sr)
+    : Math.max(vo ? vo.left.length : 0, ...stems.map((s) => s.left.length));
   const outL = new Float32Array(maxLen);
   const outR = new Float32Array(maxLen);
 
@@ -416,9 +439,9 @@ function parseArgs(argv) {
     else if (arg.startsWith('--totalDuration=')) opts.totalDuration = parseFloat(arg.slice(16)) || 12.0;
     else if (arg.startsWith('--mix=')) opts.mix = arg.slice(6).split(',').map((s) => s.trim()).filter(Boolean);
     else if (arg.startsWith('--bgm=')) opts.bgm = arg.slice(6);
-    else if (arg.startsWith('--bgm-fade=')) opts.bgmFade = parseFloat(arg.slice(11)) || 1.5;
+    else if (arg.startsWith('--bgm-fade=')) opts.bgmFade = Number.isFinite(parseFloat(arg.slice(11))) ? parseFloat(arg.slice(11)) : 1.5;
     else if (arg.startsWith('--vo=')) opts.vo = arg.slice(5);
-    else if (arg.startsWith('--duckDb=')) opts.duckDb = parseFloat(arg.slice(9)) || -11;
+    else if (arg.startsWith('--duckDb=')) opts.duckDb = Number.isFinite(parseFloat(arg.slice(9))) ? parseFloat(arg.slice(9)) : -11;
   }
   if (!opts.out) {
     opts.out = path.resolve(process.cwd(), opts.mix || opts.bgm ? 'audio-master.wav' : `foley-${opts.type}.wav`);
@@ -440,8 +463,14 @@ function main() {
       outPath: opts.out,
       duckDb: opts.duckDb
     });
-  } else if (opts.timeline && fs.existsSync(opts.timeline)) {
-    const events = JSON.parse(fs.readFileSync(opts.timeline, 'utf8').replace(/^\uFEFF/, ''));
+  } else if (opts.timeline) {
+    if (!fs.existsSync(opts.timeline)) {
+      console.error(`[CME v${CME_VERSION} FOLEY] Timeline not found: ${opts.timeline}`);
+      process.exit(1);
+    }
+    const parsed = JSON.parse(fs.readFileSync(opts.timeline, 'utf8').replace(/^\uFEFF/, ''));
+    // `compile` and `studio` write { version, events }, scaffold writes a bare array.
+    const events = Array.isArray(parsed) ? parsed : parsed.events || [];
     const dur = opts.totalDuration || 12.0;
     const totalSamples = Math.floor(dur * sampleRate);
     const masterL = new Float32Array(totalSamples);

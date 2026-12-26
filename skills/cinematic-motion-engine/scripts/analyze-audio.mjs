@@ -124,12 +124,11 @@ export function analyzeSamples(samples, sr, opts = {}) {
 
   // 2. Deterministic 60fps True Radix-2 FFT Multi-Band Energy & Onset Table (AUDIO_FRAMES)
   const totalFrames = Math.ceil(duration * fps);
-  const samplesPerFrame = Math.floor(sr / fps);
   const AUDIO_FRAMES = [];
   let prevBass = 0;
 
   for (let f = 0; f < totalFrames; f++) {
-    const s0 = f * samplesPerFrame;
+    const s0 = Math.round((f * sr) / fps);
     const { bass, mid, high } = computeRadix2FftBands(samples, s0, 1024, sr);
     const onset = bass - prevBass > 22 && bass > 40 ? 1 : 0;
     prevBass = bass;

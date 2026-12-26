@@ -43,7 +43,8 @@ function main() {
   const shutter = getOpt('--shutter=', '0');
   const audio = getOpt('--audio=');
   const theme = getOpt('--theme=') || getOpt('--style=');
-  const ext = getOpt('--codec=', 'h264') === 'prores' ? 'mov' : getOpt('--codec=', 'h264') === 'webm-alpha' ? 'webm' : 'mp4';
+  const codec = getOpt('--codec=');
+  const ext = { prores: 'mov', 'webm-alpha': 'webm', gif: 'gif' }[codec] || 'mp4';
 
   fs.mkdirSync(outDir, { recursive: true });
   const baseName = path.basename(htmlPath, path.extname(htmlPath));
@@ -63,6 +64,7 @@ function main() {
     ];
     if (audio) expArgs.push(`--audio=${path.resolve(audio)}`);
     if (theme) expArgs.push(`--theme=${theme}`);
+    if (codec) expArgs.push(`--codec=${codec}`);
 
     const t0 = Date.now();
     const res = spawnSync(process.execPath, expArgs, { stdio: 'inherit' });

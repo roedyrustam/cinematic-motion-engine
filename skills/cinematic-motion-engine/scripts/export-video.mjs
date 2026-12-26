@@ -160,7 +160,7 @@ async function main() {
   const fps = parseInt(getOpt('--fps=', '60'), 10) || 60;
   const audioRaw = getOpt('--audio=');
   const audioFile = audioRaw ? path.resolve(audioRaw) : null;
-  const ratio = getOpt('--ratio=', '16x9');
+  const ratio = getOpt('--ratio=');
   const theme = getOpt('--theme=') || getOpt('--style=');
   const scalePreset = getOpt('--scale=', '1080p').toLowerCase();
   const workersRaw = getOpt('--workers=');
@@ -191,7 +191,8 @@ async function main() {
     '4x5': { W: 1080, H: 1350 }
   }[ratio] || { W: 1920, H: 1080 };
 
-  const fileUrl = `${pathToFileURL(htmlPath).href}?clean=1&ratio=${encodeURIComponent(ratio)}${
+  // Without --ratio the composition keeps its own native ratio.
+  const fileUrl = `${pathToFileURL(htmlPath).href}?clean=1${ratio ? `&ratio=${encodeURIComponent(ratio)}` : ''}${
     theme ? `&theme=${encodeURIComponent(theme)}` : ''
   }`;
 
@@ -223,12 +224,12 @@ async function main() {
     const outH = Math.round(meta.H * dpr);
     const tmixFilter =
       subframes > 1
-        ? `tmix=frames=${subframes}:weights="${Array.from({ length: subframes }, (_, i) => (i === Math.floor(subframes / 2) ? 2 : 1)).join(' ')}",select='not(mod(n\\,${subframes}))',setpts=N/(${fps}*TB)`
+        ? `tmix=frames=${subframes}:weights='${Array.from({ length: subframes }, (_, i) => (i === Math.floor(subframes / 2) ? 2 : 1)).join(' ')}',select='eq(mod(n\\,${subframes})\\,${subframes - 1})',setpts=N/(${fps}*TB)`
         : null;
     const vfChain = buildVideoFilterChain({ tmixFilter, fps, codec, burnSrt });
 
     console.log(
-      `[CME v${CME_VERSION} EXPORT] Rendering ${totalFrames} frames${subframes > 1 ? ` (${captureFrames} subframes @ ${shutterAngle}° shutter)` : ''} (${outW}x${outH} @ ${fps}fps, range=${fromSec.toFixed(2)}s..${toSec.toFixed(2)}s, ratio=${ratio}, fmt=${frameFormat}, codec=${codec}, gpu=${gpuMode}) ${
+      `[CME v${CME_VERSION} EXPORT] Rendering ${totalFrames} frames${subframes > 1 ? ` (${captureFrames} subframes @ ${shutterAngle}° shutter)` : ''} (${outW}x${outH} @ ${fps}fps, range=${fromSec.toFixed(2)}s..${toSec.toFixed(2)}s, ratio=${ratio || 'native'}, fmt=${frameFormat}, codec=${codec}, gpu=${gpuMode}) ${
         usePipe ? 'via Zero-Disk FFmpeg stdin pipe' : `across ${workers} browser tabs`
       }...`
     );
@@ -249,7 +250,7 @@ async function main() {
         const ffArgs = ['-y', '-f', 'image2pipe', '-vcodec', imgCodec, '-framerate', String(fps * subframes), '-i', '-'];
         if (audioFile && codec !== 'gif') {
           if (fromSec > 0) ffArgs.push('-ss', String(fromSec));
-          ffArgs.push('-i', audioFile, '-c:a', codec === 'prores' ? 'pcm_s16le' : 'aac', '-b:a', '192k', '-shortest');
+          ffArgs.push('-i', audioFile, '-c:a', codec === 'prores' ? 'pcm_s16le' : codec === 'webm-alpha' ? 'libopus' : 'aac', '-b:a', '192k', '-shortest');
         }
         if (vfChain) {
           ffArgs.push('-vf', vfChain);
@@ -390,7 +391,7 @@ async function main() {
         const ffArgs = ['-y', '-framerate', String(fps * subframes), '-i', path.join(tmpFramesDir, `frame_%06d.${ext}`)];
         if (audioFile && codec !== 'gif') {
           if (fromSec > 0) ffArgs.push('-ss', String(fromSec));
-          ffArgs.push('-i', audioFile, '-c:a', codec === 'prores' ? 'pcm_s16le' : 'aac', '-b:a', '192k', '-shortest');
+          ffArgs.push('-i', audioFile, '-c:a', codec === 'prores' ? 'pcm_s16le' : codec === 'webm-alpha' ? 'libopus' : 'aac', '-b:a', '192k', '-shortest');
         }
         if (vfChain) {
           ffArgs.push('-vf', vfChain);

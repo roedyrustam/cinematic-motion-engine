@@ -1129,8 +1129,8 @@
     function camTo(tl, selectorOrEl, at, { scale = 1.8, dur = 0.54, rot = 0, offsetX = 0, offsetY = 0 } = {}) {
       const el = typeof selectorOrEl === 'string' ? document.querySelector(selectorOrEl) : selectorOrEl;
       if (!el) return;
-      const wx = parseFloat(el.dataset.wx || el.offsetLeft || refW / 2) + (el.offsetWidth || 0) / 2 + offsetX;
-      const wy = parseFloat(el.dataset.wy || el.offsetTop || refH / 2) + (el.offsetHeight || 0) / 2 + offsetY;
+      const wx = parseFloat(el.dataset.wx ?? el.offsetLeft ?? refW / 2) + (el.offsetWidth || 0) / 2 + offsetX;
+      const wy = parseFloat(el.dataset.wy ?? el.offsetTop ?? refH / 2) + (el.offsetHeight || 0) / 2 + offsetY;
       into(tl, at, wx, wy, scale * 0.92, rot * 0.5, dur * 0.45);
       settle(tl, at + dur * 0.45, wx, wy, scale, rot, dur * 0.55);
     }
@@ -1187,7 +1187,12 @@
     if (!el) return { lines: [], words: [], chars: [] };
     const rawLines = (el.innerHTML || '')
       .split(/<br\s*\/?>/i)
-      .map((s) => s.replace(/<[^>]+>/g, '').trim())
+      .map((s) => {
+        // Decode entities (&amp; etc.) before splitting into characters.
+        const decoder = document.createElement('textarea');
+        decoder.innerHTML = s.replace(/<[^>]+>/g, '');
+        return decoder.value.trim();
+      })
       .filter(Boolean);
 
     el.innerHTML = rawLines
@@ -1199,7 +1204,7 @@
               `<span class="word" style="display:inline-block;overflow:hidden;vertical-align:bottom;"><span class="word-inner" style="display:inline-block;">${[
                 ...w
               ]
-                .map((ch) => `<span class="char" style="display:inline-block;">${ch}</span>`)
+                .map((ch) => `<span class="char" style="display:inline-block;">${escapeHtml(ch)}</span>`)
                 .join('')}</span></span>`
           )
           .join(' ');
@@ -1417,6 +1422,16 @@
     }
   }
 
+  // GSAP cannot interpolate "var(--x, #hex)" strings, so resolve them to rgb() first.
+  function resolveColor(value, host) {
+    const probe = document.createElement('span');
+    probe.style.color = value;
+    host.appendChild(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    return resolved || value;
+  }
+
   function syncWhisperTimeline(
     tl,
     containerSelectorOrEl,
@@ -1425,6 +1440,8 @@
   ) {
     const container = typeof containerSelectorOrEl === 'string' ? document.querySelector(containerSelectorOrEl) : containerSelectorOrEl;
     if (!container || !wordsData || !wordsData.length) return [];
+    accentColor = resolveColor(accentColor, container);
+    normalColor = resolveColor(normalColor, container);
 
     container.innerHTML = wordsData
       .map(
@@ -1817,6 +1834,8 @@
       for (let i = 0; i < wordsData.length; i += chunkSize) {
         chunks.push(wordsData.slice(i, i + chunkSize));
       }
+      accentColor = resolveColor(accentColor, container);
+      normalColor = resolveColor(normalColor, container);
       container.innerHTML = '';
       const chunkEls = chunks.map((chunk, cIdx) => {
         const div = document.createElement('div');

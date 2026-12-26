@@ -20,7 +20,7 @@ import { CME_VERSION, ROOT_DIR } from './lib/meta.mjs';
 
 const MODE_TO_STARTER = {
   opener: { file: 'starter-opener.html', defaultStyle: 'swiss-grid', defaultDur: 9.0, concept: 'The Giant Desk' },
-  shorts: { file: 'starter-shorts-viral.html', defaultStyle: 'brutalist-telemetry', defaultDur: 9.0, concept: 'Viral 9:16 Kinetic Hook' },
+  shorts: { file: 'starter-shorts-viral.html', defaultStyle: 'brutalist-telemetry', defaultDur: 8.0, defaultRatio: '9x16', concept: 'Viral 9:16 Kinetic Hook' },
   explainer: { file: 'starter-explainer.html', defaultStyle: 'jurnalisme-visual', defaultDur: 9.0, concept: 'Aksi Kontinu Accretion' },
   panggung: { file: 'starter-explainer-panggung.html', defaultStyle: 'kartun-panggung', defaultDur: 8.0, concept: 'Theatrical Living 2.5D Stage' },
   kolase: { file: 'starter-explainer-kolase.html', defaultStyle: 'kartun-kolase', defaultDur: 7.5, concept: 'The Detective Evidence Board' },
@@ -58,7 +58,7 @@ function parseArgs(argv) {
     targetDir: null,
     mode: 'opener',
     style: null,
-    ratio: '16x9',
+    ratio: null,
     title: `Cinematic Motion Engine v${CME_VERSION} Production`,
     duration: null,
     bpm: 125,
@@ -171,10 +171,26 @@ function main() {
     process.exit(1);
   }
 
+  if (!Object.hasOwn(MODE_TO_STARTER, opts.mode)) {
+    console.error(`[CME v${CME_VERSION} SCAFFOLD] Unknown --mode "${opts.mode}". Allowed: ${Object.keys(MODE_TO_STARTER).join(', ')}`);
+    process.exit(1);
+  }
+  opts.ratio = opts.ratio || MODE_TO_STARTER[opts.mode].defaultRatio || '16x9';
+  if (!['16x9', '9x16', '1x1', '4x5'].includes(opts.ratio)) {
+    console.error(`[CME v${CME_VERSION} SCAFFOLD] Unknown --ratio "${opts.ratio}". Allowed: 16x9, 9x16, 1x1, 4x5`);
+    process.exit(1);
+  }
+  for (const [flag, file] of [['--bgm', opts.bgm], ['--brand', opts.brand]]) {
+    if (file && !fs.existsSync(path.resolve(file))) {
+      console.error(`[CME v${CME_VERSION} SCAFFOLD] ${flag} file not found: ${file}`);
+      process.exit(1);
+    }
+  }
+
   const outDir = path.resolve(opts.targetDir);
   fs.mkdirSync(outDir, { recursive: true });
 
-  const preset = MODE_TO_STARTER[opts.mode] || MODE_TO_STARTER.opener;
+  const preset = MODE_TO_STARTER[opts.mode];
   const activeStyle = opts.style || preset.defaultStyle;
   let activeDuration = opts.duration || preset.defaultDur;
   const starterPath = path.join(ROOT_DIR, 'assets', preset.file);
@@ -331,11 +347,17 @@ function main() {
 
   // 5. Customize starter HTML
   let html = fs.readFileSync(starterPath, 'utf8');
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${opts.title}</title>`);
+  const safeTitle = opts.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${safeTitle}</title>`);
 
   if (opts.offline) {
     const vendorSrcDir = path.join(ROOT_DIR, 'assets', 'vendor');
     const vendorDstDir = path.join(outDir, 'vendor');
+    if (!fs.existsSync(path.join(vendorSrcDir, 'gsap.min.js'))) {
+      console.warn(`[CME v${CME_VERSION} SCAFFOLD] WARNING: --offline requested but assets/vendor is empty; CDN links are kept. Run "node scripts/cme.mjs vendor" first.`);
+    }
+    // Web fonts need the network; offline projects fall back to system fonts.
+    html = html.replace(/[ \t]*<link\b[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>\r?\n?/gi, '');
     if (fs.existsSync(path.join(vendorSrcDir, 'gsap.min.js'))) {
       fs.mkdirSync(vendorDstDir, { recursive: true });
       fs.copyFileSync(path.join(vendorSrcDir, 'gsap.min.js'), path.join(vendorDstDir, 'gsap.min.js'));
@@ -361,7 +383,9 @@ function main() {
     html = html.replace(/const\s+DURATION\s*=\s*[\d.]+/g, `const DURATION = ${activeDuration.toFixed(1)}`);
   }
   if (brandData) {
-    html = html.replace('CME.mountStudioHUD(', `CME.applyBrandKit(${JSON.stringify(brandData)});\n    CME.mountStudioHUD(`);
+    // Apply right after initStage so timelines built afterwards see the brand colors.
+    const brandJson = JSON.stringify(brandData).replace(/</g, '\\u003c');
+    html = html.replace(/CME\.initStage\([\s\S]*?\);/, (m) => `${m}\n    CME.applyBrandKit(${brandJson});`);
   }
 
   const indexHtmlPath = path.join(outDir, 'index.html');

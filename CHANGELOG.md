@@ -4,6 +4,20 @@ All notable changes to `cinematic-motion-engine` by **Roedy Rustam** are documen
 
 ## [Unreleased] — Hardening, Storyboard IR Parity & Live Inspector
 
+### Changed (breaking)
+- **Node.js `>= 22.12.0` is now required**, following `puppeteer-core` 24 → 26 (clears 10 high-severity `npm audit` findings). CI runs Node 22 and 24.
+- `scaffold`/`init` now fails on an unknown `--mode`/`--ratio` or a missing `--bgm`/`--brand` file; `foley` fails on a missing timeline or mix input.
+- `export` and `snap` without `--ratio` now use the composition's own ratio instead of 16x9.
+
+### Fixed
+- **Export**: `--shutter` motion blur no longer aborts FFmpeg and now blends the correct subframes; WebM with audio uses Opus; `batch --codec` is honoured.
+- **Scaffold**: `--mode=shorts` produces a 9x16, 8 s project; `--offline` strips web-font links and warns when `assets/vendor` is empty; `--brand` colours apply before timelines are built.
+- **Studio & compiler security**: cross-origin writes and foreign `Host` headers are rejected, malformed URLs no longer crash the server, and storyboard values can no longer break out of `<script>`. Duplicate beat ids and non-numeric fields are rejected.
+- **Runtime**: karaoke highlight fades correctly with CSS-variable colours; `splitText` decodes HTML entities; `camTo` handles elements at offset 0.
+- **Audio & text**: 24/32-bit extensible WAV decoding, mixer resampling and `--totalDuration`, foley timelines written by `compile`, VTT inline tags, speaker-tagged TXT scripts, analysis frame drift.
+- **Auditor**: inline styles with nested quotes, inline CSS animations, and regex literals are handled.
+- **Other**: MCP tools resolve relative paths from the caller's directory; `export-ae` cannot overwrite its input and keeps zero coordinates.
+
 ### Added
 - **Live Storyboard Inspector (`scripts/studio-server.mjs`)**: Added `GET`/`POST /__cme_storyboard` endpoints with schema validation, automatic `index.html` + `foley-events.json` recompilation, SSE live-reload, and a floating `IR` editor drawer in studio preview mode.
 - **Storyboard IR Parity (`scripts/compile-storyboard.mjs`)**: Added `#cme-wipe` overlay with `shapeWipe` & `irisWipe` transitions, automatic `whisper-words.js` wiring (`CME.ui.viralCaptions` for `9x16`, `CME.syncWhisperTimeline` for other ratios), `BPM`/`MOOD` exports on `window.OPENER`, `foley-events.json` auto-export, and Google Fonts links when not `--offline`.

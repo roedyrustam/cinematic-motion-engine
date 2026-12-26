@@ -11,7 +11,7 @@ Never use plain `opacity: 0 -> 1` on headlines. Split text into `.char`, `.word`
 1. **`charRise(tl, chars, at)`**: Characters rise from `yPercent: 115, rotateZ: 6` inside an `overflow: hidden` line wrapper (`stagger: 0.018`, `expo.out`).
 2. **`charDrop(tl, chars, at)`**: Characters drop from `yPercent: -115` with `back.out(1.6)` bounce on impact.
 3. **`wordMask(tl, words, at)`**: Words reveal from bottom mask (`yPercent: 105 -> 0`, `stagger: 0.045`, `power4.out`).
-4. **`wordSlide(tl, words, at)`**: Words whip in horizontally (`x: 90 -> 0`) with directional SVG motion blur (`blurTween`).
+4. **`wordSlide(tl, words, at)`**: Words whip in horizontally (`x: 90 -> 0`) (add motion blur at export with `--shutter=180`).
 5. **`lineMask(tl, lines, at)`**: Full lines rise out of masked baselines with a `0.08s` stagger.
 6. **`clipWipe(tl, el, at)`**: Element unmasks via `clipPath: 'inset(0 100% 0 0)' -> 'inset(0 0% 0 0%)'` (`expo.inOut`).
 7. **`scaleSlam(tl, el, at)`**: Giant number or word drops from `scale: 2.2, autoAlpha: 0` to `scale: 1` (`expo.out`, `0.24s`) triggering a micro camera shake.
@@ -77,6 +77,8 @@ function syncThreeScene(t) {
 ## 4. Timeline-Locked `<video>` Footage Layer (`clip()`)
 
 To embed real video footage, screen recordings, or AI video plates (Higgsfield / Kling / Runway) inside `#world` so they play smoothly in browser preview AND seek frame-accurately during `export-video.mjs`:
+
+The runtime ships this as `CME.createClipRegistry().register({ src, el })`; the sketch below shows how it works.
 
 ```javascript
 const CLIPS = [];

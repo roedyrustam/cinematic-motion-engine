@@ -111,7 +111,7 @@ Usage:
 
 Commands:
   doctor                        Verify Node, Chrome, FFmpeg GPU encoders, TTS providers, Pillow & parity
-  init <dir> [options]          Scaffold project (--mode=..., --style=01..16, --vo="...", --bgm="...", --brand="...", --offline)
+  init <dir> [options]          Scaffold project (--mode=..., --style=<theme-name>, --vo="...", --bgm="...", --brand="...", --offline)
   compile <storyboard.json>     Validate & compile declarative Storyboard IR -> index.html (--validate, --audit)
   studio <project-dir>          Launch localhost Live Studio Server with audio sync & SSE live-reload
   mcp                           Start native zero-dependency stdio MCP Server (JSON-RPC 2.0)
@@ -149,4 +149,4 @@ if (!scriptFile) {
 }
 
 const res = spawnSync(process.execPath, [path.join(__dirname, scriptFile), ...rest], { stdio: 'inherit' });
-process.exit(res.status ?? 0);
+process.exit(res.status ?? 1);

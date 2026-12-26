@@ -81,13 +81,13 @@ export async function launchBrowser({ extraArgs = [], protocolTimeout = 180000 }
 
   try {
     const puppeteer = await import('puppeteer');
-    return await puppeteer.default.launch({ headless: 'new', protocolTimeout, args });
+    return await puppeteer.default.launch({ headless: true, protocolTimeout, args });
   } catch {
     const puppeteerCore = await import('puppeteer-core');
     const executablePath = findLocalChrome();
     if (!executablePath) {
       throw new Error('No local Chrome/Edge/Playwright Chromium found. Set CHROME_PATH or run: npm i -D puppeteer');
     }
-    return await puppeteerCore.default.launch({ executablePath, headless: 'new', protocolTimeout, args });
+    return await puppeteerCore.default.launch({ executablePath, headless: true, protocolTimeout, args });
   }
 }

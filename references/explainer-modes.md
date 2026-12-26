@@ -69,6 +69,8 @@ function multiply(tl, barEl, at, { dur = 0.32 } = {}) {
 
 ## 4. Interactive UI Camera Tracker (`camTo` & `camWide`)
 
+In `cme-core.js` these are `camera.camTo()` and `camera.home()` on the object returned by `CME.createCameraRig()`; `camWide` below is only a local alias.
+
 When animating an explainer that walks through an interface or diagram, never leave the camera static at `scale(1)`. Compute the exact bounding center of the target element relative to `#world` and pan/zoom directly to it:
 
 ```javascript

@@ -32,7 +32,7 @@ export function generateAeExtendScript(sb) {
   const camKeyframes = beats
     .map((b) => {
       const zDist = -Math.round(1200 / Math.max(0.4, b.zoom || 1));
-      return `    camPos.setValueAtTime(${Number(b.at || 0).toFixed(3)}, [${Number(b.wx || dims.W / 2)}, ${Number(b.wy || dims.H / 2)}, ${zDist}]);`;
+      return `    camPos.setValueAtTime(${Number(b.at || 0).toFixed(3)}, [${Number(b.wx ?? dims.W / 2)}, ${Number(b.wy ?? dims.H / 2)}, ${zDist}]);`;
     })
     .join('\n');
 
@@ -54,7 +54,7 @@ export function generateAeExtendScript(sb) {
       return `    var l${idx} = comp.layers.addText("${safeLabel}");
     l${idx}.name = "${safeName}";
     l${idx}.threeDLayer = true;
-    l${idx}.property("Position").setValue([${Number(b.wx || dims.W / 2)}, ${Number(b.wy || dims.H / 2)}, 0]);
+    l${idx}.property("Position").setValue([${Number(b.wx ?? dims.W / 2)}, ${Number(b.wy ?? dims.H / 2)}, 0]);
     l${idx}.startTime = ${Math.max(0, Number(b.at || 0) - 0.3).toFixed(3)};`;
     })
     .join('\n\n');
@@ -107,7 +107,11 @@ function main() {
   }
 
   const outArg = args.find((a) => a.startsWith('--out='));
-  const outPath = path.resolve(outArg ? outArg.slice(6) : sbPath.replace(/\.json$/i, '.jsx'));
+  const outPath = path.resolve(outArg ? outArg.slice(6) : `${sbPath.slice(0, sbPath.length - path.extname(sbPath).length)}.jsx`);
+  if (outPath === sbPath) {
+    console.error(`[CME v${CME_VERSION} AE] Refusing to overwrite the input storyboard: ${sbPath}`);
+    process.exit(1);
+  }
   const sb = JSON.parse(fs.readFileSync(sbPath, 'utf8').replace(/^\uFEFF/, ''));
   const jsx = generateAeExtendScript(sb);
 

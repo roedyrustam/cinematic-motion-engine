@@ -64,6 +64,12 @@ export function startStudioServer(projectDir, { port = 4173 } = {}) {
   });
 
   const server = http.createServer((req, res) => {
+    // Reject other hostnames (DNS rebinding) even though we only listen on loopback.
+    if (!/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/i.test(req.headers.host || '')) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Forbidden');
+      return;
+    }
     const reqUrl = new URL(req.url || '/', `http://127.0.0.1:${port}`);
     if (reqUrl.pathname === '/__cme_reload') {
       res.writeHead(200, {
@@ -90,6 +96,13 @@ export function startStudioServer(projectDir, { port = 4173 } = {}) {
         return;
       }
       if (req.method === 'POST') {
+        const origin = req.headers.origin;
+        const isJson = /^application\/json\b/i.test(req.headers['content-type'] || '');
+        if (!isJson || (origin && origin !== `http://${req.headers.host}`)) {
+          res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: false, errors: ['Cross-origin or non-JSON write rejected'] }));
+          return;
+        }
         let body = '';
         let tooLarge = false;
         req.on('data', (chunk) => {
@@ -144,7 +157,14 @@ export function startStudioServer(projectDir, { port = 4173 } = {}) {
       return;
     }
 
-    const safeRel = decodeURIComponent(reqUrl.pathname).replace(/^\/+/, '') || 'index.html';
+    let safeRel;
+    try {
+      safeRel = decodeURIComponent(reqUrl.pathname).replace(/^\/+/, '') || 'index.html';
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Bad Request');
+      return;
+    }
     const filePath = path.resolve(root, safeRel);
     const relFromRoot = path.relative(root, filePath);
     if (
@@ -241,7 +261,11 @@ export function startStudioServer(projectDir, { port = 4173 } = {}) {
     }
   });
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    server.once('error', (err) => {
+      watcher.close();
+      reject(err.code === 'EADDRINUSE' ? new Error(`Port ${port} is already in use; pass --port=<other>.`) : err);
+    });
     server.listen(port, '127.0.0.1', () => {
       const addr = server.address();
       resolve({ server, port: addr.port, root });

@@ -87,5 +87,5 @@ When the user has an **After Effects MCP Server** active or requests `.aep` nati
 ### 3.2 Integrating AI Video Loop Plates (Higgsfield / Kling / Runway / Veo)
 When combining generative AI video backgrounds with razor-sharp kinetic typography:
 1. Never bake typography inside the AI video generator (AI video generators garble small text and violate the 1080p legibility floor).
-2. Generate clean **looping environment plates** (e.g., camera push through a server room, paper textures unfolding, isometric clay diorama) and load them into `#world` using the deterministic `clip({ src: 'plate.mp4', el: '#bg-video' })` helper.
+2. Generate clean **looping environment plates** (e.g., camera push through a server room, paper textures unfolding, isometric clay diorama) and load them into `#world` using the deterministic `CME.createClipRegistry().register({ src: 'plate.mp4', el: '#bg-video' })` helper.
 3. Composite crisp DOM/SVG kinetic typography, callout leader lines, and data charts on top of the video plate inside `#world` so both layers share camera shake, rack focus, and motion blur.

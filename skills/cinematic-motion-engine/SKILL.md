@@ -27,7 +27,7 @@ license: MIT
 | **`cme-camera-rigs-3d`** | Unified `#world` spatial canvas (`4720x3880`), 16 Material Styles + `CME.mountAtmosphere` + `CME.applyBrandKit`, 4-phase flight (`into -> settle -> look -> home`), deterministic tweened blur, portal zoom (`camThrough`), trauma shake, `CME.syncThreeCamera`, `CME.createParallaxRig`, $D(t)$ shaders. | `CME.createCameraRig`, `CME.createSpeedRampTable`, [techniques-and-shaders.md](./references/techniques-and-shaders.md) |
 | **`cme-cartoon-puppet-rig`** | Articulated SVG character joint proxies `J(el, tx, ty)`, **2-Bone Analytical IK (`CME.rig.solveIK`)**, follow-through physics, pupil `lookAt`, Anti-Miniature zoom `[1.08, 1.95]`, 8-sprite head generator, co-articulated multi-speaker 10-viseme lip-sync (`sampleVisemePose`). | `CME.J`, `CME.rig.*`, `CME.compileVisemeFrames`, [kepala-ekspresi.py](./scripts/kepala-ekspresi.py), [kartun-panggung-and-ae-bridge.md](./references/kartun-panggung-and-ae-bridge.md) |
 | **`cme-audio-reactive-foley`** | **Natural Voice Studio (`cme.mjs vo`)** (ElevenLabs/Gemini 2.5/OpenAI/Edge-TTS/Piper + 2-pass `-16 LUFS` mastering), 7-mood stereo soundtrack synthesis, 12 tactile foley generators, custom `--bgm` loop + 25ms lookahead auto-ducking mixer (`-1.0 dBTP`), Radix-2 FFT `PARA`/`SEG` analyzer. | [generate-vo.mjs](./scripts/generate-vo.mjs), [generate-audio.mjs](./scripts/generate-audio.mjs), [generate-foley.mjs](./scripts/generate-foley.mjs), [analyze-audio.mjs](./scripts/analyze-audio.mjs) |
-| **`cme-broadcast-renderer`** | Single-browser multi-tab & `--pipe` 60fps/4K renderer, GPU hardware encoders (`NVENC`, `VideoToolbox`, `QSV`, `AMF`) with runtime CPU fallback, 180° shutter motion blur, `--burn-srt`, Multi-Ratio `batch`, After Effects `export-ae`, 8-Law AST & WCAG/SVG/overlap/scale DOM telemetry gates. | [export-video.mjs](./scripts/export-video.mjs), [batch-export.mjs](./scripts/batch-export.mjs), [export-ae.mjs](./scripts/export-ae.mjs), [audit-anti-ppt.mjs](./scripts/audit-anti-ppt.mjs), [snap-contact-sheet.mjs](./scripts/snap-contact-sheet.mjs) |
+| **`cme-broadcast-renderer`** | Single-browser multi-tab & `--pipe` 60fps/4K renderer, GPU hardware encoders (`NVENC`, `VideoToolbox`, `QSV`, `AMF`) with runtime CPU fallback, 180° shutter motion blur, `--burn-srt`, Multi-Ratio `batch`, After Effects `export-ae`, 8-Law static & WCAG/SVG/overlap/scale DOM telemetry gates. | [export-video.mjs](./scripts/export-video.mjs), [batch-export.mjs](./scripts/batch-export.mjs), [export-ae.mjs](./scripts/export-ae.mjs), [audit-anti-ppt.mjs](./scripts/audit-anti-ppt.mjs), [snap-contact-sheet.mjs](./scripts/snap-contact-sheet.mjs) |
 
 ---
 
@@ -74,7 +74,7 @@ Author or compile into `index.html` using `CME.*` (`assets/cme-core.js` v7.0), s
 
 #### Gate 4 — Mandatory Dual QA Verification & 60fps/4K GPU Export
 ```bash
-# 1. Static 8-Law AST & Structural Audit (must exit 0 with PASS)
+# 1. Static 8-Law Static & Structural Audit (must exit 0 with PASS)
 node scripts/cme.mjs audit ./my-video/index.html --strict
 
 # 2. 12-Beat Headless Snapshot, WCAG (HTML + SVG) & Scale Telemetry Gate
@@ -134,7 +134,7 @@ node scripts/cme.mjs batch ./my-video/index.html ./my-video/dist --ratios=16x9,9
   - `cme-camera-rigs-3d`: Tata letak spasial `#world`, 16 Material Styles, rig kamera deterministik, trauma shake, 2.5D parallax, dan shader Three.js/WebGPU $D(t)$.
   - `cme-cartoon-puppet-rig`: Rigging `J()`, 2-Bone Analytical IK, fisika *follow-through*, dan lip-sync 10-viseme ko-artikulasi multi-pembicara.
   - `cme-audio-reactive-foley`: Natural Voice Studio (`-16 LUFS` 2-pass), musik 7 mood, 12 foley SFX, custom `--bgm` loop + lookahead auto-ducking, dan Radix-2 FFT.
-  - `cme-broadcast-renderer`: AST auditor, contact sheet WCAG/SVG/skala, exporter GPU multi-tab & `--pipe`, Multi-Ratio Batch, dan After Effects `.jsx` bridge.
+  - `cme-broadcast-renderer`: static auditor, contact sheet WCAG/SVG/skala, exporter GPU multi-tab & `--pipe`, Multi-Ratio Batch, dan After Effects `.jsx` bridge.
 - **Cross-Ecosystem Skill Synergy**:
   - Connects to `app-promo-media-expert`, `web-3d-graphics-expert`, `glsl-shader-expert`, `svg-animation-motion-expert`, `design-system-architect`, `visual-ui-auditor`, and `anti-slop`.
   - Complements `microdrama` (live-action AI video prompts), whereas `cinematic-motion-engine` renders deterministic programmatic motion graphics directly to 60fps broadcast video files.
