@@ -39,6 +39,20 @@ export function stripJsComments(code) {
         i += 2;
         continue;
       }
+      if (ch === '/' && /(?:^|[=(,:\[!&|?{};+\-*%<>~^]|\b(?:return|typeof|case))\s*$/.test(out.slice(-12))) {
+        // Regex literal: copy it whole so "/*" or "//" inside it is not read as a comment.
+        let j = i + 1;
+        let inClass = false;
+        for (; j < code.length && code[j] !== '\n'; j++) {
+          if (code[j] === '\\') j++;
+          else if (code[j] === '[') inClass = true;
+          else if (code[j] === ']') inClass = false;
+          else if (code[j] === '/' && !inClass) break;
+        }
+        out += code.slice(i, j + 1);
+        i = j + 1;
+        continue;
+      }
       if (ch === "'") state = 'single';
       else if (ch === '"') state = 'double';
       else if (ch === '`') state = 'template';
@@ -114,6 +128,13 @@ export function auditSourceFile(filePath) {
     checks.push('Law 1 (Zero Slide Decks): PASS');
   }
 
+  const htmlWithoutDebugAndDefs = html
+    .replace(/<defs\b[\s\S]*?<\/defs>/gi, '')
+    .replace(/<[^>]*\b(?:id|class)=["'][^"']*\bdebug-[^"']*["'][^>]*>/gi, '');
+  // Each attribute is matched with its own quote type, so nested quotes stay inside it.
+  const inlineStyles = [...htmlWithoutDebugAndDefs.matchAll(/\sstyle=(?:"([^"]*)"|'([^']*)')/gi)].map((m) => m[1] ?? m[2]);
+  const animationProp = /\banimation(?:-name)?\s*:\s*(?!none\b)[a-zA-Z0-9_-]+/i;
+
   // Law 2: 100% Frame-Deterministic Math (comment-free JS & CSS)
   if (/\bMath\.random\s*\(/.test(scriptBlocks)) {
     violations.push('Law 2 (Determinism): Found forbidden Math.random(). Use CME.mulberry32() seeded PRNG.');
@@ -127,7 +148,7 @@ export function auditSourceFile(filePath) {
   const cssWithoutDebug = styleBlocks
     .replace(/#debug-[^{]*\{[^}]*\}/g, '')
     .replace(/\.debug-[^{]*\{[^}]*\}/g, '');
-  if (/@keyframes\s+[a-zA-Z0-9_-]+/i.test(cssWithoutDebug) || /\banimation(?:-name)?\s*:\s*(?!none\b)[a-zA-Z0-9_-]+/i.test(cssWithoutDebug)) {
+  if (/@keyframes\s+[a-zA-Z0-9_-]+/i.test(cssWithoutDebug) || animationProp.test(cssWithoutDebug) || inlineStyles.some((s) => animationProp.test(s))) {
     violations.push('Law 2 (Determinism): Found CSS @keyframes or CSS animation property. CSS animations do not pause/seek deterministically during headless capture.');
   }
   if (!violations.some((v) => v.startsWith('Law 2'))) {
@@ -141,11 +162,7 @@ export function auditSourceFile(filePath) {
     if (px > 0 && px < 30) smallFonts.push(`${px}px (css)`);
   }
 
-  const htmlWithoutDebugAndDefs = html
-    .replace(/<defs\b[\s\S]*?<\/defs>/gi, '')
-    .replace(/<[^>]*\b(?:id|class)=["'][^"']*\bdebug-[^"']*["'][^>]*>/gi, '');
-
-  for (const m of htmlWithoutDebugAndDefs.matchAll(/\bstyle=["'][^"']*font-size\s*:\s*(\d+(?:\.\d+)?)px/gi)) {
+  for (const m of inlineStyles.join(';\n').matchAll(/font-size\s*:\s*(\d+(?:\.\d+)?)px/gi)) {
     const px = parseFloat(m[1]);
     if (px > 0 && px < 30) smallFonts.push(`${px}px (inline)`);
   }

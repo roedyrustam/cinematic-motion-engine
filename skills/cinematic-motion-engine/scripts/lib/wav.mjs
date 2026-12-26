@@ -49,6 +49,8 @@ function parseWavChunks(filePath) {
       numChannels = buf.readUInt16LE(offset + 10);
       sampleRate = buf.readUInt32LE(offset + 12);
       bitsPerSample = buf.readUInt16LE(offset + 22);
+      // WAVE_FORMAT_EXTENSIBLE keeps the real format tag at the start of the SubFormat GUID.
+      if (audioFormat === 0xfffe && sz >= 40) audioFormat = buf.readUInt16LE(offset + 32);
     } else if (id === 'data') {
       dataOffset = offset + 8;
       dataSize = sz;
@@ -57,11 +59,15 @@ function parseWavChunks(filePath) {
     offset += 8 + sz + (sz % 2);
   }
   if (dataOffset < 0) throw new Error(`Missing data chunk in ${filePath}`);
+  const supported = (audioFormat === 1 && [8, 16, 24, 32].includes(bitsPerSample)) || (audioFormat === 3 && [32, 64].includes(bitsPerSample));
+  if (!supported) throw new Error(`Unsupported WAV encoding (format ${audioFormat}, ${bitsPerSample}-bit): ${filePath}`);
   return { buf, audioFormat, numChannels, sampleRate, bitsPerSample, dataOffset, dataSize };
 }
 
 function readWavSample(buf, pos, audioFormat, bitsPerSample) {
   if (audioFormat === 3 && bitsPerSample === 32) return buf.readFloatLE(pos);
+  if (audioFormat === 3 && bitsPerSample === 64) return buf.readDoubleLE(pos);
+  if (bitsPerSample === 32) return buf.readInt32LE(pos) / 2147483648;
   if (bitsPerSample === 16) return buf.readInt16LE(pos) / 32768;
   if (bitsPerSample === 24) {
     const val = (buf.readInt8(pos + 2) << 16) | (buf[pos + 1] << 8) | buf[pos];

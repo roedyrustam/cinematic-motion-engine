@@ -31,7 +31,7 @@ flowchart TD
     end
 
     subgraph Gate4["Gate 4: Zero-Tolerance QA, Batch & GPU Export (cme-broadcast-renderer)"]
-        AUD["audit-anti-ppt.mjs --strict\n(Comment-Aware 8-Law AST Verifier)"]
+        AUD["audit-anti-ppt.mjs --strict\n(Comment-Aware 8-Law Static Verifier)"]
         SNP["snap-contact-sheet.mjs --strict\n(12-Beat HTML/SVG WCAG, Scale & Overlap Gate)"]
         EXP["export-video.mjs / batch-export.mjs / export-ae.mjs\n(Multi-Tab GPU + Fallback / 4-Ratio Batch / AE .jsx)"]
     end

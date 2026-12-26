@@ -37,6 +37,12 @@ export function validateStoryboard(sb) {
   if (typeof sb.duration !== 'number' || Number.isNaN(sb.duration) || sb.duration < 1) {
     errors.push('Missing or invalid numeric field: duration (>= 1)');
   }
+  for (const key of ['duration', 'fps', 'bpm']) {
+    const value = sb[key];
+    if ((key === 'duration' || value !== undefined) && !(Number.isFinite(value) && value > 0)) {
+      errors.push(`"${key}" must be a positive number.`);
+    }
+  }
   const ratio = sb.ratio || '16x9';
   if (!VALID_RATIOS.has(ratio)) {
     errors.push(`Invalid ratio "${ratio}". Allowed: 16x9, 9x16, 1x1, 4x5`);
@@ -44,6 +50,7 @@ export function validateStoryboard(sb) {
   if (!Array.isArray(sb.beats) || sb.beats.length === 0) {
     errors.push('Storyboard must include a non-empty beats[] array.');
   } else {
+    const seenIds = new Set();
     sb.beats.forEach((b, idx) => {
       if (!b || typeof b !== 'object') {
         errors.push(`beats[${idx}] must be an object.`);
@@ -51,6 +58,11 @@ export function validateStoryboard(sb) {
       }
       if (!b.id || typeof b.id !== 'string' || !/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(b.id)) {
         errors.push(`beats[${idx}] missing or invalid id "${b.id}" (must match /^[a-zA-Z][a-zA-Z0-9_-]*$/).`);
+      }
+      if (seenIds.has(b.id)) errors.push(`beats[${idx}] duplicate id "${b.id}".`);
+      seenIds.add(b.id);
+      for (const key of ['zoom', 'rot', 'duration']) {
+        if (b[key] !== undefined && !Number.isFinite(b[key])) errors.push(`beats[${idx}] "${key}" must be a number.`);
       }
       if (typeof b.at !== 'number' || b.at < 0) errors.push(`beats[${idx}] invalid "at" timestamp.`);
       if (typeof b.wx !== 'number' || typeof b.wy !== 'number') errors.push(`beats[${idx}] requires numeric wx and wy.`);
@@ -84,6 +96,9 @@ export function validateStoryboard(sb) {
 
   return { valid: errors.length === 0, errors, normalized };
 }
+
+// JSON that is safe to embed inside an inline <script> block.
+const scriptJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
 export function compileStoryboardToHtml(sb, { hasAudioFrames = false, hasWhisper = false, hasAudio = false, offlineVendor = false } = {}) {
   const { valid, errors, normalized } = validateStoryboard(sb);
@@ -159,7 +174,7 @@ export function compileStoryboardToHtml(sb, { hasAudioFrames = false, hasWhisper
       if (b.metric) {
         lines.push(`    CME.text.scaleSlam(tl, '#${id}-hero', ${(b.at + 0.08).toFixed(2)}, 0.28);`);
         lines.push(
-          `    CME.text.counterRoll(tl, '#${id}-hero', ${(b.at + 0.08).toFixed(2)}, ${JSON.stringify({
+          `    CME.text.counterRoll(tl, '#${id}-hero', ${(b.at + 0.08).toFixed(2)}, ${scriptJson({
             from: b.metric.from ?? 0,
             to: b.metric.to ?? 100,
             dur: 0.65,
@@ -312,16 +327,16 @@ ${beatNodesHtml}
   <script>
     const DURATION = ${normalized.duration.toFixed(2)};
     const FPS = ${normalized.fps};
-    const BEATS = ${JSON.stringify(inspectionBeats)};
-    const STRUCTURAL_FINGERPRINT = ${JSON.stringify(normalized.structuralFingerprint)};
+    const BEATS = ${scriptJson(inspectionBeats)};
+    const STRUCTURAL_FINGERPRINT = ${scriptJson(normalized.structuralFingerprint)};
 
     const stageCfg = CME.initStage({
       defaultRatio: '${normalized.ratio}',
       nativeRatio: '${normalized.ratio}',
-      defaultTheme: '${normalized.style}'
+      defaultTheme: ${scriptJson(normalized.style)}
     });
     const { W, H, ratio, isClean } = stageCfg;
-    ${normalized.brand ? `CME.applyBrandKit(${JSON.stringify(normalized.brand)});` : ''}
+    ${normalized.brand ? `CME.applyBrandKit(${scriptJson(normalized.brand)});` : ''}
 
     const camera = CME.createCameraRig({ refW: ${refW}, refH: ${refH} });
     const tl = gsap.timeline({ paused: isClean, repeat: isClean ? 0 : -1 });
@@ -343,7 +358,7 @@ ${
       DURATION,
       FPS,
       BPM: ${normalized.bpm},
-      MOOD: ${JSON.stringify(normalized.mood)},
+      MOOD: ${scriptJson(normalized.mood)},
       RATIO: ratio,
       BEATS,
       STRUCTURAL_FINGERPRINT,

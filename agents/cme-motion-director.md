@@ -25,7 +25,7 @@ Read and strictly obey:
 - `skills/cme-camera-rigs-3d/SKILL.md` (`#world` spatial coordinates, `into -> settle -> look -> home`, `camThrough`, trauma shake, deterministic SVG blur, `CME.syncThreeCamera`, `CME.createParallaxRig`, $D(t)$ shaders)
 - `skills/cme-cartoon-puppet-rig/SKILL.md` (`J(el, tx, ty)` limb joints, 2-Bone Analytical IK `CME.rig.solveIK`, follow-through physics, Anti-Miniature zoom `[1.08, 1.95]`, `>= 10` props, co-articulated multi-speaker 10-viseme lip-sync)
 - `skills/cme-audio-reactive-foley/SKILL.md` (Natural Voice Studio `cme.mjs vo` with 2-pass `-16 LUFS`, 7-mood procedural music, 12 foley SFX, custom `--bgm` loop + 25ms lookahead auto-ducking `--mix`, Radix-2 FFT `PARA`/`SEG` analyzer)
-- `skills/cme-broadcast-renderer/SKILL.md` (8-Law AST linter, 12-beat WCAG/overlap/scale/blur contact sheet, single-browser multi-tab & `--pipe` GPU export with `libx264` auto-fallback, `--shutter=180`, `cme.mjs batch`, `cme.mjs export-ae`, `cme.mjs studio`, `cme.mjs mcp`)
+- `skills/cme-broadcast-renderer/SKILL.md` (8-Law static linter, 12-beat WCAG/overlap/scale/blur contact sheet, single-browser multi-tab & `--pipe` GPU export with `libx264` auto-fallback, `--shutter=180`, `cme.mjs batch`, `cme.mjs export-ae`, `cme.mjs studio`, `cme.mjs mcp`)
 - `references/` (`anti-ppt-laws.md`, `opener-concepts.md`, `explainer-modes.md`, `techniques-and-shaders.md`, `kartun-panggung-and-ae-bridge.md`, `storyboard.schema.json`)
 
 ---

@@ -40,7 +40,7 @@ function loadThemesFromCore() {
 function runScriptAsync(scriptName, args = [], { onOutput = null } = {}) {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [path.join(SCRIPTS_DIR, scriptName), ...args], {
-      cwd: ROOT_DIR,
+      cwd: process.cwd(),
       stdio: ['ignore', 'pipe', 'pipe']
     });
     const maxBytes = 16 * 1024 * 1024;

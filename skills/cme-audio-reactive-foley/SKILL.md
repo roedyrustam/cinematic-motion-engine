@@ -23,7 +23,7 @@ license: MIT
 | Tool / Subcommand | Purpose & Output |
 | :--- | :--- |
 | **`cme.mjs vo`** (`generate-vo.mjs`) | Multi-provider TTS (`elevenlabs`, `gemini`, `openai`, `edge`, `gtts`, `piper`, `sapi`, `say`), 7 natural presets, `[SPEAKER:preset]`, `[pause:450ms]`, `[breath]`, 2-pass `-16 LUFS` mastering, & multi-speaker `whisper-words.js`. |
-| **`cme.mjs audio`** (`generate-audio.mjs`) | Synthesizes stereo harmonic soundtrack `.wav` across **7 moods** (`warm`, `cyber`, `editorial`, `corporate`, `story-lofi`, `cartoon-playful`, `cinematic-epic`) + `audio-frames.js`. |
+| **`cme.mjs audio`** (`generate-audio.mjs`) | Synthesizes stereo harmonic soundtrack `.wav` across **7 moods** (`warm`, `cyber`, `editorial`, `corporate`, `story-lofi`, `cartoon-playful`, `cinematic-epic`) + `audio-frames.json` (add `--js=audio-frames.js` for a script-tag build). |
 | **`cme.mjs foley`** (`generate-foley.mjs`) | Synthesizes **12 procedural SFX** (`whoosh`, `impact`, `click`, `riser`, `shutter`, `typewriter`, `footstep`, `pop`, `page-flip`, `swoosh-soft`, `chime`, `boing`), timeline stems, AND `--mix` / `--bgm` auto-ducking master tracks. |
 | **`cme.mjs analyze`** (`analyze-audio.mjs`) | Decodes `.wav`/`.mp3`/`.m4a` to extract speech breath windows (`PARA`, `SEG`) + Radix-2 FFT 60fps 3-band energy. |
 | **`cme.mjs whisper`** (`sync-whisper.mjs`) | Parses `.json`, `.srt`, `.vtt`, or `.txt` into word timestamps + 10-viseme syllable arrays. |

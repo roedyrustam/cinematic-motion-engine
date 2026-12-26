@@ -1,6 +1,6 @@
 ---
 name: cme-broadcast-renderer
-description: "Parallel 60fps & 4K broadcast video renderer and quality gate v7.0 — single-browser multi-tab & --pipe capture, hardware GPU encoding (NVIDIA NVENC, Apple VideoToolbox, Intel QSV, AMD AMF) with runtime CPU fallback, 180-deg shutter motion blur (including GIF), --burn-srt, partial --from/--to range, Multi-Ratio Batch Export, After Effects .jsx bridge, 8-Law AST auditor, and 12-beat WCAG (HTML + SVG) & scale telemetry contact sheet / Perender video broadcast 60fps/4K terakselerasi GPU & gerbang QA v7.0."
+description: "Parallel 60fps & 4K broadcast video renderer and quality gate v7.0 — single-browser multi-tab & --pipe capture, hardware GPU encoding (NVIDIA NVENC, Apple VideoToolbox, Intel QSV, AMD AMF) with runtime CPU fallback, 180-deg shutter motion blur (including GIF), --burn-srt, partial --from/--to range, Multi-Ratio Batch Export, After Effects .jsx bridge, 8-Law static auditor, and 12-beat WCAG (HTML + SVG) & scale telemetry contact sheet / Perender video broadcast 60fps/4K terakselerasi GPU & gerbang QA v7.0."
 author: "Roedy Rustam"
 version: "7.0.0"
 license: MIT
@@ -16,7 +16,7 @@ license: MIT
 ## English
 
 ### Overview & Zero-Defect Delivery Pipeline
-`cme-broadcast-renderer` is the verification and rendering engine of **Cinematic Motion Engine v7.0**. It enforces a two-stage automated Anti-PPT Quality Gate (comment-aware 8-Law AST inspection + headless 12-beat WCAG HTML/SVG contrast, effective font scale, text overlap & motion-blur DOM telemetry) before capturing deterministic 60fps/4K frames via a single-browser multi-tab pool or zero-disk FFmpeg `image2pipe` stream.
+`cme-broadcast-renderer` is the verification and rendering engine of **Cinematic Motion Engine v7.0**. It enforces a two-stage automated Anti-PPT Quality Gate (comment-aware 8-Law static inspection + headless 12-beat WCAG HTML/SVG contrast, effective font scale, text overlap & motion-blur DOM telemetry) before capturing deterministic 60fps/4K frames via a single-browser multi-tab pool or zero-disk FFmpeg `image2pipe` stream.
 
 ### 1. Mandatory Two-Stage Quality Gate (Run Before Every Export)
 

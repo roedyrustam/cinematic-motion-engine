@@ -247,7 +247,7 @@ async function main() {
   const ratioArg = args.find((a) => a.startsWith('--ratio='));
   const themeArg = args.find((a) => a.startsWith('--theme=') || a.startsWith('--style='));
   const strictMode = args.includes('--strict');
-  const ratio = ratioArg ? ratioArg.split('=')[1] : '16x9';
+  const ratio = ratioArg ? ratioArg.split('=')[1] : '';
   const theme = themeArg ? themeArg.split('=')[1] : '';
 
   const ratioDims = {
@@ -262,7 +262,7 @@ async function main() {
 
   try {
     const page = await browser.newPage();
-    const query = `?clean=1&ratio=${encodeURIComponent(ratio)}${theme ? `&theme=${encodeURIComponent(theme)}` : ''}`;
+    const query = `?clean=1${ratio ? `&ratio=${encodeURIComponent(ratio)}` : ''}${theme ? `&theme=${encodeURIComponent(theme)}` : ''}`;
     const fileUrl = `${pathToFileURL(htmlFile).href}${query}`;
     await page.setViewport({ width: ratioDims.W, height: ratioDims.H, deviceScaleFactor: 1 });
     await page.goto(fileUrl, { waitUntil: 'networkidle0' });
@@ -342,7 +342,7 @@ async function main() {
       width: meta.W,
       height: meta.H,
       duration: meta.DURATION,
-      ratio,
+      ratio: ratio || `${meta.W}x${meta.H}`,
       theme: theme || 'default',
       totalBeats: captured.length,
       totalViolations,
@@ -354,7 +354,7 @@ async function main() {
     const auditJsonPath = path.join(outDir, 'audit-report.json');
     await fs.writeFile(auditJsonPath, JSON.stringify(auditReport, null, 2), 'utf8');
 
-    const cols = ratio === '9x16' || ratio === '4x5' ? 6 : 4;
+    const cols = meta.H > meta.W ? 6 : 4;
     const cardsHtml = captured
       .map((c, idx) => {
         const badgeColor =
@@ -392,7 +392,7 @@ async function main() {
 <body>
   <div class="header">
     <div>
-      <h1>CINEMATIC MOTION ENGINE v${CME_VERSION} — BROADCAST CONTACT SHEET (${meta.W}x${meta.H} · ${ratio} · ${meta.DURATION}s)</h1>
+      <h1>CINEMATIC MOTION ENGINE v${CME_VERSION} — BROADCAST CONTACT SHEET (${meta.W}x${meta.H} · ${ratio || 'native'} · ${meta.DURATION}s)</h1>
       ${meta.FINGERPRINT ? `<div class="fp">Fingerprint: ${meta.FINGERPRINT}</div>` : ''}
     </div>
     <div class="summary">Overall: <strong>${auditReport.overallStatus}</strong> · Violations: ${totalViolations} · Warnings: ${totalWarnings}</div>

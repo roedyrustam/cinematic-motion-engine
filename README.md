@@ -31,7 +31,7 @@
 | **`cme-camera-rigs-3d`** | Continuous `#world`, `CME.mountAtmosphere`, `CME.applyBrandKit`, deterministic tweened blur, `CME.syncThreeCamera`, `CME.createParallaxRig`, `camThrough`, trauma `shake`, $D(t)$ shaders. | `cme-core.js` (`CME.createCameraRig`), `starter-opener.html` |
 | **`cme-cartoon-puppet-rig`** | Articulated SVG joints `J(el, tx, ty)`, **2-Bone Analytical IK (`solveIK`)**, follow-through physics, Anti-Miniature zoom `[1.08, 1.95]`, **co-articulated multi-speaker 10-viseme lip-sync (`sampleVisemePose`)**. | `scripts/kepala-ekspresi.py`, `starter-explainer-panggung.html` |
 | **`cme-audio-reactive-foley`** | **Natural Voice Studio (`cme.mjs vo`)** with 2-pass `-16 LUFS` mastering, 7-mood music, **12 procedural foley SFX**, custom `--bgm` + 25ms lookahead auto-ducking mixer, Radix-2 FFT `PARA`/`SEG` analyzer. | `generate-vo.mjs`, `generate-audio.mjs`, `generate-foley.mjs`, `analyze-audio.mjs` |
-| **`cme-broadcast-renderer`** | Single-browser multi-tab & `--pipe` **60fps / 4K UHD** exporter with runtime CPU fallback, **180° shutter motion blur**, `--burn-srt`, `batch` & `export-ae`, comment-aware 8-Law AST & HTML/SVG WCAG contact sheet. | `export-video.mjs`, `batch-export.mjs`, `export-ae.mjs`, `audit-anti-ppt.mjs`, `snap-contact-sheet.mjs` |
+| **`cme-broadcast-renderer`** | Single-browser multi-tab & `--pipe` **60fps / 4K UHD** exporter with runtime CPU fallback, **180° shutter motion blur**, `--burn-srt`, `batch` & `export-ae`, comment-aware 8-Law static & HTML/SVG WCAG contact sheet. | `export-video.mjs`, `batch-export.mjs`, `export-ae.mjs`, `audit-anti-ppt.mjs`, `snap-contact-sheet.mjs` |
 
 ---
 
@@ -79,6 +79,8 @@ Every starter natively supports all **16 `--cme-*` Material Style Themes**, all 
 | ![Risograph Zine](./docs/gallery/style-13-risograph-zine.png) | ![Bento SaaS Pro](./docs/gallery/style-14-bento-saas-pro.png) | ![Liquid Chrome](./docs/gallery/style-15-liquid-chrome.png) | ![Anime Cel Cinema](./docs/gallery/style-16-anime-cel-cinema.png) |
 
 ---
+
+> **Requires Node.js 22.12 or newer.** / Membutuhkan Node.js 22.12 atau lebih baru.
 
 ## ⚡ Unified Studio CLI (`cme.mjs`)
 

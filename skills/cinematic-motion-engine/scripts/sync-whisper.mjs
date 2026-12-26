@@ -7,7 +7,7 @@
  * and compiles deterministic millisecond-accurate word & syllable viseme arrays.
  *
  * Usage:
- *   node scripts/sync-whisper.mjs <transcript.json|srt|vtt|txt> [--out=whisper-words.js] [--json=whisper-words.json] [--fps=60]
+ *   node scripts/sync-whisper.mjs <transcript.json|srt|vtt|txt> [--out=whisper-words.js] [--json=whisper-words.json]
  *   node scripts/sync-whisper.mjs --demo [--out=whisper-words.js]
  */
 import fs from 'node:fs';
@@ -94,7 +94,11 @@ function parseSrtOrVtt(rawContent) {
         textLines.push(lines[i].trim());
         i++;
       }
-      const rawCue = textLines.join(' ');
+      // Drop markup such as <c> or <v Name> but keep inline <00:00:01.500> timestamps.
+      const rawCue = textLines
+        .join(' ')
+        .replace(/<\/?[a-zA-Z][^>]*>/g, '')
+        .replace(/(<[0-9:,.]+>)\s+/g, '$1');
 
       const inlineMatches = [...rawCue.matchAll(/(?:<([0-9:,.]+)>)?([^<\s]+)/g)].filter((m) => m[2]);
       const hasInlineTimestamps = rawCue.includes('<0') || rawCue.includes('<1');
@@ -182,13 +186,14 @@ function parseWhisperJson(rawContent) {
 export function parseTranscriptInput(filePath, rawContent) {
   const ext = path.extname(filePath).toLowerCase();
   const trimmed = rawContent.trim();
-  if (ext === '.json' || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+  if (ext === '.json' || (ext !== '.txt' && (trimmed.startsWith('{') || trimmed.startsWith('[')))) {
     return parseWhisperJson(rawContent);
   }
   if (ext === '.srt' || ext === '.vtt' || trimmed.includes('-->')) {
     return parseSrtOrVtt(rawContent);
   }
-  return parsePlainScript(rawContent);
+  // Speaker tags such as [NARRATOR] are directions, not spoken words.
+  return parsePlainScript(rawContent.replace(/\[[^\]\r\n]*\]/g, ' '));
 }
 
 function generateDemoWords() {
