@@ -1,14 +1,30 @@
 ---
 name: cme-audio-reactive-foley
-description: "Natural Voice Studio & Procedural broadcast sound design v8.0 — Multi-Provider Neural TTS (ElevenLabs, Gemini 2.5 TTS, OpenAI gpt-4o-mini-tts, Edge-TTS Multilingual, Piper) with 2-pass -16 LUFS FFmpeg broadcast vocal mastering & multi-speaker 10-viseme sync, deterministic stereo soundtracks (7 moods), 12 tactile motion foley generators, custom --bgm loop + 25ms lookahead auto-ducking mixer (-1.0 dBTP), VO silence (PARA/SEG) analyzer, and Radix-2 FFT 60fps envelopes / Studio Suara Narasi Natural & Desain Suara Broadcast v7.0."
-author: "Roedy Rustam"
-version: "8.0.0"
+description: "Voiceover and sound design for Cinematic Motion Engine: multi-provider neural TTS with -16 LUFS mastering and viseme timing, deterministic stereo music in 7 moods, 12 procedural foley SFX, custom BGM with auto-ducking, silence-window and FFT analysis. Use for narration, music, sound effects, mixing or audio-reactive motion. Gunakan untuk narasi, musik, efek suara, mixing, dan visual reaktif audio."
 license: MIT
+metadata:
+  author: "Roedy Rustam"
+  version: "8.0.0"
 ---
 
 # CME Natural Voice Studio & Audio-Reactive Foley (v8.0)
 
-[English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
+## When to Use / Kapan Dipakai
+- Creating voiceover, music, foley or the final mix.
+- Driving visuals from audio energy or locking beats to speech pauses.
+
+| Not this skill | Use instead |
+| :--- | :--- |
+| Caption animation | `cme-kinetic-typography` |
+| Muxing audio into the video | `cme-broadcast-renderer` |
+
+## Engine Location / Lokasi Engine
+All commands need the engine that ships in the sibling skill `cinematic-motion-engine`. Set `CME` once, replacing `<this-skill-dir>` with the folder that holds this `SKILL.md`:
+```bash
+CME="<this-skill-dir>/../cinematic-motion-engine"
+node "$CME/scripts/cme.mjs" doctor
+```
+Run `npm install` inside `$CME` (or the repository root) once if `doctor` or `snap` cannot load `puppeteer-core`.
 
 ---
 
@@ -35,17 +51,23 @@ license: MIT
 #### A. Multi-Speaker Natural VO + Custom BGM + Timeline Foley Mix
 ```bash
 # 1. Synthesize multi-speaker VO with 2-pass -16 LUFS broadcast mastering
-node scripts/cme.mjs vo "[HOST:id-narrator] Selamat datang. [pause:350ms] [COHOST:id-female] Mari mulai!" --master=broadcast --out=./vo.wav --whisper=./whisper-words.js
+node "$CME/scripts/cme.mjs" vo "[HOST:id-narrator] Selamat datang. [pause:350ms] [COHOST:id-female] Mari mulai!" --master=broadcast --out=./vo.wav --whisper=./whisper-words.js
 
 # 2. Mix custom licensed BGM (auto-looped + faded) + foley stem + 25ms lookahead auto-ducked VO
-node scripts/cme.mjs foley --mix=./foley-stem.wav --bgm=./track.mp3 --bgm-fade=1.5 --vo=./vo.wav --out=./audio.wav --totalDuration=15 --duckDb=-12
+node "$CME/scripts/cme.mjs" foley --mix=./foley-stem.wav --bgm=./track.mp3 --bgm-fade=1.5 --vo=./vo.wav --out=./audio.wav --totalDuration=15 --duckDb=-12
 ```
 
 #### B. Extracting Silence Windows (`PARA`/`SEG`) & Radix-2 FFT
 ```bash
-node scripts/cme.mjs analyze ./vo.wav --out=./vo-data.js --json=./vo-data.json --db=-38 --min-silence=180
+node "$CME/scripts/cme.mjs" analyze ./vo.wav --out=./vo-data.js --json=./vo-data.json --db=-38 --min-silence=180
 ```
 Drive audio-reactive visuals deterministically via `CME.sampleAudio(tl.time())` reading `window.AUDIO_FRAMES`.
+
+---
+
+## Done When / Selesai Jika
+- [ ] The final `audio.wav` exists and its length covers the composition duration.
+- [ ] You have told the user which TTS engine was used (the `vo` log names it).
 
 ---
 
@@ -63,5 +85,5 @@ Drive audio-reactive visuals deterministically via `CME.sampleAudio(tl.time())` 
 
 ## Orchestration & Integration
 
-- **Receives Routing From**: `cinematic-motion-engine` and `scaffold-video.mjs`.
+- **Receives Routing From**: `cinematic-motion-engine`, `cme-storyboard-director` and `scaffold-video.mjs`.
 - **Pairs With**: `cme-kinetic-typography`, `cme-cartoon-puppet-rig`, `cme-camera-rigs-3d`, and `cme-broadcast-renderer`.

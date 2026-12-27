@@ -1,14 +1,30 @@
 ---
 name: cme-camera-rigs-3d
-description: "Continuous spatial #world camera rigs v8.0 — 16 Material Styles + Brand Kit, 4-phase physical flight (into, settle, look, home), deterministic tweened SVG motion blur, Z-axis portal zoom (camThrough), damped trauma shake, 2.5D parallax rigs, camera-synced Three.js/WebGPU, monotonic speed-ramp D(t), and timeline <video> plates / Rig kamera spasial #world v8.0, 16 gaya material, penerbangan 4-fase, blur arah deterministik, 2.5D parallax, dan shader Three.js/WebGPU."
-author: "Roedy Rustam"
-version: "8.0.0"
+description: "Spatial #world camera rigs for Cinematic Motion Engine: 16 material styles and brand kit, into/settle/look/home flights, deterministic motion blur, portal zoom, trauma shake, 2.5D parallax, camera-synced Three.js/WebGPU, speed ramps and video plates. Use when choreographing camera movement, layout, visual style or 3D backgrounds. Gunakan untuk gerak kamera, gaya visual, parallax, dan latar 3D."
 license: MIT
+metadata:
+  author: "Roedy Rustam"
+  version: "8.0.0"
 ---
 
 # CME Camera Rigs & 3D WebGPU Spatial Director (v8.0)
 
-[English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
+## When to Use / Kapan Dipakai
+- Placing landmarks on `#world` and flying the camera between beats.
+- Choosing or switching a material style, brand kit, parallax layers or a Three.js/WebGPU backdrop.
+
+| Not this skill | Use instead |
+| :--- | :--- |
+| Text animation | `cme-kinetic-typography` |
+| Character rigs and lip-sync | `cme-cartoon-puppet-rig` |
+
+## Engine Location / Lokasi Engine
+All commands need the engine that ships in the sibling skill `cinematic-motion-engine`. Set `CME` once, replacing `<this-skill-dir>` with the folder that holds this `SKILL.md`:
+```bash
+CME="<this-skill-dir>/../cinematic-motion-engine"
+node "$CME/scripts/cme.mjs" doctor
+```
+Run `npm install` inside `$CME` (or the repository root) once if `doctor` or `snap` cannot load `puppeteer-core`.
 
 ---
 
@@ -44,7 +60,7 @@ license: MIT
 ```
 
 ### 2. Physical Camera Flight, Deterministic Blur & 16 Material Styles
-In v7.0, `CME.createCameraRig` tracks `lastTarget` and drives `#mb-world-node` via GSAP-tweened `blurState` instead of `tl.call()`, guaranteeing 100% deterministic motion blur during multi-worker headless capture and random `seek(t)` scrubbing:
+`CME.createCameraRig` tracks `lastTarget` and drives `#mb-world-node` via GSAP-tweened `blurState` instead of `tl.call()`, guaranteeing 100% deterministic motion blur during multi-worker headless capture and random `seek(t)` scrubbing:
 1. **`into(tl, at, wx, wy, z, rot, dur)`**: Exponential whip-pan (`expo.in`), proportional blur calculated from `target - lastTarget`.
 2. **`settle(tl, at, wx, wy, z, rot, dur)`**: Elastic arrival (`expo.out`), deterministically tweening blur back to `0 0` (`filter: none`).
 3. **`look(tl, at, wx, wy, z, dur, rot)`**: Subtle rostrum drift (`sine.inOut`).
@@ -72,12 +88,18 @@ function render3D(t) {
 
 ---
 
+## Done When / Selesai Jika
+- [ ] `audit --strict` passes.
+- [ ] `snap --strict` exits 0 and settled frames report `blur=0 0`.
+
+---
+
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 
 ### Ikhtisar & Geometri Spasial `#world` v8.0
 `cme-camera-rigs-3d` menggantikan perpindahan slide statis dengan kanvas dunia kontinu `#world` dan rig kamera fisik ber-inersia:
-1. **Pola Terbang 4-Fase Deterministik**: `into` $\rightarrow$ `settle` $\rightarrow$ `look` $\rightarrow$ `home`. Di v7.0, blur arah SVG (`#mb-world`) digerakkan lewat tween GSAP `blurState` berbasis `lastTarget` sehingga aman saat *random seek* atau render multi-tab.
+1. **Pola Terbang 4-Fase Deterministik**: `into` $\rightarrow$ `settle` $\rightarrow$ `look` $\rightarrow$ `home`. Blur arah SVG (`#mb-world`) digerakkan lewat tween GSAP `blurState` berbasis `lastTarget` sehingga aman saat *random seek* atau render multi-tab.
 2. **16 Gaya Material + `Brand Kit` + Sinkronisasi 3D**: Gunakan `CME.applyTheme()`, `CME.mountAtmosphere()`, `CME.applyBrandKit()`, `CME.syncThreeCamera()`, dan `CME.createParallaxRig()` agar latar 3D, lapisan 2.5D, dan DOM bergerak menyatu di seluruh beat.
 3. **Integral Kecepatan Monoton $D(t)$ & Video Plate**: Gunakan `CME.createSpeedRampTable()`, `CME.quantizeTime()`, dan `CME.createClipRegistry()` untuk pergerakan shader WebGL/WebGPU serta sinkronisasi video plate frame-akurat.
 

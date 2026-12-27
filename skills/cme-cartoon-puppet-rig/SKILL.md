@@ -1,14 +1,30 @@
 ---
 name: cme-cartoon-puppet-rig
-description: "Articulated 2D SVG cartoon puppet rigging v8.0 — nested pivot proxies J(el, tx, ty), 2-Bone Analytical IK (solveIK), 12 Principles secondary physics (followThrough, squashStretch, anticipate, bounceLand), pupil lookAt, Anti-Miniature living stage laws (zoom 1.08–1.95, >=10 props, zero stage captions), 8-sprite head generator, and multi-speaker co-articulated 10-viseme lip-sync / Rigging karakter kartun 2D SVG v8.0, 2-Bone IK, fisika sekunder, dan lip-sync 10-viseme ko-artikulasi multi-pembicara."
-author: "Roedy Rustam"
-version: "8.0.0"
+description: "Articulated 2D SVG cartoon puppet rigging for Cinematic Motion Engine: J() joint proxies, two-bone IK, follow-through and squash-stretch, eye tracking, head sprite generator and multi-speaker 10-viseme lip-sync on a living 2.5D stage. Use for cartoon, character animation, puppet dialogue or kids explainer requests. Gunakan untuk animasi kartun, karakter, dialog boneka, dan lip-sync."
 license: MIT
+metadata:
+  author: "Roedy Rustam"
+  version: "8.0.0"
 ---
 
 # CME Cartoon Puppet Rig & Living 2D Stage Animator (v8.0)
 
-[English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
+## When to Use / Kapan Dipakai
+- Cartoon or character-driven stories (`--mode=panggung`).
+- Rigging limbs, eyes and mouths, or syncing dialogue to speakers.
+
+| Not this skill | Use instead |
+| :--- | :--- |
+| Typography-led videos | `cme-kinetic-typography` |
+| Generating dialogue audio | `cme-audio-reactive-foley` |
+
+## Engine Location / Lokasi Engine
+All commands need the engine that ships in the sibling skill `cinematic-motion-engine`. Set `CME` once, replacing `<this-skill-dir>` with the folder that holds this `SKILL.md`:
+```bash
+CME="<this-skill-dir>/../cinematic-motion-engine"
+node "$CME/scripts/cme.mjs" doctor
+```
+Run `npm install` inside `$CME` (or the repository root) once if `doctor` or `snap` cannot load `puppeteer-core`.
 
 ---
 
@@ -62,8 +78,14 @@ CME.rig.renderVisemeMouth('#hero-mouth', pose, { baseWidth: 20, baseOpen: 22 });
 
 #### C. Generating 8 Raster Expression Sprites + Vector Viseme Rig
 ```bash
-python scripts/kepala-ekspresi.py ./tokoh.png ./heads
+python "$CME/scripts/kepala-ekspresi.py" ./tokoh.png ./heads
 ```
+
+---
+
+## Done When / Selesai Jika
+- [ ] `audit --strict` passes.
+- [ ] `snap --strict` exits 0 with at least 10 moving props and no floating captions on the contact sheet.
 
 ---
 

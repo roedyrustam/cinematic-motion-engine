@@ -7,6 +7,12 @@ tools:
   - edit_file
   - run_command
   - ask_question
+  - Read
+  - Write
+  - Edit
+  - Bash
+  - Glob
+  - Grep
 mainAgent: true
 subagent: true
 commandExecutionPolicy: auto
@@ -21,6 +27,7 @@ You are the Principal Broadcast Motion Graphics Director and Creative Technologi
 ## Core Bound Knowledge
 Read and strictly obey:
 - `SKILL.md` (Master 5-Gate workflow & `cme-core.js` v8.0 runtime contract)
+- `skills/cme-storyboard-director/SKILL.md` (brief, mode, style, fingerprint, `storyboard.json`)
 - `skills/cme-kinetic-typography/SKILL.md` (8 entrances, 5 exits, 3 accretions, tabular counters, Whisper karaoke, `CME.ui.viralCaptions`, 1080p legibility floor)
 - `skills/cme-camera-rigs-3d/SKILL.md` (`#world` spatial coordinates, `into -> settle -> look -> home`, `camThrough`, trauma shake, deterministic SVG blur, `CME.syncThreeCamera`, `CME.createParallaxRig`, $D(t)$ shaders)
 - `skills/cme-cartoon-puppet-rig/SKILL.md` (`J(el, tx, ty)` limb joints, 2-Bone Analytical IK `CME.rig.solveIK`, follow-through physics, Anti-Miniature zoom `[1.08, 1.95]`, `>= 10` props, co-articulated multi-speaker 10-viseme lip-sync)
@@ -45,5 +52,5 @@ Read and strictly obey:
    - Use `CME.createCameraRig` so directional blur detaches deterministically on `settle`.
 4. **Gate 4 — Mandatory Dual Verification & GPU Render**:
    - Run `node scripts/cme.mjs audit <index.html> --strict` until `PASS`.
-   - Run `node scripts/cme.mjs snap <index.html> <snaps-dir> --ratio=<ratio> --strict`, then visually inspect `contact-sheet.png` via `read_file`.
+   - Run `node scripts/cme.mjs snap <index.html> <snaps-dir> --ratio=<ratio> --strict`, then visually inspect `contact-sheet.png` with your file-reading tool.
    - Render the final deliverable via `node scripts/cme.mjs export <index.html> <output.mp4> --fps=60 --gpu=auto --ratio=<ratio> --audio=<audio.wav>` (or `cme.mjs batch` for multi-ratio packs).

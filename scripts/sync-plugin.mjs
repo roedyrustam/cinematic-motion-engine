@@ -17,7 +17,7 @@ import crypto from 'node:crypto';
 import { CME_VERSION, ROOT_DIR } from './lib/meta.mjs';
 
 const PLUGIN_SKILL_DIR = path.join(ROOT_DIR, 'skills', 'cinematic-motion-engine');
-const SYNC_TARGETS = ['SKILL.md', 'assets', 'references', 'scripts'];
+const SYNC_TARGETS = ['SKILL.md', 'assets', 'references', 'scripts', 'package.json'];
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -125,18 +125,14 @@ function checkVersionParity() {
 
   const skillFiles = [
     'SKILL.md',
-    'skills/cme-kinetic-typography/SKILL.md',
-    'skills/cme-camera-rigs-3d/SKILL.md',
-    'skills/cme-cartoon-puppet-rig/SKILL.md',
-    'skills/cme-audio-reactive-foley/SKILL.md',
-    'skills/cme-broadcast-renderer/SKILL.md'
+    ...fs.readdirSync(path.join(ROOT_DIR, 'skills')).map((dir) => `skills/${dir}/SKILL.md`)
   ];
 
   for (const rel of skillFiles) {
     const full = path.join(ROOT_DIR, rel);
     if (!fs.existsSync(full)) continue;
     const content = fs.readFileSync(full, 'utf8');
-    const m = content.match(/^version:\s*["']?([^"'\r\n]+)["']?/m);
+    const m = content.match(/^\s*version:\s*["']?([^"'\r\n]+)["']?/m);
     const foundVer = m ? m[1].trim() : null;
     if (foundVer !== CME_VERSION) {
       versionDrift++;
@@ -151,6 +147,12 @@ function main() {
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
     console.log('Usage: node scripts/sync-plugin.mjs [--check] [--global]');
     process.exit(0);
+  }
+
+  // An installed skill copy has no mirror to maintain; syncing there would nest a second copy inside it.
+  if (!fs.existsSync(path.join(ROOT_DIR, 'skills'))) {
+    console.log(`[CME v${CME_VERSION} SYNC] Not a source checkout; nothing to sync.`);
+    return;
   }
 
   const checkOnly = process.argv.includes('--check');
@@ -180,7 +182,6 @@ function main() {
       'CHANGELOG.md',
       'LICENSE',
       'README.md',
-      'package.json',
       'plugin.json',
       'PRD.md',
       'BLUEPRINT.md',

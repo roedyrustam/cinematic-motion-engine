@@ -21,7 +21,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn, execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { launchBrowser } from './lib/browser.mjs';
+import { launchBrowser, openComposition } from './lib/browser.mjs';
 import { CME_VERSION } from './lib/meta.mjs';
 
 export function calculateSafeWorkers({
@@ -202,8 +202,7 @@ async function main() {
     let meta;
     try {
       await probePage.setViewport({ width: ratioDims.W, height: ratioDims.H, deviceScaleFactor: dpr });
-      await probePage.goto(fileUrl, { waitUntil: 'networkidle0' });
-      await probePage.waitForFunction(() => window.OPENER && window.OPENER.ready === true, { timeout: 15000 });
+      await openComposition(probePage, fileUrl, { timeout: 15000 });
       meta = await probePage.evaluate(() => ({
         W: window.OPENER.W || 1920,
         H: window.OPENER.H || 1080,
@@ -300,8 +299,7 @@ async function main() {
         const page = await browser.newPage();
         try {
           await page.setViewport({ width: meta.W, height: meta.H, deviceScaleFactor: dpr });
-          await page.goto(fileUrl, { waitUntil: 'networkidle0' });
-          await page.waitForFunction(() => window.OPENER && window.OPENER.ready === true, { timeout: 20000 });
+          await openComposition(page, fileUrl, { timeout: 20000 });
           await page.evaluate(() => (window.OPENER.clipsReady ? window.OPENER.clipsReady() : Promise.resolve(true)));
 
           for (let f = 0; f < captureFrames && !pipeBroken && !procClosed; f++) {
@@ -360,8 +358,7 @@ async function main() {
             const page = await browser.newPage();
             try {
               await page.setViewport({ width: meta.W, height: meta.H, deviceScaleFactor: dpr });
-              await page.goto(fileUrl, { waitUntil: 'networkidle0' });
-              await page.waitForFunction(() => window.OPENER && window.OPENER.ready === true, { timeout: 20000 });
+              await openComposition(page, fileUrl, { timeout: 20000 });
               await page.evaluate(() => (window.OPENER.clipsReady ? window.OPENER.clipsReady() : Promise.resolve(true)));
 
               for (let f = startFrame; f < endFrame; f++) {

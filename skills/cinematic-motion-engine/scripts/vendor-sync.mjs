@@ -17,10 +17,12 @@ import { ASSETS_DIR, CME_VERSION } from './lib/meta.mjs';
 const VENDOR_ASSETS = [
   {
     name: 'gsap.min.js',
+    local: 'gsap/dist/gsap.min.js',
     url: 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js'
   },
   {
     name: 'three.min.js',
+    local: 'three/build/three.min.js',
     url: 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
   }
 ];
@@ -37,11 +39,19 @@ async function main() {
 
   for (const item of VENDOR_ASSETS) {
     const outFile = path.join(targetDir, item.name);
-    const res = await fetch(item.url, { signal: AbortSignal.timeout(20000) });
-    if (!res.ok) {
-      throw new Error(`Failed downloading ${item.url}: HTTP ${res.status}`);
+    let text;
+    try {
+      const res = await fetch(item.url, { signal: AbortSignal.timeout(20000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      text = await res.text();
+    } catch (err) {
+      // CDN blocked or offline: fall back to the same pinned release installed from npm.
+      const local = path.resolve('node_modules', item.local);
+      if (!fs.existsSync(local)) {
+        throw new Error(`Failed downloading ${item.url}: ${err.message}. Run "npm i --no-save gsap@3.12.5 three@0.128.0" here, then retry.`);
+      }
+      text = fs.readFileSync(local, 'utf8');
     }
-    const text = await res.text();
     fs.writeFileSync(outFile, text, 'utf8');
     console.log(`[CME v${CME_VERSION} VENDOR] Cached ${item.name} (${(text.length / 1024).toFixed(1)} KB) -> ${outFile}`);
   }

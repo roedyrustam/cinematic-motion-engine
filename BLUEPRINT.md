@@ -24,6 +24,7 @@ flowchart TD
     end
 
     subgraph Gate3["Gate 3: Continuous #world Choreography (assets/cme-core.js v8.0)"]
+        STB["cme-storyboard-director\n(Brief, Fingerprint, Storyboard IR)"]
         TYP["cme-kinetic-typography\n(8 Entrances, 5 Exits, CounterRoll, ViralCaptions)"]
         CAM["cme-camera-rigs-3d\n(#world Flight, Deterministic Blur, Shake, D(t))"]
         PUP["cme-cartoon-puppet-rig\n(2-Bone IK, J() Proxies, sampleVisemePose)"]
@@ -47,7 +48,7 @@ flowchart TD
 
 | # | Decision | Status | Context & Problem | Solution & Engineering Rationale |
 | :- | :--- | :--- | :--- | :--- |
-| **01** | **6-Skill + Director + Native Stdio MCP Topology** | Accepted | Monolithic prompts bloat context and shell-only orchestration lacks typed schemas. | Decompose into 1 Master Orchestrator, 5 sub-skills, `cme-motion-director`, and zero-dep `scripts/cme-mcp.mjs` (11 JSON-RPC 2.0 tools). |
+| **01** | **7-Skill + Director + Native Stdio MCP Topology** | Accepted | Monolithic prompts bloat context and shell-only orchestration lacks typed schemas. | Decompose into 1 Master Orchestrator, 6 sub-skills, `cme-motion-director`, and zero-dep `scripts/cme-mcp.mjs` (11 JSON-RPC 2.0 tools). |
 | **02** | **Shared `scripts/lib/` (`meta`, `browser`, `wav`)** | Accepted | 4 scripts duplicated Chromium discovery (with hardcoded `chromium-1248`) and RIFF WAV parsers. | Centralize dynamic Playwright scanning, single-source `CME_VERSION`, WAV I/O, and Cooley-Tukey Radix-2 FFT in `scripts/lib/`. |
 | **03** | **Deterministic Tweened Blur in `createCameraRig`** | Accepted | `tl.call()` blur attachment broke on random `seek(t)` or multi-tab jumps, and `cam.x` at build time skewed vectors. | Track `lastTarget` and tween `blurState` via GSAP `into`/`settle`/`camThrough` so blur state is 100% pure at any `t`. |
 | **04** | **Declarative Storyboard IR + Live Studio Server** | Accepted | Editing raw 400-line HTML files is error-prone; `file:///` breaks audio seeking & WebGPU modules. | Introduce `storyboard.schema.json` + `compile-storyboard.mjs` and `studio-server.mjs` with HTTP Range audio sync & SSE reload. |

@@ -7,6 +7,7 @@
  *   doctor, init, compile, studio, mcp, audit, snap, export, batch, export-ae,
  *   audio, foley, vo, whisper, analyze, gallery, vendor, sync
  */
+import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -87,6 +88,11 @@ function runDoctor() {
     console.log(`  ✓ Python + Pillow       : Pillow v${py.stdout.trim()} (8-sprite head & viseme generator ready)`);
   } else {
     console.log('  ℹ Python + Pillow       : Optional (install pillow for raster head sprite generation)');
+  }
+
+  if (!fs.existsSync(path.join(__dirname, '..', 'skills'))) {
+    console.log('\n[DOCTOR COMPLETE] Studio ready.');
+    return;
   }
 
   const syncRes = spawnSync(process.execPath, [path.join(__dirname, 'sync-plugin.mjs'), '--check'], {

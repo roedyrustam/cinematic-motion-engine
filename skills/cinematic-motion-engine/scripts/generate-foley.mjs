@@ -498,5 +498,10 @@ function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  main();
+  try {
+    main();
+  } catch (err) {
+    console.error(`[CME v${CME_VERSION} FOLEY] ${err.message || err}`);
+    process.exit(1);
+  }
 }

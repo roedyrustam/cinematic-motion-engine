@@ -91,3 +91,27 @@ export async function launchBrowser({ extraArgs = [], protocolTimeout = 180000 }
     return await puppeteerCore.default.launch({ executablePath, headless: true, protocolTimeout, args });
   }
 }
+
+// Loads a composition and waits for window.OPENER.ready. A bare puppeteer timeout hides the cause
+// (usually a blocked CDN script), so report what failed to load and what the page threw.
+export async function openComposition(page, url, { timeout = 15000 } = {}) {
+  const problems = new Set();
+  const onFailed = (req) => problems.add(`Request failed: ${req.url().slice(0, 160)} (${req.failure()?.errorText || 'unknown'})`);
+  const onError = (err) => problems.add(`Page error: ${err.message}`);
+  page.on('requestfailed', onFailed);
+  page.on('pageerror', onError);
+  try {
+    await page.goto(url, { waitUntil: 'networkidle0' });
+    await page.waitForFunction(() => window.OPENER && window.OPENER.ready === true, { timeout });
+  } catch (err) {
+    if (!problems.size) throw err;
+    throw new Error(
+      `Composition never became ready (window.OPENER.ready).\n  ${[...problems].slice(0, 8).join('\n  ')}\n` +
+        '  If CDN scripts are blocked or you are offline, run "cme vendor" and scaffold with --offline.',
+      { cause: err }
+    );
+  } finally {
+    page.off('requestfailed', onFailed);
+    page.off('pageerror', onError);
+  }
+}

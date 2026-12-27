@@ -6,6 +6,7 @@ Whenever the user asks to create, animate, audit, or render a promotional video,
 1. **Activate the Modular CME v8.0 Suite (`cinematic-motion-engine`) or Delegate to `cme-motion-director`**:
    - Master Orchestrator: `cinematic-motion-engine` (`SKILL.md`) | Specialist Agent: `agents/cme-motion-director.md`
    - Specialized Sub-Skills:
+     - `cme-storyboard-director`: brief, mode, style, structural fingerprint, `storyboard.json` validate & compile.
      - `cme-kinetic-typography`: 8 entrances, 5 exits, 3 phrase accretions, rolling tabular counters, Whisper JSON/SRT/VTT karaoke, & `CME.ui.viralCaptions` (9:16 Shorts).
      - `cme-camera-rigs-3d`: Unified `#world` spatial canvas, 16 Material Styles + `CME.mountAtmosphere` + `CME.applyBrandKit`, camera-synced 3D (`CME.syncThreeCamera`), 2.5D multi-plane parallax (`CME.createParallaxRig`), transitions (`shapeWipe`, `irisWipe`, `chromaticPulse`), trauma shake, deterministic SVG blur, $D(t)$ shaders.
      - `cme-cartoon-puppet-rig`: Cel-shaded layered SVG characters, `J(el, tx, ty)`, **2-Bone Analytical IK (`CME.rig.solveIK`)**, `CME.physics.followThrough`, `CME.anim.squashStretch/anticipate/bounceLand`, `CME.rig.lookAt`, & co-articulated multi-speaker 10-viseme mouth (`CME.rig.sampleVisemePose` + `CME.rig.renderVisemeMouth`).
