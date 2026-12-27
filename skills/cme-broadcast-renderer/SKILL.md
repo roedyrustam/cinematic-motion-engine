@@ -1,14 +1,30 @@
 ---
 name: cme-broadcast-renderer
-description: "Parallel 60fps & 4K broadcast video renderer and quality gate v8.0 — single-browser multi-tab & --pipe capture, hardware GPU encoding (NVIDIA NVENC, Apple VideoToolbox, Intel QSV, AMD AMF) with runtime CPU fallback, 180-deg shutter motion blur (including GIF), --burn-srt, partial --from/--to range, Multi-Ratio Batch Export, After Effects .jsx bridge, 8-Law static auditor, and 12-beat WCAG (HTML + SVG) & scale telemetry contact sheet / Perender video broadcast 60fps/4K terakselerasi GPU & gerbang QA v7.0."
-author: "Roedy Rustam"
-version: "8.0.0"
+description: "Quality gate and video renderer for Cinematic Motion Engine: static anti-PPT audit, headless contact sheet with contrast and overlap checks, GPU/CPU MP4, MOV, WebM and GIF export, motion blur, burned subtitles, multi-ratio batch and After Effects script. Use to verify, preview, render or export a CME composition. Gunakan untuk verifikasi, render, dan ekspor video."
 license: MIT
+metadata:
+  author: "Roedy Rustam"
+  version: "8.0.0"
 ---
 
 # CME Broadcast Renderer & Zero-Tolerance Visual QA Gate (v8.0)
 
-[English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
+## When to Use / Kapan Dipakai
+- Before any delivery: audit, snapshot, then export.
+- Producing multi-ratio packs, ProRes/WebM/GIF, burned subtitles or an After Effects `.jsx`.
+
+| Not this skill | Use instead |
+| :--- | :--- |
+| Authoring or redesigning beats | `cme-storyboard-director` |
+| Creating audio | `cme-audio-reactive-foley` |
+
+## Engine Location / Lokasi Engine
+All commands need the engine that ships in the sibling skill `cinematic-motion-engine`. Set `CME` once, replacing `<this-skill-dir>` with the folder that holds this `SKILL.md`:
+```bash
+CME="<this-skill-dir>/../cinematic-motion-engine"
+node "$CME/scripts/cme.mjs" doctor
+```
+Run `npm install` inside `$CME` (or the repository root) once if `doctor` or `snap` cannot load `puppeteer-core`.
 
 ---
 
@@ -23,14 +39,14 @@ license: MIT
 1. **Stage A — Static 8-Law Mechanical Auditor (`cme.mjs audit`)**:
    Strips JS/CSS comments cleanly and checks all 8 laws across CSS, inline styles, and SVG attributes (`font-size >= 30px`), banning `Math.random()`, `Date.now()`, `performance.now()`, `new Date()`, `setInterval()`, `@keyframes`, and CSS `animation:`:
    ```bash
-   node scripts/cme.mjs audit ./index.html --strict
-   node scripts/cme.mjs audit ./index.html --strict --json
+   node "$CME/scripts/cme.mjs" audit ./index.html --strict
+   node "$CME/scripts/cme.mjs" audit ./index.html --strict --json
    ```
 
 2. **Stage B — 12-Beat Headless Contact Sheet & DOM Telemetry (`cme.mjs snap`)**:
    Loads `?clean=1&ratio=<ratio>`, computes WCAG contrast for both HTML and SVG `<text>` (`fill`), checks effective scaled font sizes, detects bounding-box text overlaps, and flags lingering SVG motion blur:
    ```bash
-   node scripts/cme.mjs snap ./index.html ./snaps --ratio=16x9 --strict
+   node "$CME/scripts/cme.mjs" snap ./index.html ./snaps --ratio=16x9 --strict
    ```
 
 ---
@@ -39,13 +55,19 @@ license: MIT
 
 | Deliverable Target | Command Recipe |
 | :--- | :--- |
-| **1080p60 Broadcast MP4 (Auto GPU + CPU Fallback)** | `node scripts/cme.mjs export index.html output.mp4 --fps=60 --gpu=auto --audio=audio.wav` |
-| **180° Shutter Motion Blur** | `node scripts/cme.mjs export index.html cinema.mp4 --fps=60 --shutter=180 --subframes=3 --audio=audio.wav` |
-| **4K UHD (3840x2160 @ 60fps)** | `node scripts/cme.mjs export index.html master-4k.mp4 --fps=60 --scale=4k --codec=hevc --gpu=auto --audio=audio.wav` |
-| **Multi-Ratio Batch Pack (`batch`)** | `node scripts/cme.mjs batch index.html ./dist --ratios=16x9,9x16,1x1,4x5 --audio=audio.wav` |
-| **Partial Range + Burned Subtitles** | `node scripts/cme.mjs export index.html clip.mp4 --from=2.5 --to=6.0 --burn-srt=subs.srt` |
+| **1080p60 Broadcast MP4 (Auto GPU + CPU Fallback)** | `node "$CME/scripts/cme.mjs" export index.html output.mp4 --fps=60 --gpu=auto --audio=audio.wav` |
+| **180° Shutter Motion Blur** | `node "$CME/scripts/cme.mjs" export index.html cinema.mp4 --fps=60 --shutter=180 --subframes=3 --audio=audio.wav` |
+| **4K UHD (3840x2160 @ 60fps)** | `node "$CME/scripts/cme.mjs" export index.html master-4k.mp4 --fps=60 --scale=4k --codec=hevc --gpu=auto --audio=audio.wav` |
+| **Multi-Ratio Batch Pack (`batch`)** | `node "$CME/scripts/cme.mjs" batch index.html ./dist --ratios=16x9,9x16,1x1,4x5 --audio=audio.wav` |
+| **Partial Range + Burned Subtitles** | `node "$CME/scripts/cme.mjs" export index.html clip.mp4 --from=2.5 --to=6.0 --burn-srt=subs.srt` |
 | **Zero-Disk Pipe / ProRes 4444 / WebM Alpha / GIF** | `--pipe` / `--codec=prores` / `--codec=webm-alpha` / `--codec=gif` |
-| **After Effects ExtendScript Bridge** | `node scripts/cme.mjs export-ae storyboard.json --out=comp.jsx` |
+| **After Effects ExtendScript Bridge** | `node "$CME/scripts/cme.mjs" export-ae storyboard.json --out=comp.jsx` |
+
+---
+
+## Done When / Selesai Jika
+- [ ] `audit --strict` and `snap --strict` both exit 0, and you have looked at `contact-sheet.png`.
+- [ ] The exported file exists and its duration and ratio match the request.
 
 ---
 

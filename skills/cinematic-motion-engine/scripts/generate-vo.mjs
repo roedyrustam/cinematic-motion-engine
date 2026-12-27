@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v6.0 — Natural Voice Studio (Multi-Provider TTS + Prosody + Broadcast Mastering + 10-Viseme Sync)
+ * Cinematic Motion Engine — Natural Voice Studio (Multi-Provider TTS + Prosody + Broadcast Mastering + 10-Viseme Sync)
  * Author: Roedy Rustam
  *
  * Synthesizes ultra-natural spoken voiceover WAV (`vo.wav`) + exact 10-viseme `whisper-words.js`
@@ -124,7 +124,7 @@ const MASTER_FILTERS = {
 };
 
 function printHelp() {
-  console.log(`Cinematic Motion Engine v6.0 — Natural Voice Studio (generate-vo.mjs)
+  console.log(`Cinematic Motion Engine v${CME_VERSION} — Natural Voice Studio (generate-vo.mjs)
 
 Usage:
   node scripts/generate-vo.mjs "<script text | script.txt>" [options]
@@ -145,7 +145,7 @@ Options:
 
 function parseArgs(argv) {
   if (argv.includes('--list-presets')) {
-    console.log('=== CME v6.0 NATURAL VOICE PRESETS ===\n');
+    console.log(`=== CME v${CME_VERSION} NATURAL VOICE PRESETS ===\n`);
     for (const [key, p] of Object.entries(VOICE_PRESETS)) {
       console.log(`  ${key.padEnd(18)} | Edge: ${p.edgeVoice.padEnd(32)} | Rate: ${p.rate.padEnd(5)} | Pitch: ${p.pitch.padEnd(5)} | ${p.label}`);
     }
@@ -788,7 +788,7 @@ async function main() {
     : String(opts.input || '').trim();
 
   if (!rawText) {
-    console.error('[CME v6.0 VO] Empty script text.');
+    console.error(`[CME v${CME_VERSION} VO] Empty script text.`);
     process.exit(1);
   }
 
@@ -799,7 +799,7 @@ async function main() {
 
   const actions = parseScriptBlocks(rawText, opts.preset);
   if (actions.length === 0) {
-    console.error('[CME v6.0 VO] No speakable content found.');
+    console.error(`[CME v${CME_VERSION} VO] No speakable content found.`);
     process.exit(1);
   }
 
@@ -824,7 +824,7 @@ async function main() {
       const res = await synthesizeSegment(act, segWav, opts);
       if (!res) {
         console.error(
-          `[CME v6.0 VO] Failed to synthesize segment ${i + 1} with provider "${opts.provider}". Install edge-tts (\`pip install edge-tts\`) or configure ELEVENLABS_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY.`
+          `[CME v${CME_VERSION} VO] Failed to synthesize segment ${i + 1} with provider "${opts.provider}". Install edge-tts (\`pip install edge-tts\`) or configure ELEVENLABS_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY.`
         );
         process.exit(1);
       }
@@ -844,7 +844,7 @@ async function main() {
 
     const rawJoinedWav = path.join(tmpDir, 'joined-raw.wav');
     if (!concatWavs(segmentWavs, rawJoinedWav)) {
-      console.error('[CME v6.0 VO] Failed to concatenate audio segments.');
+      console.error(`[CME v${CME_VERSION} VO] Failed to concatenate audio segments.`);
       process.exit(1);
     }
 
@@ -858,10 +858,10 @@ async function main() {
       stdio: 'inherit'
     });
 
-    console.log(`[CME v6.0 VO] Engine(s)    : ${[...enginesUsed].join(' + ')}`);
-    console.log(`[CME v6.0 VO] Mastering    : ${opts.master}${mastered && opts.master !== 'raw' ? ' (Broadcast EQ + Compressor + -16 LUFS)' : ''}`);
-    console.log(`[CME v6.0 VO] Output WAV   : ${outWav} (${finalDur.toFixed(2)}s, ${allWords.length} words)`);
-    console.log(`[CME v6.0 VO] Viseme Sync  : ${outWhisper}`);
+    console.log(`[CME v${CME_VERSION} VO] Engine(s)    : ${[...enginesUsed].join(' + ')}`);
+    console.log(`[CME v${CME_VERSION} VO] Mastering    : ${opts.master}${mastered && opts.master !== 'raw' ? ' (Broadcast EQ + Compressor + -16 LUFS)' : ''}`);
+    console.log(`[CME v${CME_VERSION} VO] Output WAV   : ${outWav} (${finalDur.toFixed(2)}s, ${allWords.length} words)`);
+    console.log(`[CME v${CME_VERSION} VO] Viseme Sync  : ${outWhisper}`);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

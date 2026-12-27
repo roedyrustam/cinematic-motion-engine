@@ -1,9 +1,10 @@
 ---
 name: cinematic-motion-engine
-description: "Pro Broadcast Motion Graphics & Animated Short Studio Suite v8.0 — Declarative Storyboard IR & Compiler, Live Studio HTTP Server, Native Stdio MCP Server, Natural Voice Studio (ElevenLabs/Gemini 2.5/OpenAI/Edge-TTS Multilingual + 2-pass -16 LUFS mastering + multi-speaker co-articulated 10-viseme lip-sync), 16 Broadcast Material Styles + Brand Kit, kinetic typography, camera-synced 3D/WebGPU rigs, 2-Bone IK + cel-shaded 2.5D parallax cartoon stages, 9:16 viral shorts, True 3-Band / Radix-2 FFT audio (7 moods) + 12 procedural foley SFX + custom BGM lookahead auto-ducking mixer, 180° shutter motion blur, Multi-Ratio Batch & After Effects export, and 60fps/4K GPU video rendering. Use whenever the user asks for a promo video, SaaS launch opener, kinetic typography reel, viral Reels/TikTok/Shorts, explainer video, animated infographic, or 2D animated short film / Suite studio motion graphics & video pendek animasi profesional v7.0."
-author: "Roedy Rustam"
-version: "8.0.0"
+description: "Master orchestrator for Cinematic Motion Engine, a deterministic HTML-to-video motion graphics studio: storyboard compiler, kinetic typography, 16 material styles, camera rigs, cartoon rigging, voiceover, music and foley, quality gate and 60fps/4K export. Use whenever the user asks for a promo video, launch opener, kinetic typography reel, Reels/TikTok/Shorts, explainer video, animated infographic or 2D animated short. Gunakan untuk membuat video promo, opener, explainer, shorts, infografis animasi, atau kartun 2D."
 license: MIT
+metadata:
+  author: "Roedy Rustam"
+  version: "8.0.0"
 ---
 
 # Cinematic Motion Engine v8.0 — Declarative Studio, Natural Voice & 16-Style Broadcast Motion Engine
@@ -17,12 +18,13 @@ license: MIT
 <a name="english"></a>
 ## English
 
-### Overview & Modular 6-Skill Studio Architecture
-**Cinematic Motion Engine v8.0** transforms AI coding agents into an autonomous broadcast motion graphics studio. Most code-generated videos fail because they behave like **animated PowerPoint slide decks** (`<section class="scene">` fading in and out over a static background). CME v8.0 eradicates slide-deck motion mechanically through **1 Master Orchestrator + 1 Native Director Agent (`cme-motion-director`) + 5 Specialized Sub-Skills + Universal Runtime SDK (`assets/cme-core.js` v8.0) + Native Stdio MCP Server (`cme-mcp.mjs`)**:
+### Overview & Modular 7-Skill Studio Architecture
+**Cinematic Motion Engine v8.0** transforms AI coding agents into an autonomous broadcast motion graphics studio. Most code-generated videos fail because they behave like **animated PowerPoint slide decks** (`<section class="scene">` fading in and out over a static background). CME v8.0 eradicates slide-deck motion mechanically through **1 Master Orchestrator + 1 Native Director Agent (`cme-motion-director`) + 6 Specialized Sub-Skills + Universal Runtime SDK (`assets/cme-core.js` v8.0) + Native Stdio MCP Server (`cme-mcp.mjs`)**:
 
 | Module / Skill | Primary Responsibility | Key Scripts, Runtime & References |
 | :--- | :--- | :--- |
 | **`cinematic-motion-engine`** *(Master)* | 5-Gate production workflow, Style Brief & 5-Part Structural Fingerprint, 8 Anti-PPT Laws governance, Declarative Storyboard IR compiler, Live Studio HTTP Server, Native Stdio MCP Server, unified `cme.mjs` CLI. | [cme.mjs](./scripts/cme.mjs), [compile-storyboard.mjs](./scripts/compile-storyboard.mjs), [studio-server.mjs](./scripts/studio-server.mjs), [cme-mcp.mjs](./scripts/cme-mcp.mjs), [scaffold-video.mjs](./scripts/scaffold-video.mjs), [opener-concepts.md](./references/opener-concepts.md) |
+| **`cme-storyboard-director`** | Brief to production plan: mode, style, 5-part fingerprint, `storyboard.json` authoring, validation and compile. | [compile-storyboard.mjs](./scripts/compile-storyboard.mjs), [storyboard.schema.json](./references/storyboard.schema.json) |
 | **`cme-kinetic-typography`** | 8 canonical entrances, 5 exits, 3 phrase accretions (`slam`, `block`, `multiply`), rolling tabular counters, `CME.ui.viralCaptions`, Whisper JSON/SRT/VTT karaoke, 1080p legibility floor. | `CME.text.*`, `CME.syncWhisperTimeline`, `CME.ui.viralCaptions`, [sync-whisper.mjs](./scripts/sync-whisper.mjs) |
 | **`cme-camera-rigs-3d`** | Unified `#world` spatial canvas (`4720x3880`), 16 Material Styles + `CME.mountAtmosphere` + `CME.applyBrandKit`, 4-phase flight (`into -> settle -> look -> home`), deterministic tweened blur, portal zoom (`camThrough`), trauma shake, `CME.syncThreeCamera`, `CME.createParallaxRig`, $D(t)$ shaders. | `CME.createCameraRig`, `CME.createSpeedRampTable`, [techniques-and-shaders.md](./references/techniques-and-shaders.md) |
 | **`cme-cartoon-puppet-rig`** | Articulated SVG character joint proxies `J(el, tx, ty)`, **2-Bone Analytical IK (`CME.rig.solveIK`)**, follow-through physics, pupil `lookAt`, Anti-Miniature zoom `[1.08, 1.95]`, 8-sprite head generator, co-articulated multi-speaker 10-viseme lip-sync (`sampleVisemePose`). | `CME.J`, `CME.rig.*`, `CME.compileVisemeFrames`, [kepala-ekspresi.py](./scripts/kepala-ekspresi.py), [kartun-panggung-and-ae-bridge.md](./references/kartun-panggung-and-ae-bridge.md) |
@@ -42,6 +44,10 @@ Classify the request into one of **4 Production Architectures** and verify local
 | **2. Viral 9:16 Shorts / Reels / TikTok** | "shorts", "reels", "tiktok", "vertical video", "scroll-stopper" | `assets/starter-shorts-viral.html` | **8s – 60s**. Native `1080x1920`, chunked `CME.ui.viralCaptions`, platform safe-zone HUD. |
 | **3. Narrative Explainer (4 Visual Modes)** | "explainer", "how it works", "infographic", "journalism", "blueprint", "catalog" | `starter-explainer.html` (`aksi-kontinu`), `kolase`, `katalog`, `sketsa` | **15s – 180s**. Locked to VO `PARA`/`SEG` silence windows + Whisper karaoke + auto-ducked music/BGM. |
 | **4. Living Cartoon Stage (`kartun-panggung`)** | "cartoon", "character animation", "2D story", "kids explainer", "puppet dialogue" | `assets/starter-explainer-panggung.html` | **15s – 180s**. Zero stage captions (diegetic text only), zoom `[1.08, 1.95]`, `>= 10` props, co-articulated 10-viseme lip-sync. |
+
+**Handoff per gate:** Gate 0–1 → `cme-storyboard-director` · Gate 2 → `cme-storyboard-director` + `cme-audio-reactive-foley` · Gate 3 → `cme-camera-rigs-3d`, `cme-kinetic-typography`, `cme-cartoon-puppet-rig` · Gate 4 → `cme-broadcast-renderer`.
+
+Run the commands below from the folder that holds this `SKILL.md`, or prefix `scripts/` with that folder's path.
 
 #### Gate 1 — Style Brief & 5-Part Structural Fingerprint
 Select from the **24 Opener Concepts** ([references/opener-concepts.md](./references/opener-concepts.md)) and **16 Broadcast Material Style Directions** (`swiss-grid`, `kartun-kolase`, `jurnalisme-visual`, `katalog-putih`, `sketsa-vintage`, `kartun-panggung`, `bauhaus-geo`, `brutalist-telemetry`, `editorial-film`, `isometric-blueprint`, `spatial-optics`, `data-sculpture`, `risograph-zine`, `bento-saas-pro`, `liquid-chrome`, `anime-cel-cinema`), optionally supply a `brand.json`, and declare the **5-Part Structural Fingerprint** in `window.OPENER.STRUCTURAL_FINGERPRINT` and `storyboard.json`:
@@ -130,6 +136,7 @@ node scripts/cme.mjs batch ./my-video/index.html ./my-video/dist --ratios=16x9,9
 ## Orchestration & Integration
 
 - **Internal CME Sub-Skill Mesh**:
+  - `cme-storyboard-director`: Brief, gaya, sidik jari struktural, dan `storyboard.json`.
   - `cme-kinetic-typography`: Tipografi kinetik, counter tabular, Whisper karaoke, dan `viralCaptions`.
   - `cme-camera-rigs-3d`: Tata letak spasial `#world`, 16 Material Styles, rig kamera deterministik, trauma shake, 2.5D parallax, dan shader Three.js/WebGPU $D(t)$.
   - `cme-cartoon-puppet-rig`: Rigging `J()`, 2-Bone Analytical IK, fisika *follow-through*, dan lip-sync 10-viseme ko-artikulasi multi-pembicara.

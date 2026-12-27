@@ -1,0 +1,80 @@
+{
+  "name": "cinematic-motion-engine",
+  "version": "8.0.0",
+  "description": "Pro Broadcast Motion Graphics & Animated Short Studio Suite v8.0 — Declarative Storyboard IR & Compiler, Live Studio HTTP Server, Native Stdio MCP Server, Natural Voice Studio (2-pass -16 LUFS + Multi-Speaker Co-Articulated Visemes), 16 Broadcast Material Styles, 2-Bone IK & 2.5D Parallax, Camera-Synced 3D/WebGPU, Multi-Ratio Batch & After Effects Export, and 60fps/4K GPU Rendering for AI Agents",
+  "type": "module",
+  "author": {
+    "name": "Roedy Rustam",
+    "url": "https://github.com/roedyrustam"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/roedyrustam/cinematic-motion-engine#readme",
+  "bugs": {
+    "url": "https://github.com/roedyrustam/cinematic-motion-engine/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/roedyrustam/cinematic-motion-engine.git"
+  },
+  "bin": {
+    "cme": "./scripts/cme.mjs"
+  },
+  "keywords": [
+    "motion-graphics",
+    "programmatic-video",
+    "kinetic-typography",
+    "storyboard-ir",
+    "mcp-server",
+    "whisper-ai-sync",
+    "viseme-lipsync",
+    "procedural-foley",
+    "audio-ducking",
+    "sound-design",
+    "gsap",
+    "threejs",
+    "webgpu",
+    "wgsl-shaders",
+    "svg-animation",
+    "cartoon-rigging",
+    "explainer-video",
+    "ffmpeg",
+    "puppeteer",
+    "ai-agent-skill",
+    "antigravity-plugin",
+    "claude-code-plugin",
+    "codex-plugin",
+    "broadcast-animation",
+    "nvenc-render",
+    "prores-4444"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "cme": "node scripts/cme.mjs",
+    "doctor": "node scripts/cme.mjs doctor",
+    "scaffold": "node scripts/scaffold-video.mjs",
+    "compile": "node scripts/compile-storyboard.mjs",
+    "studio": "node scripts/studio-server.mjs",
+    "mcp": "node scripts/cme-mcp.mjs",
+    "snap": "node scripts/snap-contact-sheet.mjs",
+    "export": "node scripts/export-video.mjs",
+    "batch": "node scripts/batch-export.mjs",
+    "export-ae": "node scripts/export-ae.mjs",
+    "vendor": "node scripts/vendor-sync.mjs",
+    "audio": "node scripts/generate-audio.mjs",
+    "analyze": "node scripts/analyze-audio.mjs",
+    "foley": "node scripts/generate-foley.mjs",
+    "vo": "node scripts/generate-vo.mjs",
+    "whisper": "node scripts/sync-whisper.mjs",
+    "audit": "node scripts/audit-anti-ppt.mjs assets --strict",
+    "gallery": "node scripts/generate-gallery.mjs",
+    "sync": "node scripts/sync-plugin.mjs",
+    "sync:global": "node scripts/sync-plugin.mjs --global",
+    "test:unit": "node --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs && node scripts/audit-anti-ppt.mjs assets --strict && node scripts/sync-plugin.mjs --check"
+  },
+  "optionalDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

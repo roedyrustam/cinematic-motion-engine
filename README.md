@@ -21,12 +21,13 @@
 
 ---
 
-## 🧩 Modular 6-Skill + Director Suite (v8.0)
+## 🧩 Modular 7-Skill + Director Suite (v8.0)
 
 | Component | Role & Core Capabilities | Primary Assets & Scripts |
 | :--- | :--- | :--- |
 | **`cinematic-motion-engine`** *(Master)* | 5-Gate workflow, 24 Opener Concepts, **16 Material Style Directions**, Declarative Storyboard IR, Live Studio Server, Native Stdio MCP Server, unified `cme.mjs` CLI. | `SKILL.md`, `scripts/cme.mjs`, `scripts/compile-storyboard.mjs`, `scripts/studio-server.mjs`, `scripts/cme-mcp.mjs` |
 | **`cme-motion-director`** *(Agent)* | Specialist autonomous Motion Director subagent (`agents/cme-motion-director.md`) for multi-step production & QA. | `agents/cme-motion-director.md` |
+| **`cme-storyboard-director`** | Brief to plan: mode, style, 5-part fingerprint, `storyboard.json` validate & compile. | `scripts/compile-storyboard.mjs`, `references/storyboard.schema.json` |
 | **`cme-kinetic-typography`** | **8 entrances**, **5 exits**, **3 phrase accretions**, localized `counterRoll`, `CME.ui.viralCaptions`, Whisper karaoke, 1080p legibility floor (`>= 30px`). | `cme-core.js` (`CME.text.*`), `scripts/sync-whisper.mjs` |
 | **`cme-camera-rigs-3d`** | Continuous `#world`, `CME.mountAtmosphere`, `CME.applyBrandKit`, deterministic tweened blur, `CME.syncThreeCamera`, `CME.createParallaxRig`, `camThrough`, trauma `shake`, $D(t)$ shaders. | `cme-core.js` (`CME.createCameraRig`), `starter-opener.html` |
 | **`cme-cartoon-puppet-rig`** | Articulated SVG joints `J(el, tx, ty)`, **2-Bone Analytical IK (`solveIK`)**, follow-through physics, Anti-Miniature zoom `[1.08, 1.95]`, **co-articulated multi-speaker 10-viseme lip-sync (`sampleVisemePose`)**. | `scripts/kepala-ekspresi.py`, `starter-explainer-panggung.html` |

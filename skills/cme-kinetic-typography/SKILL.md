@@ -1,14 +1,30 @@
 ---
 name: cme-kinetic-typography
-description: "Broadcast kinetic typography v8.0 — 8 canonical entrances, 5 exits, 3 phrase accretions (slam, block, multiply), tabular rolling metric counters, 9:16 viralCaptions, Whisper JSON/SRT/VTT word-level karaoke sync, 4-ratio responsive reflow, and 1080p legibility floor enforcement / Tipografi kinetik broadcast v8.0, 8 entrance, 5 exit, akresi frasa, counter angka tabular, viralCaptions 9:16, karaoke Whisper JSON/SRT/VTT, dan penegakan keterbacaan 1080p."
-author: "Roedy Rustam"
-version: "8.0.0"
+description: "Broadcast kinetic typography for Cinematic Motion Engine: text entrances, exits, phrase accretion, rolling counters, 9:16 viral captions, Whisper JSON/SRT/VTT word-level karaoke and the 1080p legibility floor. Use when animating headlines, captions, subtitles or numbers in a CME composition. Gunakan untuk tipografi kinetik, caption, subtitle karaoke, dan angka bergerak."
 license: MIT
+metadata:
+  author: "Roedy Rustam"
+  version: "8.0.0"
 ---
 
 # CME Kinetic Typography & Phrase Accretion Director (v8.0)
 
-[English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
+## When to Use / Kapan Dipakai
+- Animating headlines, kickers, metrics, captions or karaoke subtitles.
+- Fixing text that is too small, low-contrast, colliding, or dumped on screen all at once.
+
+| Not this skill | Use instead |
+| :--- | :--- |
+| Camera moves, layout on `#world`, styles | `cme-camera-rigs-3d` |
+| Producing the voiceover itself | `cme-audio-reactive-foley` |
+
+## Engine Location / Lokasi Engine
+All commands need the engine that ships in the sibling skill `cinematic-motion-engine`. Set `CME` once, replacing `<this-skill-dir>` with the folder that holds this `SKILL.md`:
+```bash
+CME="<this-skill-dir>/../cinematic-motion-engine"
+node "$CME/scripts/cme.mjs" doctor
+```
+Run `npm install` inside `$CME` (or the repository root) once if `doctor` or `snap` cannot load `puppeteer-core`.
 
 ---
 
@@ -69,7 +85,7 @@ CME.ui.viralCaptions(tl, '#viral-captions', window.WHISPER_WORDS, { chunkSize: 3
 
 #### C. Whisper AI JSON / SRT / VTT Word-Level Karaoke Sync
 ```bash
-node scripts/cme.mjs whisper ./narration.srt --out=./whisper-words.js
+node "$CME/scripts/cme.mjs" whisper ./narration.srt --out=./whisper-words.js
 ```
 ```javascript
 CME.syncWhisperTimeline(tl, '#karaoke-line', window.WHISPER_WORDS, {
@@ -82,6 +98,12 @@ CME.syncWhisperTimeline(tl, '#karaoke-line', window.WHISPER_WORDS, {
 
 ---
 
+## Done When / Selesai Jika
+- [ ] `audit --strict` passes (no font below `30px`).
+- [ ] `snap --strict` exits 0, and contrast or overlap warnings in `audit-report.json` are fixed or explained.
+
+---
+
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 
@@ -90,7 +112,7 @@ CME.syncWhisperTimeline(tl, '#karaoke-line', window.WHISPER_WORDS, {
 1. **Batas Ukuran Huruf 1080p Wajib**: Klaim utama/angka hero `>= 100px` (`tabular-nums`), tulisan tangan/aksen `>= 48px`, klaim pendukung `>= 44px`, label koordinat `>= 34px`, dan metadata sudut minimal `>= 30px` (baik CSS, inline style, maupun SVG `<text>`).
 2. **Maksimal 2 Hierarki Teks per Beat**: Jangan menumpuk terlalu banyak level tipografi sekaligus dalam satu frame.
 3. **8 Entrance, 5 Exit, 3 Akresi Frasa & `viralCaptions`**: Bangun kalimat bertahap seiring irama musik/VO memakai `slam`, `block`, `multiply`, `counterRoll`, dan caption pop 3-kata `CME.ui.viralCaptions` untuk format vertikal 9:16.
-4. **Sinkronisasi Karaoke Whisper Multi-Format**: Kompilasi `.json`, `.srt`, `.vtt`, atau `.txt` melalui `node scripts/cme.mjs whisper`.
+4. **Sinkronisasi Karaoke Whisper Multi-Format**: Kompilasi `.json`, `.srt`, `.vtt`, atau `.txt` melalui `node "$CME/scripts/cme.mjs" whisper`.
 
 ---
 

@@ -4,6 +4,20 @@ All notable changes to `cinematic-motion-engine` by **Roedy Rustam** are documen
 
 ## [Unreleased]
 
+### Added
+- **`cme-storyboard-director` sub-skill**: brief, mode and style selection, structural fingerprint, and a compilable `storyboard.json` example.
+- **Skill consistency tests (`tests/skills.test.mjs`)**: frontmatter, version parity, links, documented `CME.*` APIs, CLI commands and flags, and the storyboard example.
+
+### Changed
+- All skills share one structure (when to use, engine location, done criteria, handoffs). `author` and `version` moved under `metadata`, so the skills pass the skill frontmatter validator.
+- Sub-skill commands resolve the engine from the sibling `cinematic-motion-engine` skill instead of assuming the repository root.
+
+### Fixed
+- `export` and `snap` report blocked requests and page errors instead of a bare timeout.
+- `vendor` falls back to locally installed `gsap`/`three` when the CDN is unreachable.
+- `foley` prints a one-line error for missing inputs; installed skill copies ship `package.json` and no longer report false parity drift.
+- The director agent also lists Claude Code tool names; `generate-vo` prints the current version.
+
 ## [8.0.0] - 2026-12-27 — Hardening, Storyboard IR Parity & Live Inspector
 
 ### Changed (breaking)

@@ -13,7 +13,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { launchBrowser } from './lib/browser.mjs';
+import { launchBrowser, openComposition } from './lib/browser.mjs';
 import { CME_VERSION } from './lib/meta.mjs';
 
 /**
@@ -265,9 +265,7 @@ async function main() {
     const query = `?clean=1${ratio ? `&ratio=${encodeURIComponent(ratio)}` : ''}${theme ? `&theme=${encodeURIComponent(theme)}` : ''}`;
     const fileUrl = `${pathToFileURL(htmlFile).href}${query}`;
     await page.setViewport({ width: ratioDims.W, height: ratioDims.H, deviceScaleFactor: 1 });
-    await page.goto(fileUrl, { waitUntil: 'networkidle0' });
-
-    await page.waitForFunction(() => window.OPENER && window.OPENER.ready === true, { timeout: 15000 });
+    await openComposition(page, fileUrl, { timeout: 15000 });
     await page.evaluate(() => (window.OPENER.clipsReady ? window.OPENER.clipsReady() : Promise.resolve(true)));
 
     const meta = await page.evaluate(() => ({
