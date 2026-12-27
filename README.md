@@ -1,27 +1,27 @@
-# 🎬 Cinematic Motion Engine v7.0
+# 🎬 Cinematic Motion Engine v8.0
 
 > **Declarative Storyboard IR, Live Studio Server, Native MCP Server, Natural Voice Studio (2-Pass `-16 LUFS` + Co-Articulated Multi-Speaker Visemes), 16 Broadcast Material Styles, 2-Bone IK & 2.5D Parallax Cartoon Stage, 9:16 Viral Shorts, Multi-Ratio Batch & After Effects Export, 180° Shutter Motion Blur & 60fps/4K GPU Video Engine for AI Agents**  
 > *(Antigravity · Claude Code · Cursor · OpenAI Codex · Gemini CLI · Windsurf)*
 
-[![Version](https://img.shields.io/badge/version-7.0.0-FF3B1D)](https://github.com/roedyrustam/cinematic-motion-engine)
+[![Version](https://img.shields.io/badge/version-8.0.0-FF3B1D)](https://github.com/roedyrustam/cinematic-motion-engine)
 [![Author](https://img.shields.io/badge/Author-Roedy_Rustam-2563EB)](https://github.com/roedyrustam)
-[![Engine](https://img.shields.io/badge/Runtime-cme--core_v7.0_%2B_GSAP_%2B_Three.js_%2B_WebGPU-34D399)](https://github.com/roedyrustam/cinematic-motion-engine)
+[![Engine](https://img.shields.io/badge/Runtime-cme--core_v8.0_%2B_GSAP_%2B_Three.js_%2B_WebGPU-34D399)](https://github.com/roedyrustam/cinematic-motion-engine)
 [![Output](https://img.shields.io/badge/Render-1080p_%2F_4K_%40_60fps_NVENC_QSV_AMF_VideoToolbox_ProRes-D4FF33)](https://github.com/roedyrustam/cinematic-motion-engine)
 
 ![Cinematic Motion Engine — 16 Broadcast Style Directions](./docs/gallery/style-gallery-overview.png)
 
-[English](#english) | [Modular Suite (v7.0)](#-modular-6-skill--director-suite-v70) | [Style Gallery](#-visual-style-gallery--7-official-starters) | [Unified CLI](#-unified-studio-cli-cmemjs) | [Bahasa Indonesia](#bahasa-indonesia) | [Panduan Prompting (ID)](#-panduan-prompting-ai--resep-produksi)
+[English](#english) | [Modular Suite (v8.0)](#-modular-6-skill--director-suite-v80) | [Style Gallery](#-visual-style-gallery--7-official-starters) | [Unified CLI](#-unified-studio-cli-cmemjs) | [Bahasa Indonesia](#bahasa-indonesia) | [Panduan Prompting (ID)](#-panduan-prompting-ai--resep-produksi)
 
 ---
 
 <a name="english"></a>
 ## English
 
-**Cinematic Motion Engine v7.0** by **Roedy Rustam** turns AI coding agents into an end-to-end broadcast motion graphics & animated short studio. It combines a **Declarative Storyboard IR & Compiler (`cme compile`)**, a **Live Studio HTTP Server (`cme studio`)** with synced audio playback & SSE live-reload, a **Native Stdio MCP Server (`cme mcp`)**, **Natural Voice Studio (`cme vo`)** with 2-pass `-16 LUFS` FFmpeg mastering and multi-speaker co-articulated 10-viseme lip-sync, **16 Material Style Directions + Brand Kit support**, **8 Mechanical Anti-PPT Laws**, deterministic tweened SVG motion blur, **2-Bone Analytical IK & 2.5D Parallax**, **180° shutter-angle motion blur**, **Radix-2 FFT audio + 12 procedural foley SFX + custom `--bgm` lookahead auto-ducking**, **Multi-Ratio Batch & After Effects `.jsx` Export**, and **60fps / 4K GPU-accelerated rendering**.
+**Cinematic Motion Engine v8.0** by **Roedy Rustam** turns AI coding agents into an end-to-end broadcast motion graphics & animated short studio. It combines a **Declarative Storyboard IR & Compiler (`cme compile`)**, a **Live Studio HTTP Server (`cme studio`)** with synced audio playback & SSE live-reload, a **Native Stdio MCP Server (`cme mcp`)**, **Natural Voice Studio (`cme vo`)** with 2-pass `-16 LUFS` FFmpeg mastering and multi-speaker co-articulated 10-viseme lip-sync, **16 Material Style Directions + Brand Kit support**, **8 Mechanical Anti-PPT Laws**, deterministic tweened SVG motion blur, **2-Bone Analytical IK & 2.5D Parallax**, **180° shutter-angle motion blur**, **Radix-2 FFT audio + 12 procedural foley SFX + custom `--bgm` lookahead auto-ducking**, **Multi-Ratio Batch & After Effects `.jsx` Export**, and **60fps / 4K GPU-accelerated rendering**.
 
 ---
 
-## 🧩 Modular 6-Skill + Director Suite (v7.0)
+## 🧩 Modular 6-Skill + Director Suite (v8.0)
 
 | Component | Role & Core Capabilities | Primary Assets & Scripts |
 | :--- | :--- | :--- |
@@ -122,30 +122,30 @@ Open any project via `node scripts/cme.mjs studio ./my-reel` (or `index.html?stu
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 
-**Cinematic Motion Engine v7.0** adalah suite studio motion graphics broadcast modular karya **Roedy Rustam** untuk platform AI coding agent (*Antigravity, Claude Code, Cursor, OpenAI Codex, Gemini CLI*). Versi 7.0 menghadirkan **Storyboard IR deklaratif (`storyboard.json` + `cme compile`)**, **Live Studio HTTP Server (`cme studio`)**, **Native Stdio MCP Server (`cme mcp`)**, **Natural Voice Studio** dengan **2-pass `-16 LUFS` mastering** & **lip-sync 10-viseme ko-artikulasi multi-pembicara**, **16 gaya visual material + Brand Kit**, **12 foley SFX + custom `--bgm` lookahead auto-ducking**, **Multi-Ratio Batch Export**, **After Effects `.jsx` bridge**, serta perender **60fps / 4K UHD** terakselerasi GPU dengan fallback CPU otomatis.
+**Cinematic Motion Engine v8.0** adalah suite studio motion graphics broadcast modular karya **Roedy Rustam** untuk platform AI coding agent (*Antigravity, Claude Code, Cursor, OpenAI Codex, Gemini CLI*). Versi 7.0 menghadirkan **Storyboard IR deklaratif (`storyboard.json` + `cme compile`)**, **Live Studio HTTP Server (`cme studio`)**, **Native Stdio MCP Server (`cme mcp`)**, **Natural Voice Studio** dengan **2-pass `-16 LUFS` mastering** & **lip-sync 10-viseme ko-artikulasi multi-pembicara**, **16 gaya visual material + Brand Kit**, **12 foley SFX + custom `--bgm` lookahead auto-ducking**, **Multi-Ratio Batch Export**, **After Effects `.jsx` bridge**, serta perender **60fps / 4K UHD** terakselerasi GPU dengan fallback CPU otomatis.
 
-### Struktur Direktori Plugin Multi-Platform (v7.0)
+### Struktur Direktori Plugin Multi-Platform (v8.0)
 
 ```text
 cinematic-motion-engine/
-├── plugin.json                               # Manifest Plugin Antigravity v7.0
+├── plugin.json                               # Manifest Plugin Antigravity v8.0
 ├── .claude-plugin/plugin.json                # Manifest Plugin Claude Code
 ├── .codex-plugin/plugin.json                 # Manifest Plugin OpenAI Codex (+ CODEX.md)
 ├── gemini-extension.json                     # Manifest Ekstensi Gemini CLI
 ├── agents/cme-motion-director.md             # Subagent Spesialis Sutradara Motion Broadcast
 ├── rules/AGENTS.md                           # Aturan Aktif 8 Hukum Anti-PPT & 5 Gerbang
-├── SKILL.md                                  # Master Orchestrator Skill v7.0
-├── references/storyboard.schema.json         # Skema Storyboard IR Deklaratif v7.0
+├── SKILL.md                                  # Master Orchestrator Skill v8.0
+├── references/storyboard.schema.json         # Skema Storyboard IR Deklaratif v8.0
 ├── skills/                                   # Mirror Master + 5 Domain Sub-Skills
 ├── assets/
 │   ├── logo.svg                              # Emblem Vektor Resmi CME
-│   ├── cme-core.js                           # Universal Deterministic Studio Runtime v7.0
+│   ├── cme-core.js                           # Universal Deterministic Studio Runtime v8.0
 │   ├── starter-*.html                        # 7 Starter Resmi (4-Rasio & 16-Tema Siap Pakai)
 │   └── style-gallery.html                    # Galeri Referensi 16 Arah Gaya Visual
 ├── tests/                                    # Suite Automated Unit & Integration Tests
 └── scripts/
     ├── lib/                                  # Shared meta.mjs, browser.mjs, wav.mjs (Radix-2 FFT)
-    ├── cme.mjs                               # Unified Broadcast Studio CLI v7.0
+    ├── cme.mjs                               # Unified Broadcast Studio CLI v8.0
     ├── cme-mcp.mjs                           # Native Zero-Dependency Stdio MCP Server
     ├── compile-storyboard.mjs                # Validator & Compiler Storyboard IR -> HTML
     ├── studio-server.mjs                     # Localhost Live Studio Server (Audio Sync + SSE)
@@ -170,7 +170,7 @@ cinematic-motion-engine/
 <a name="panduan-prompting-ai--resep-produksi"></a>
 ## 💬 Panduan Prompting AI & Resep Produksi
 
-> **📐 Formula Prompt Broadcast v7.0:**  
+> **📐 Formula Prompt Broadcast v8.0:**  
 > `[Mode Starter (opener | shorts | explainer | panggung | kolase | katalog | sketsa)]` + `[Gaya Visual (01–16)]` + `[Rasio (16x9 | 9x16 | 1x1 | 4x5)]` + `[Alur Beat & Klaim Utama]` + `[Natural VO / Custom BGM / Whisper / Foley]`
 
 ### 1. Reels / TikTok Vertikal `9:16` dengan Natural VO & Viral Captions
@@ -183,7 +183,7 @@ Gunakan cinematic-motion-engine untuk membuat video Reels 9:16 berdurasi 12 deti
 
 ### 2. Produksi Deklaratif via `storyboard.json` + Multi-Ratio Batch
 ```text
-Susun storyboard.json (mengikuti references/storyboard.schema.json) untuk peluncuran produk "ANTIGRAVITY ENGINE 7.0",
+Susun storyboard.json (mengikuti references/storyboard.schema.json) untuk peluncuran produk "ANTIGRAVITY ENGINE 8.0",
 kompilasi dengan `cme compile storyboard.json --audit`, uji lewat `cme snap --strict`,
 lalu ekspor paket 16x9, 9x16, 1x1, dan 4x5 sekaligus menggunakan `cme batch`.
 ```

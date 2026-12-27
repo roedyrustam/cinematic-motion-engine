@@ -4,7 +4,7 @@
  * Author: Roedy Rustam
  *
  * Scaffolds a complete broadcast motion graphics project directory from one of the 7 official starters,
- * copies `cme-core.js`, writes declarative v7 `storyboard.json` (with 5-part Structural Fingerprint & beats[]),
+ * copies `cme-core.js`, writes declarative v8 `storyboard.json` (with 5-part Structural Fingerprint & beats[]),
  * synthesizes or mixes BGM + deterministic audio + procedural foley + Natural Voiceover (-16 LUFS),
  * compiles Whisper word/viseme arrays, wires theme, aspect ratio, brand kit & offline vendor cache into `index.html`,
  * and runs the 8-Law Anti-PPT mechanical linter automatically.
@@ -245,7 +245,7 @@ function main() {
     }
   }
 
-  // 2. Write declarative v7.0 storyboard.json
+  // 2. Write declarative v8.0 storyboard.json
   const storyboard = {
     engine: 'cinematic-motion-engine',
     version: CME_VERSION,

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v7.0 — Unified Broadcast Motion Studio CLI (`cme.mjs`)
+ * Cinematic Motion Engine v8.0 — Unified Broadcast Motion Studio CLI (`cme.mjs`)
  * Author: Roedy Rustam
  *
  * Single-entry studio command dispatcher for AI Agents & Motion Engineers:

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/roedyrustam/cinematic-motion-engine/references/storyboard.schema.json",
-  "title": "Cinematic Motion Engine v7.0 Declarative Storyboard IR",
+  "title": "Cinematic Motion Engine v8.0 Declarative Storyboard IR",
   "type": "object",
   "required": ["title", "duration", "beats"],
   "properties": {

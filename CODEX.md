@@ -1,6 +1,6 @@
-# Cinematic Motion Engine v7.0 — OpenAI Codex Entry Point (`CODEX.md`)
+# Cinematic Motion Engine v8.0 — OpenAI Codex Entry Point (`CODEX.md`)
 
-Author: **Roedy Rustam** · Version: `7.0.0` · License: MIT
+Author: **Roedy Rustam** · Version: `8.0.0` · License: MIT
 
 When generating programmatic videos, motion graphics openers, 9:16 viral Shorts, kinetic typography reels, explainer videos, or 2D cartoon animations:
 

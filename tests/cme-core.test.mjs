@@ -13,9 +13,9 @@ function loadCmeCore() {
   return sandbox.CME;
 }
 
-test('CME v7.0.0 metadata & 16 complete broadcast style palettes', () => {
+test('CME v8.0.0 metadata & 16 complete broadcast style palettes', () => {
   const CME = loadCmeCore();
-  assert.equal(CME.version, '7.0.0');
+  assert.equal(CME.version, '8.0.0');
   assert.equal(CME.THEME_IDS.length, 16);
   for (const id of CME.THEME_IDS) {
     const t = CME.THEMES[id];

@@ -1,14 +1,14 @@
 ---
 name: cinematic-motion-engine
-description: "Pro Broadcast Motion Graphics & Animated Short Studio Suite v7.0 — Declarative Storyboard IR & Compiler, Live Studio HTTP Server, Native Stdio MCP Server, Natural Voice Studio (ElevenLabs/Gemini 2.5/OpenAI/Edge-TTS Multilingual + 2-pass -16 LUFS mastering + multi-speaker co-articulated 10-viseme lip-sync), 16 Broadcast Material Styles + Brand Kit, kinetic typography, camera-synced 3D/WebGPU rigs, 2-Bone IK + cel-shaded 2.5D parallax cartoon stages, 9:16 viral shorts, True 3-Band / Radix-2 FFT audio (7 moods) + 12 procedural foley SFX + custom BGM lookahead auto-ducking mixer, 180° shutter motion blur, Multi-Ratio Batch & After Effects export, and 60fps/4K GPU video rendering. Use whenever the user asks for a promo video, SaaS launch opener, kinetic typography reel, viral Reels/TikTok/Shorts, explainer video, animated infographic, or 2D animated short film / Suite studio motion graphics & video pendek animasi profesional v7.0."
+description: "Pro Broadcast Motion Graphics & Animated Short Studio Suite v8.0 — Declarative Storyboard IR & Compiler, Live Studio HTTP Server, Native Stdio MCP Server, Natural Voice Studio (ElevenLabs/Gemini 2.5/OpenAI/Edge-TTS Multilingual + 2-pass -16 LUFS mastering + multi-speaker co-articulated 10-viseme lip-sync), 16 Broadcast Material Styles + Brand Kit, kinetic typography, camera-synced 3D/WebGPU rigs, 2-Bone IK + cel-shaded 2.5D parallax cartoon stages, 9:16 viral shorts, True 3-Band / Radix-2 FFT audio (7 moods) + 12 procedural foley SFX + custom BGM lookahead auto-ducking mixer, 180° shutter motion blur, Multi-Ratio Batch & After Effects export, and 60fps/4K GPU video rendering. Use whenever the user asks for a promo video, SaaS launch opener, kinetic typography reel, viral Reels/TikTok/Shorts, explainer video, animated infographic, or 2D animated short film / Suite studio motion graphics & video pendek animasi profesional v7.0."
 author: "Roedy Rustam"
-version: "7.0.0"
+version: "8.0.0"
 license: MIT
 ---
 
-# Cinematic Motion Engine v7.0 — Declarative Studio, Natural Voice & 16-Style Broadcast Motion Engine
+# Cinematic Motion Engine v8.0 — Declarative Studio, Natural Voice & 16-Style Broadcast Motion Engine
 
-**v7.0.0 · Authored by [Roedy Rustam](https://github.com/roedyrustam) · MIT License**
+**v8.0.0 · Authored by [Roedy Rustam](https://github.com/roedyrustam) · MIT License**
 
 [English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
 
@@ -18,7 +18,7 @@ license: MIT
 ## English
 
 ### Overview & Modular 6-Skill Studio Architecture
-**Cinematic Motion Engine v7.0** transforms AI coding agents into an autonomous broadcast motion graphics studio. Most code-generated videos fail because they behave like **animated PowerPoint slide decks** (`<section class="scene">` fading in and out over a static background). CME v7.0 eradicates slide-deck motion mechanically through **1 Master Orchestrator + 1 Native Director Agent (`cme-motion-director`) + 5 Specialized Sub-Skills + Universal Runtime SDK (`assets/cme-core.js` v7.0) + Native Stdio MCP Server (`cme-mcp.mjs`)**:
+**Cinematic Motion Engine v8.0** transforms AI coding agents into an autonomous broadcast motion graphics studio. Most code-generated videos fail because they behave like **animated PowerPoint slide decks** (`<section class="scene">` fading in and out over a static background). CME v8.0 eradicates slide-deck motion mechanically through **1 Master Orchestrator + 1 Native Director Agent (`cme-motion-director`) + 5 Specialized Sub-Skills + Universal Runtime SDK (`assets/cme-core.js` v8.0) + Native Stdio MCP Server (`cme-mcp.mjs`)**:
 
 | Module / Skill | Primary Responsibility | Key Scripts, Runtime & References |
 | :--- | :--- | :--- |
@@ -62,7 +62,7 @@ node scripts/cme.mjs studio ./my-video
 ```
 
 #### Gate 3 — Continuous `#world` Choreography & The 8 Mechanical Anti-PPT Laws
-Author or compile into `index.html` using `CME.*` (`assets/cme-core.js` v7.0), strictly obeying all **8 Mechanical Anti-PPT Laws** ([references/anti-ppt-laws.md](./references/anti-ppt-laws.md)):
+Author or compile into `index.html` using `CME.*` (`assets/cme-core.js` v8.0), strictly obeying all **8 Mechanical Anti-PPT Laws** ([references/anti-ppt-laws.md](./references/anti-ppt-laws.md)):
 1. **Law 1 — Zero Slide-Deck Containers**: Never stack `<section class="scene">` blocks toggled via `opacity` / `autoAlpha`.
 2. **Law 2 — 100% Frame-Deterministic Time Math**: Ban `Math.random()`, `Date.now()`, `performance.now()`, `new Date()`, `setInterval()`, and CSS `@keyframes` / `animation`.
 3. **Law 3 — 1080p Legibility Floor & 2-Level Hierarchy Cap**: Maximum **2 text hierarchy levels** per beat; strict `>= 30px` floor across CSS, inline `style`, and SVG attributes (`>= 100px` hero claims); WCAG AA Large contrast `>= 3.0:1`.
@@ -89,7 +89,7 @@ node scripts/cme.mjs batch ./my-video/index.html ./my-video/dist --ratios=16x9,9
 
 ---
 
-### 2. Quick Reference: `cme-core.js` v7.0 Runtime API (`window.CME`)
+### 2. Quick Reference: `cme-core.js` v8.0 Runtime API (`window.CME`)
 
 | Namespace / Method | Signature & Purpose |
 | :--- | :--- |
@@ -110,8 +110,8 @@ node scripts/cme.mjs batch ./my-video/index.html ./my-video/dist --ratios=16x9,9
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 
-### Ikhtisar & Arsitektur Studio Modular v7.0
-**Cinematic Motion Engine v7.0** karya **Roedy Rustam** adalah suite studio motion graphics broadcast modular untuk AI coding agents. Alih-alih menghasilkan animasi ala slide PowerPoint yang hanya berganti `opacity`, CME v7.0 menegakkan **8 Hukum Mekanis Anti-PPT**, kanvas dunia spasial kontinu `#world`, **Storyboard IR deklaratif (`storyboard.json` + `cme compile`)**, **Live Studio HTTP Server (`cme studio`)**, **Native Stdio MCP Server (`cme mcp`)**, **Natural Voice Studio** multi-provider dengan mastering **2-pass `-16 LUFS`**, **16 Gaya Visual Material**, **lip-sync 10-viseme ko-artikulasi multi-pembicara**, **12 foley prosedural + custom `--bgm` lookahead auto-ducking**, **Multi-Ratio Batch Export**, **Bridge After Effects `.jsx`**, hingga perender **60fps/4K UHD** berakselerasi GPU dengan *180° shutter motion blur*.
+### Ikhtisar & Arsitektur Studio Modular v8.0
+**Cinematic Motion Engine v8.0** karya **Roedy Rustam** adalah suite studio motion graphics broadcast modular untuk AI coding agents. Alih-alih menghasilkan animasi ala slide PowerPoint yang hanya berganti `opacity`, CME v8.0 menegakkan **8 Hukum Mekanis Anti-PPT**, kanvas dunia spasial kontinu `#world`, **Storyboard IR deklaratif (`storyboard.json` + `cme compile`)**, **Live Studio HTTP Server (`cme studio`)**, **Native Stdio MCP Server (`cme mcp`)**, **Natural Voice Studio** multi-provider dengan mastering **2-pass `-16 LUFS`**, **16 Gaya Visual Material**, **lip-sync 10-viseme ko-artikulasi multi-pembicara**, **12 foley prosedural + custom `--bgm` lookahead auto-ducking**, **Multi-Ratio Batch Export**, **Bridge After Effects `.jsx`**, hingga perender **60fps/4K UHD** berakselerasi GPU dengan *180° shutter motion blur*.
 
 ### Lima Gerbang Produksi Wajib (5-Gate Workflow)
 1. **Gerbang 0 — Klasifikasi Mode & Diagnostik**: Jalankan `node scripts/cme.mjs doctor` bila perlu, lalu tentukan arsitektur: **Opener Peluncuran** (`starter-opener.html`), **Shorts/Reels Vertikal 9:16** (`starter-shorts-viral.html`), **Explainer Naratif** (`starter-explainer.html`, `kolase`, `katalog`, `sketsa`), atau **Kartun Panggung Hidup** (`starter-explainer-panggung.html`).

@@ -1,12 +1,12 @@
 ---
 name: cme-kinetic-typography
-description: "Broadcast kinetic typography v7.0 — 8 canonical entrances, 5 exits, 3 phrase accretions (slam, block, multiply), tabular rolling metric counters, 9:16 viralCaptions, Whisper JSON/SRT/VTT word-level karaoke sync, 4-ratio responsive reflow, and 1080p legibility floor enforcement / Tipografi kinetik broadcast v7.0, 8 entrance, 5 exit, akresi frasa, counter angka tabular, viralCaptions 9:16, karaoke Whisper JSON/SRT/VTT, dan penegakan keterbacaan 1080p."
+description: "Broadcast kinetic typography v8.0 — 8 canonical entrances, 5 exits, 3 phrase accretions (slam, block, multiply), tabular rolling metric counters, 9:16 viralCaptions, Whisper JSON/SRT/VTT word-level karaoke sync, 4-ratio responsive reflow, and 1080p legibility floor enforcement / Tipografi kinetik broadcast v8.0, 8 entrance, 5 exit, akresi frasa, counter angka tabular, viralCaptions 9:16, karaoke Whisper JSON/SRT/VTT, dan penegakan keterbacaan 1080p."
 author: "Roedy Rustam"
-version: "7.0.0"
+version: "8.0.0"
 license: MIT
 ---
 
-# CME Kinetic Typography & Phrase Accretion Director (v7.0)
+# CME Kinetic Typography & Phrase Accretion Director (v8.0)
 
 [English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
 
@@ -16,7 +16,7 @@ license: MIT
 ## English
 
 ### Overview & Core Mandate
-`cme-kinetic-typography` governs broadcast typographic hierarchy, masked character/word/line entrances and exits, progressive phrase accretion, tabular numeric rollups, chunked short-form `viralCaptions`, and millisecond-accurate Whisper karaoke highlighting inside **Cinematic Motion Engine v7.0**.
+`cme-kinetic-typography` governs broadcast typographic hierarchy, masked character/word/line entrances and exits, progressive phrase accretion, tabular numeric rollups, chunked short-form `viralCaptions`, and millisecond-accurate Whisper karaoke highlighting inside **Cinematic Motion Engine v8.0**.
 
 ### 1. The 4 Iron Laws of Broadcast Kinetic Typography
 1. **The 1080p Legibility Scale Contract (`0` Nodes `< 30px`)**:
@@ -86,7 +86,7 @@ CME.syncWhisperTimeline(tl, '#karaoke-line', window.WHISPER_WORDS, {
 ## Bahasa Indonesia
 
 ### Ikhtisar & Aturan Inti Tipografi Siaran
-`cme-kinetic-typography` mengatur standar tipografi broadcast di **Cinematic Motion Engine v7.0** agar setiap klaim tajam, terbaca di layar ponsel maupun 4K, dan bebas dari gaya teks paragraf statis ala PowerPoint:
+`cme-kinetic-typography` mengatur standar tipografi broadcast di **Cinematic Motion Engine v8.0** agar setiap klaim tajam, terbaca di layar ponsel maupun 4K, dan bebas dari gaya teks paragraf statis ala PowerPoint:
 1. **Batas Ukuran Huruf 1080p Wajib**: Klaim utama/angka hero `>= 100px` (`tabular-nums`), tulisan tangan/aksen `>= 48px`, klaim pendukung `>= 44px`, label koordinat `>= 34px`, dan metadata sudut minimal `>= 30px` (baik CSS, inline style, maupun SVG `<text>`).
 2. **Maksimal 2 Hierarki Teks per Beat**: Jangan menumpuk terlalu banyak level tipografi sekaligus dalam satu frame.
 3. **8 Entrance, 5 Exit, 3 Akresi Frasa & `viralCaptions`**: Bangun kalimat bertahap seiring irama musik/VO memakai `slam`, `block`, `multiply`, `counterRoll`, dan caption pop 3-kata `CME.ui.viralCaptions` untuk format vertikal 9:16.

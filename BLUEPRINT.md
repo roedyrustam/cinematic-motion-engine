@@ -1,7 +1,7 @@
-# Cinematic Motion Engine v7.0 — Architecture Blueprint & MADR Log (`BLUEPRINT.md`)
+# Cinematic Motion Engine v8.0 — Architecture Blueprint & MADR Log (`BLUEPRINT.md`)
 
 > **Author**: Roedy Rustam  
-> **Version**: `7.0.0`  
+> **Version**: `8.0.0`  
 > **Status**: Accepted & Verified
 
 ---
@@ -23,7 +23,7 @@ flowchart TD
         MIX["generate-audio + generate-foley --mix\n(Custom BGM + 25ms Lookahead Auto-Ducking)"]
     end
 
-    subgraph Gate3["Gate 3: Continuous #world Choreography (assets/cme-core.js v7.0)"]
+    subgraph Gate3["Gate 3: Continuous #world Choreography (assets/cme-core.js v8.0)"]
         TYP["cme-kinetic-typography\n(8 Entrances, 5 Exits, CounterRoll, ViralCaptions)"]
         CAM["cme-camera-rigs-3d\n(#world Flight, Deterministic Blur, Shake, D(t))"]
         PUP["cme-cartoon-puppet-rig\n(2-Bone IK, J() Proxies, sampleVisemePose)"]
@@ -55,7 +55,7 @@ flowchart TD
 
 ---
 
-## 3. `window.OPENER` v7.0 Automation Contract
+## 3. `window.OPENER` v8.0 Automation Contract
 
 ```ts
 interface OpenerContractV7 {

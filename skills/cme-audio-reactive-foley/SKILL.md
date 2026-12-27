@@ -1,12 +1,12 @@
 ---
 name: cme-audio-reactive-foley
-description: "Natural Voice Studio & Procedural broadcast sound design v7.0 — Multi-Provider Neural TTS (ElevenLabs, Gemini 2.5 TTS, OpenAI gpt-4o-mini-tts, Edge-TTS Multilingual, Piper) with 2-pass -16 LUFS FFmpeg broadcast vocal mastering & multi-speaker 10-viseme sync, deterministic stereo soundtracks (7 moods), 12 tactile motion foley generators, custom --bgm loop + 25ms lookahead auto-ducking mixer (-1.0 dBTP), VO silence (PARA/SEG) analyzer, and Radix-2 FFT 60fps envelopes / Studio Suara Narasi Natural & Desain Suara Broadcast v7.0."
+description: "Natural Voice Studio & Procedural broadcast sound design v8.0 — Multi-Provider Neural TTS (ElevenLabs, Gemini 2.5 TTS, OpenAI gpt-4o-mini-tts, Edge-TTS Multilingual, Piper) with 2-pass -16 LUFS FFmpeg broadcast vocal mastering & multi-speaker 10-viseme sync, deterministic stereo soundtracks (7 moods), 12 tactile motion foley generators, custom --bgm loop + 25ms lookahead auto-ducking mixer (-1.0 dBTP), VO silence (PARA/SEG) analyzer, and Radix-2 FFT 60fps envelopes / Studio Suara Narasi Natural & Desain Suara Broadcast v7.0."
 author: "Roedy Rustam"
-version: "7.0.0"
+version: "8.0.0"
 license: MIT
 ---
 
-# CME Natural Voice Studio & Audio-Reactive Foley (v7.0)
+# CME Natural Voice Studio & Audio-Reactive Foley (v8.0)
 
 [English](#english) | [Bahasa Indonesia](#bahasa-indonesia) | [Orchestration & Integration](#orchestration--integration)
 
@@ -52,7 +52,7 @@ Drive audio-reactive visuals deterministically via `CME.sampleAudio(tl.time())` 
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 
-### Ikhtisar & Pipeline Suara Broadcast v7.0
+### Ikhtisar & Pipeline Suara Broadcast v8.0
 `cme-audio-reactive-foley` menghadirkan studio suara lengkap tanpa dependensi native C++:
 1. **Natural Voice Studio (`cme.mjs vo`)**: Mendukung ElevenLabs, Gemini 2.5 TTS, OpenAI `gpt-4o-mini-tts`, Edge-TTS Multilingual (`id-ID-ArdiNeural`, `id-ID-GadisNeural`, dll.), Piper, dan OS fallback dengan mastering **2-pass `loudnorm` `-16 LUFS`** serta markup `[SPEAKER:preset]`, `[pause:450ms]`, dan `[breath]`.
 2. **12 Foley SFX Taktil & 7 Mood Musik**: Mencakup `whoosh`, `impact`, `click`, `riser`, `shutter`, `typewriter`, `footstep`, `pop`, `page-flip`, `swoosh-soft`, `chime`, dan `boing`.

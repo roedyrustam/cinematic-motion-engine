@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cinematic Motion Engine v7.0 — Declarative Storyboard IR Validator & HTML Compiler
+ * Cinematic Motion Engine v8.0 — Declarative Storyboard IR Validator & HTML Compiler
  * Author: Roedy Rustam
  *
  * Compiles a declarative `storyboard.json` into a 100% deterministic, 8-Law Anti-PPT compliant

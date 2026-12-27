@@ -1,10 +1,10 @@
-# Product Requirements Document (PRD) — Cinematic Motion Engine v7.0
+# Product Requirements Document (PRD) — Cinematic Motion Engine v8.0
 
 | Metadata | Detail |
 | :--- | :--- |
-| **Product Name** | Cinematic Motion Engine (Declarative Broadcast Motion & Studio Suite v7.0) |
+| **Product Name** | Cinematic Motion Engine (Declarative Broadcast Motion & Studio Suite v8.0) |
 | **Author** | Roedy Rustam (`https://github.com/roedyrustam`) |
-| **Version** | `7.0.0` |
+| **Version** | `8.0.0` |
 | **License** | MIT |
 | **Status** | Production Ready & Verified |
 | **Target Platforms** | Antigravity (AGY), Claude Code, Cursor IDE, OpenAI Codex, Gemini CLI, Windsurf |
@@ -12,12 +12,12 @@
 ---
 
 ## 1. Executive Summary & Vision
-**Cinematic Motion Engine v7.0** transforms AI coding agents into an autonomous, deterministic broadcast motion graphics and animated short film studio. Traditional LLM-generated HTML animations suffer from five slide-deck defects: isolated `<section class="scene">` opacity fades, wall-clock non-determinism, tiny unreadable `< 20px` SaaS text, unmixed silent timelines, and broken aspect-ratio scaling.
+**Cinematic Motion Engine v8.0** transforms AI coding agents into an autonomous, deterministic broadcast motion graphics and animated short film studio. Traditional LLM-generated HTML animations suffer from five slide-deck defects: isolated `<section class="scene">` opacity fades, wall-clock non-determinism, tiny unreadable `< 20px` SaaS text, unmixed silent timelines, and broken aspect-ratio scaling.
 
-Version `7.0.0` delivers an end-to-end **5-Gate Broadcast Studio Architecture**:
+Version `8.0.0` delivers an end-to-end **5-Gate Broadcast Studio Architecture**:
 1. **6-Skill + Specialist Director + Native Stdio MCP Topology**: 1 Master Orchestrator (`cinematic-motion-engine`), 1 Native Subagent (`cme-motion-director`), 5 Domain Sub-Skills, and `cme-mcp.mjs` (11 JSON-RPC 2.0 MCP tools).
 2. **Declarative Storyboard IR & Compiler (`storyboard.json` + `compile-storyboard.mjs`)**: Validates and compiles compact JSON storyboards (`references/storyboard.schema.json`) into 8-Law-compliant HTML compositions.
-3. **Universal Deterministic Studio SDK (`assets/cme-core.js` v7.0)**: 16 curated Material Styles + `Brand Kit` overrides, 8 entrances, 5 exits, 3 phrase accretions, rolling tabular counters, `viralCaptions`, deterministic tweened SVG motion blur (`createCameraRig`), 2-Bone Analytical IK (`solveIK`), co-articulated multi-speaker 10-viseme lip-sync (`sampleVisemePose`), `quantizeTime`, and synced-audio Studio HUD (`?studio=1` + `studio-server.mjs`).
+3. **Universal Deterministic Studio SDK (`assets/cme-core.js` v8.0)**: 16 curated Material Styles + `Brand Kit` overrides, 8 entrances, 5 exits, 3 phrase accretions, rolling tabular counters, `viralCaptions`, deterministic tweened SVG motion blur (`createCameraRig`), 2-Bone Analytical IK (`solveIK`), co-articulated multi-speaker 10-viseme lip-sync (`sampleVisemePose`), `quantizeTime`, and synced-audio Studio HUD (`?studio=1` + `studio-server.mjs`).
 4. **Natural Voice Studio & Audio DSP (`generate-vo.mjs`, `generate-audio.mjs`, `generate-foley.mjs`, `analyze-audio.mjs`)**: Multi-provider neural TTS with 2-pass `-16 LUFS` FFmpeg mastering, 7-mood music, 12 procedural foley SFX, custom `--bgm` loop + 25ms lookahead auto-ducking mixer (`-1.0 dBTP`), and Cooley-Tukey Radix-2 FFT analysis.
 5. **Two-Stage Mechanical QA Gate & Multi-GPU Exporter**: Comment-aware 8-Law static linter (`audit-anti-ppt.mjs`) + 12-beat headless Contact Sheet with HTML/SVG WCAG luminance contrast, effective scaled font floor, bounding-box overlap & blur detection (`snap-contact-sheet.mjs`), single-browser multi-tab / `--pipe` GPU rendering (`export-video.mjs` with runtime CPU fallback, 180° shutter motion blur, `--burn-srt`, partial `--from`/`--to`), Multi-Ratio Batch Export (`batch-export.mjs`), and Adobe After Effects ExtendScript export (`export-ae.mjs`).
 
@@ -39,4 +39,4 @@ Version `7.0.0` delivers an end-to-end **5-Gate Broadcast Studio Architecture**:
 ## 3. Non-Functional Budgets (NFR)
 - **Frame Determinism**: `100%` reproducible frame output (including `#mb-world` motion blur state) at any arbitrary `t` across parallel tabs and random `seek(t)`.
 - **Zero Native Build Dependencies**: Core audio synthesis, WAV I/O, Radix-2 FFT, SRT/VTT parsing, lookahead stem ducking, MCP server, HTTP Studio server, and static auditing execute on standard Node.js `>= 22.12.0`.
-- **Repository-to-Skill Parity & Automated Verification**: `100%` SHA-256 identity, orphan-free mirrors, unified `7.0.0` version parity, and `node --test tests/*.test.mjs` verified via `npm test`.
+- **Repository-to-Skill Parity & Automated Verification**: `100%` SHA-256 identity, orphan-free mirrors, unified `8.0.0` version parity, and `node --test tests/*.test.mjs` verified via `npm test`.
